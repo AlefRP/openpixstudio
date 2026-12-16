@@ -112,7 +112,7 @@ próprios na mesma grade.
 
 ## Licença { #licenca }
 
-O OpenPix Studio é software livre e de código aberto sob a [Licença MIT](https://github.com/AlefRP/open-pix-studio/blob/main/LICENSE).
+O OpenPix Studio é software livre e de código aberto sob a [Licença MIT](https://github.com/AlefRP/openpixstudio/blob/main/LICENSE).
 Você pode usar, mudar e redistribuir, inclusive comercialmente, desde que o aviso de
 direito autoral vá junto.
 
@@ -121,5 +121,5 @@ direito autoral vá junto.
 A interface usa o **Qt 6** pelo PySide6 sob a **LGPLv3**: a ligação é dinâmica e você pode
 substituí-lo. As bibliotecas C em `third_party` e os ícones mantêm as licenças próprias,
 listadas em
-[third_party/README.md](https://github.com/AlefRP/open-pix-studio/blob/main/third_party/README.md) e
-[docs/qt-notices](https://github.com/AlefRP/open-pix-studio/blob/main/docs/qt-notices/README.md).
+[third_party/README.md](https://github.com/AlefRP/openpixstudio/blob/main/third_party/README.md) e
+[docs/qt-notices](https://github.com/AlefRP/openpixstudio/blob/main/docs/qt-notices/README.md).

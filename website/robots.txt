@@ -2,5 +2,5 @@
 User-agent: *
 Allow: /
 
-# TROCAR junto com o site_url do mkdocs.yml.
-Sitemap: https://example.github.io/open-pix-studio/sitemap.xml
+# O mesmo endereço do site_url, no mkdocs.yml.
+Sitemap: https://openpixstudio.org/sitemap.xml

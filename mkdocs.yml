@@ -13,18 +13,19 @@ site_description: >-
   Free and open source desktop image editor for Windows, macOS and Linux:
   layers, masks, 81 adjustments and filters, PSD files and a command line.
 site_author: OpenPix Studio
-# TROCAR pela URL do GitHub Pages do repositório (…github.io/<repo>/), aqui e no
-# Sitemap de website/robots.txt. Dela saem o canônico de cada página, o sitemap.xml
-# e a imagem de prévia das redes sociais: com o endereço errado, nada disso vale.
-site_url: https://example.github.io/open-pix-studio/
-repo_url: https://github.com/AlefRP/open-pix-studio
-repo_name: open-pix-studio
+# O domínio próprio, publicado pelo GitHub Pages (website/CNAME diz o mesmo a ele).
+# Daqui saem o canônico de cada página, o sitemap.xml e a imagem de prévia das redes
+# sociais: com o endereço errado, nada disso vale. Mudou o domínio, mude os dois e o
+# Sitemap de website/robots.txt.
+site_url: https://openpixstudio.org/
+repo_url: https://github.com/AlefRP/openpixstudio
+repo_name: AlefRP/openpixstudio
 edit_uri: edit/main/website/
 # O rodapé aceita HTML. O apontamento da licença é o arquivo LICENSE no GitHub,
 # com a mesma URL de repo_url.
 copyright: >-
   Copyright © 2026 the OpenPix Studio contributors, licensed under the
-  <a href="https://github.com/AlefRP/open-pix-studio/blob/main/LICENSE">MIT License</a>.
+  <a href="https://github.com/AlefRP/openpixstudio/blob/main/LICENSE">MIT License</a>.
   The interface uses Qt 6 under the LGPLv3.
 
 docs_dir: docs

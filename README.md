@@ -5,7 +5,7 @@
   <img src="assets/readme/banner-light.svg" alt="OpenPix Studio — image editor with a C11 engine and a Qt 6 interface" width="100%">
 </picture>
 
-**[Features](#features)** · **[Install](#install-and-run)** · **[Architecture](#modular-architecture)** · **[Tests](#build-and-test)** · **[Contracts](specs/README.md)** · **[Documentation](https://example.github.io/open-pix-studio/)**
+**[Features](#features)** · **[Install](#install-and-run)** · **[Architecture](#modular-architecture)** · **[Tests](#build-and-test)** · **[Contracts](specs/README.md)** · **[Documentation](https://openpixstudio.org/)**
 
 </div>
 
@@ -20,7 +20,7 @@ open and are saved as `.opx`. The brand is an O made of pixels, open at one corn
 background (`assets/brand.svg`, with a simplified variant for 16–32 px).
 
 > The full documentation — in **English**, **Portuguese** and **Spanish** — is at
-> **<https://example.github.io/open-pix-studio/>**. The pages live in [`website/`](website/) and are
+> **<https://openpixstudio.org/>**. The pages live in [`website/`](website/) and are
 > published on every push to `main`.
 
 <picture>
