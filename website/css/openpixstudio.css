@@ -3003,3 +3003,58 @@ body:has(.op-home),
     left: 50%;
   }
 }
+
+/* Cartões de download da página de instalação. O JS troca o href pelo asset
+   da última release; o desenho é o mesmo nos temas Papel e Tinta. */
+.md-typeset .op-install-downloads {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 22px 0 14px;
+}
+
+.md-typeset .op-install-downloads a.op-install-download {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 15px 16px;
+  border: 1px solid var(--op-line);
+  border-radius: 12px;
+  background: var(--op-panel);
+  color: var(--op-strong);
+  text-decoration: none;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s ease;
+}
+
+.md-typeset .op-install-downloads a.op-install-download:hover {
+  border-color: var(--op-accent-line);
+  background: var(--op-accent-soft);
+  color: var(--op-strong);
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.md-typeset .op-install-downloads a.op-install-download:focus-visible {
+  outline: 2px solid var(--op-primary);
+  outline-offset: 2px;
+}
+
+.op-install-download__os {
+  font-family: var(--op-display);
+  font-size: 0.96rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.op-install-download__file {
+  color: var(--op-muted);
+  font-family: var(--op-mono);
+  font-size: 0.66rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 699px) {
+  .md-typeset .op-install-downloads {
+    grid-template-columns: 1fr;
+  }
+}

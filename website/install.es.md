@@ -9,6 +9,29 @@ OpenPix Studio funciona en **Windows**, **Linux** y **macOS**. La lógica para p
 ejecutar y empaquetar es la misma en los tres (`tools/openpixstudio.py`); cada sistema solo tiene el
 envoltorio que localiza Python y pasa los argumentos.
 
+## Descargar
+
+La versión más reciente está en GitHub. Elija el paquete para su sistema:
+
+<div class="op-install-downloads">
+  <a class="op-install-download" data-release-download="windows" href="https://github.com/AlefRP/openpixstudio/releases/latest">
+    <span class="op-install-download__os">Windows</span>
+    <span class="op-install-download__file">Instalador · .exe</span>
+  </a>
+  <a class="op-install-download" data-release-download="macos" href="https://github.com/AlefRP/openpixstudio/releases/latest">
+    <span class="op-install-download__os">macOS</span>
+    <span class="op-install-download__file">Imagen de disco · .dmg</span>
+  </a>
+  <a class="op-install-download" data-release-download="linux" href="https://github.com/AlefRP/openpixstudio/releases/latest">
+    <span class="op-install-download__os">Linux</span>
+    <span class="op-install-download__file">Paquete · .tar.gz</span>
+  </a>
+</div>
+
+Los botones abren directamente el archivo correspondiente de la última versión publicada. Si
+todavía no hay una versión publicada, abren la página de versiones de GitHub. La [sección de
+paquetes](#paquetes) siguiente explica qué contiene cada archivo.
+
 ## Paquetes
 
 Cada sistema sale en su propio formato, generado desde las mismas fuentes. El ejecutable debe
