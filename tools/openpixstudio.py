@@ -103,6 +103,7 @@ class Workspace:
     def variables(self):
         return {
             "ProjectDir": PROJECT,
+            "Version": app_version(),
             "WorkDir": self.work,
             "BuildDir": self.build,
             "DebugBuildDir": self.debug_build,
