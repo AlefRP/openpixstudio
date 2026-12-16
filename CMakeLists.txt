@@ -6,7 +6,7 @@ if(APPLE AND NOT CMAKE_OSX_DEPLOYMENT_TARGET)
     set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Versão mínima do macOS")
 endif()
 
-project(OpenPixStudio VERSION 0.22.0 DESCRIPTION "Editor de imagens: motor C e interface Qt" LANGUAGES C)
+project(OpenPixStudio VERSION 0.1.0 DESCRIPTION "Editor de imagens: motor C e interface Qt" LANGUAGES C)
 
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_BINARY_DIR)
     message(FATAL_ERROR "Use a separate build directory; tools/openpixstudio.py keeps generated files outside the source tree.")

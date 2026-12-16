@@ -203,6 +203,6 @@
 <text x="387" y="185" font-family="ui-monospace,'Cascadia Code',Consolas,'Liberation Mono',monospace" font-size="12" font-weight="600" fill="#18181b">Windows</text>
 <text x="451" y="185" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#5f5f66">x64</text>
 <rect x="498" y="166" width="126" height="28" rx="7" fill="#ffffff" stroke="#d4d4d8"/>
-<text x="510" y="185" font-family="ui-monospace,'Cascadia Code',Consolas,'Liberation Mono',monospace" font-size="12" font-weight="600" fill="#18181b">0.22.0</text>
+<text x="510" y="185" font-family="ui-monospace,'Cascadia Code',Consolas,'Liberation Mono',monospace" font-size="12" font-weight="600" fill="#18181b">0.1.0</text>
 <text x="566" y="185" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#5f5f66">versão</text>
 </svg>

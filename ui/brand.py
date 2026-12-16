@@ -13,7 +13,7 @@ from PySide6.QtSvg import QSvgRenderer
 from ui.paths import ROOT
 
 APP_NAME = "OpenPix Studio"
-APP_VERSION = "0.22.0"  # igual ao project(VERSION) do CMakeLists.txt
+APP_VERSION = "0.1.0"  # igual ao project(VERSION) do CMakeLists.txt
 APP_ID = "OpenPixStudio.Studio"  # agrupamento na barra de tarefas do Windows
 # Três desenhos da mesma marca, um por faixa de tamanho. Os limites vêm de olhar a
 # marca renderizada: a grade de 3×3 só fica nítida a partir de ~32 px (cada quadrado
