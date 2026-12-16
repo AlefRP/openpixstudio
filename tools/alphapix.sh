@@ -1,0 +1,11 @@
+#!/bin/sh
+# Envoltorio fino do condutor tools/alphapix.py no Linux e no macOS.
+#   tools/alphapix.sh --help
+dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+for candidate in python3 python; do
+    if command -v "$candidate" >/dev/null 2>&1; then
+        exec "$candidate" "$dir/alphapix.py" "$@"
+    fi
+done
+echo "Alpha Pix: Python 3 nao encontrado no PATH." >&2
+exit 1

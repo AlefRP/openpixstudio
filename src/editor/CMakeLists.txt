@@ -1,0 +1,55 @@
+# alphapix_editor — lógica do editor sem janela, OpenGL ou Nuklear (testável):
+# documentos abertos, histórico, vista, ferramentas, comandos e preferências.
+add_library(alphapix_editor STATIC
+    view.c
+    session.c
+    editor.c
+    editor_files.c
+    editor_input.c
+    editor_library.c
+    editor_settings.c
+    edit_ops.c
+    edit_structure.c
+    edit_transform.c
+    edit_insert.c
+    edit_selection.c
+    edit_fill.c
+    edit_arrange.c
+    edit_multi.c
+    edit_compose.c
+    edit_shape.c
+    edit_style.c
+    edit_content.c
+    edit_refine.c
+    edit_liquify.c
+    edit_document.c
+    edit_layer_mask.c
+    edit_generated.c
+    edit_smart.c
+    preview.c
+    commands.c
+    tools/tool_registry.c
+    tools/tool_move.c
+    tools/tool_marquee.c
+    tools/tool_lasso.c
+    tools/tool_polygon_lasso.c
+    tools/tool_magic_wand.c
+    tools/tool_crop.c
+    tools/tool_eyedropper.c
+    tools/tool_paint.c
+    tools/tool_clone.c
+    tools/tool_heal.c
+    tools/tool_patch.c
+    tools/tool_magic_eraser.c
+    tools/tool_red_eye.c
+    tools/tool_magnetic_lasso.c
+    tools/tool_quick_select.c
+    tools/tool_bucket.c
+    tools/tool_gradient.c
+    tools/tool_shape.c
+    tools/tool_pen.c
+    tools/tool_direct.c
+    tools/tool_navigate.c
+)
+target_link_libraries(alphapix_editor PUBLIC alphapix_io)
+alphapix_target(alphapix_editor)

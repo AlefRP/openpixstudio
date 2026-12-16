@@ -1,0 +1,93 @@
+# 08 — Interface Qt do Alpha Pix
+
+## Organização [A]
+
+Qt 6/PySide6 é o único frontend. `ui/window.py` coordena sinais e operações do
+motor; `ui/components` apresenta controles; `ui/dialogs` organiza os diálogos;
+`ui/features` registra fluxos desktop. Processamento de imagem fica em C11.
+
+A janela reúne barra de título e menus, opções contextuais, ferramentas à esquerda,
+documentos em abas, canvas com réguas, estúdio à direita e barra de status.
+O estúdio é destacável e redimensionável; suas abas agrupam cores, amostras,
+ajustes, camadas e histórico. Ferramentas alternam entre uma e duas colunas
+conforme a altura. Controles excedentes usam o menu de expansão.
+
+## Apresentação do canvas [A]
+
+Documento, xadrez, réguas, grade, seleção e overlays são desenhados com QPainter pelo
+mesmo código (`CanvasBase` em `ui/components/canvas.py`). A variante `CanvasGL`
+(`ui/components/canvas_gl.py`) herda `QOpenGLWidget` e usa o mesmo `paint_canvas` na
+GPU quando há contexto OpenGL 2.0 ou superior. Na GPU, imagens com mais de 4096 px
+por lado são desenhadas em blocos de 4096 px (com 1 px de folga na redução) para
+não exceder a textura máxima; o documento pode ter até `PX_MAX_DIM` (20000) por lado. Sem contexto (plataformas
+offscreen/minimal) ou com `ALPHAPIX_CANVAS=software` (também `cpu`, `off`, `0`,
+`false`), `make_canvas` devolve o `Canvas` em `QWidget` com o mesmo resultado. É só
+apresentação: o motor C, a ABI e os pixels continuam no mesmo caminho.
+
+## Identidade e temas [A]
+
+Nome exibido: **Alpha Pix**. A marca é o alfa vermelho com rastro de pixels,
+sem fundo, em `assets/brand.svg`; `brand-small.svg` adapta o rastro para 16–32 px.
+PNG/ICO são gerados fora das fontes por `tools/gen_app_icon.py`.
+
+`ui/themes.py` define os temas grafite e branco. Vermelho translúcido destaca
+botões e ferramentas selecionados; o hover preserva esse estado. O contorno
+reforça a seleção. Botões primários usam vermelho mais escuro e texto branco.
+A seleção no documento conserva seu contorno próprio, sem preenchimento vermelho.
+Os ícones de controles são SVGs Lucide em `assets/icons`, tingidos pelo tema.
+
+Diálogos e janelas com moldura do sistema (mensagens, caixas de entrada, seletor de cor,
+diálogos próprios, painéis flutuantes) recebem a barra de título do tema ao aparecer e quando
+o tema muda **[A]**: no Windows 11, a cor exata da barra da janela principal (fundo, texto e
+borda); no Windows 10, o modo escuro do sistema. As caixas Abrir/Salvar são as do próprio
+Windows e seguem o tema do sistema. Os textos prontos do Qt (Salvar, Descartar, Cancelar…)
+vêm da tradução pt-BR que acompanha o Qt.
+
+Preferências de tema, geometria, painéis e amostras usam QSettings na chave
+`AlphaPix/AlphaPix`. Se ela estiver vazia, as preferências da chave antiga
+`PhotoX/Studio` são copiadas uma vez.
+
+## Interação [A]
+
+Ações, atalhos e habilitação são compartilhados entre menus e ferramentas pelo
+registro `ui/components/actions.py`. Comandos e ferramentas nativos preservam
+seus IDs. Repetir M, B ou G alterna as ferramentas do respectivo grupo.
+
+| Tecla | Ferramenta |
+| --- | --- |
+| V | Mover |
+| M | Seleção retangular/elíptica |
+| L / W / C | Laço / varinha / corte |
+| I | Conta-gotas |
+| B / E | Pincel/lápis / borracha |
+| G | Balde/degradê |
+| H / Z / S | Mão / zoom / carimbo |
+| D / X | Cores padrão / trocar cores |
+| [ / ] | Diminuir / aumentar pincel |
+
+Roda ajusta zoom no cursor; Ctrl+0 ajusta à janela, Ctrl+1 usa 100%.
+Ctrl+N cria, Ctrl+O abre, Ctrl+S salva projeto, Ctrl+Alt+E exporta.
+Ctrl+Z desfaz e Ctrl+Shift+Z refaz. Arrastar arquivos abre documentos.
+
+## Diálogos e operações [A]
+
+Criação e tamanho compartilham `ui/dialogs/document.py`. Ajustes e filtros
+usam `ui/dialogs/effects.py`, construído a partir do catálogo do motor. A barra de
+opções (`ui/components/tool_options.py`) também lê do catálogo: o tipo e a faixa de
+cada opção de ferramenta vêm do motor; rótulos, escala e ordem são da interface.
+Controles numéricos e de cor ficam em `ui/components/effect_controls.py`;
+curvas ficam em `ui/components/curve_editor.py`. A curva desenhada vem do C.
+Confirmar grava uma operação; cancelar restaura a origem da prévia.
+Texto, transformações e máscaras estão em `ui/features`.
+
+## Verificação [A]
+
+`python -m ui --capture arquivo.png --size 1000x700` captura widgets reais;
+`--light` escolhe branco, `--fresh` ignora preferências ao abrir.
+Para captura sem janela visível, use `QT_QPA_PLATFORM=offscreen`.
+`--capture` usa o canvas CPU quando `ALPHAPIX_CANVAS` não está definido: no Qt 6.12,
+`QWidget::grab()` corrompe o `QOpenGLWidget` com QPainter; para conferir a variante GPU
+use uma captura real da janela.
+Grave capturas na área externa de trabalho. Confira ambos os temas, estados
+vazio/documento/diálogo e tamanhos pequenos; DPI deve ser verificado separadamente.
+Veja a [ficha de refinamento visual](11-refinamento-visual.md) e os testes Qt.

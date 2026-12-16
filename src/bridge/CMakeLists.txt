@@ -1,0 +1,5 @@
+add_library(alphapix_native SHARED bridge.c bridge_state.c bridge_layers.c bridge_edit.c bridge_document.c bridge_library.c bridge_style.c bridge_content.c bridge_liquify.c bridge_shape.c bridge_gpu.c)
+target_link_libraries(alphapix_native PRIVATE alphapix_editor)
+alphapix_target(alphapix_native)
+alphapix_static_runtime(alphapix_native)
+set_target_properties(alphapix_native PROPERTIES PREFIX "")

@@ -1,0 +1,28 @@
+# builds
+/build*/
+/out/
+/dist/
+/.venv-ui/
+__pycache__/
+*.py[cod]
+*.spec
+# ...menos o do empacotamento: ele faz parte do projeto (tools/alphapix.py package e o CI).
+!/tools/alphapix.spec
+compile_commands.json
+
+# Generated from the maintained SVG; outputs normally live in ALPHAPIX_WORK_DIR.
+/assets/alphapix.ico
+/assets/alphapix.png
+/docs/interface-*.png
+
+# material de análise: grande e de terceiros, fica fora do controle de versão
+/knowledge-base/
+
+# notas de pesquisa que comparam o projeto com produtos de terceiros
+/docs/research/
+
+# arquivos de teste gerados
+*.apx.tmp
+*.apx-*.tmp
+alphapix_export.*
+alphapix_settings_test.ini

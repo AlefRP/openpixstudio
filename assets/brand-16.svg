@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+ <title>Alpha Pix</title>
+ <!-- Variante de 16–20 px: o mesmo alfa um pouco maior, traço de ~2 px, miolo aberto
+      e o pixel afastado da perna para não se fundirem na grade pequena. -->
+ <rect width="16" height="16" rx="3.5" fill="#d93a40"/>
+ <g transform="translate(8 8) scale(0.56) translate(-17 -17)">
+  <path d="M22 10.5c-1.4 5.6-2.9 11-7.6 11a5.3 5.3 0 1 1 0-10.6c4.3 0 5.9 5 7.6 10.6"
+        fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="26.4" cy="25" r="2.15" fill="#ffffff"/>
+ </g>
+</svg>

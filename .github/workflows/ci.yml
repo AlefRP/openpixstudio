@@ -1,0 +1,117 @@
+# CI do Alpha Pix: o gate e o mesmo `check` local (fronteiras, build com -Werror,
+# testes nativos em Release e Debug, testes Qt), nos tres sistemas. O workflow apenas
+# provisiona o toolchain e chama o condutor (tools/alphapix.py), para que o CI nunca
+# tenha regras proprias que divirjam do check local. Depois empacota e publica o
+# pacote nativo de cada sistema como artefato.
+#
+# Windows: GCC MinGW (UCRT64), como o desenvolvimento (a ligacao do OpenMP em libgomp
+# e a de -static so existem no caminho MinGW). Python oficial (MSVC) carrega a DLL por
+# ctypes, como na maquina de desenvolvimento.
+# Linux e macOS: GCC/Clang do proprio runner; no macOS a libomp vem do Homebrew, sem
+# ela o motor roda numa thread so.
+#
+# Primeira execucao em um repo GitHub valida o workflow; avisos novos de um compilador
+# mais recente que o de desenvolvimento podem aparecer como erro (ALPHAPIX_WERROR) e
+# devem ser corrigidos no codigo, nao relaxados no CI.
+
+name: ci
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        # shell msys2 coloca gcc/cmake/ninja do UCRT64 no PATH; path-type: inherit
+        # mantem o python oficial visivel para o condutor.
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+          # cache das rodas baixadas; o conteudo continua conferido pelos hashes do lock
+          cache: 'pip'
+          cache-dependency-path: |
+            ui/requirements.txt
+            ui/requirements-build.txt
+
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          path-type: inherit
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+
+      - name: Verificacao completa (setup + check)
+        run: powershell.exe -ExecutionPolicy Bypass -File tools/check.ps1
+
+      - name: Empacotar
+        run: powershell.exe -ExecutionPolicy Bypass -File tools/package-ui.ps1
+
+      - name: Caminhos da area externa
+        run: python -B tools/alphapix.py paths --format env >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alphapix-windows
+          if-no-files-found: error
+          path: ${{ env.ALPHAPIX_ARTIFACTS_DIR }}/AlphaPix-*
+
+  unix:
+    name: ${{ matrix.sistema }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, sistema: linux }
+          - { os: macos-latest, sistema: macos }
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: |
+            ui/requirements.txt
+            ui/requirements-build.txt
+
+      # Sem OpenMP o AppleClang compila e passa nos testes, so numa thread. A libomp
+      # e o que o cmake/AlphaPixTargets.cmake procura pelo `brew --prefix libomp`.
+      - name: libomp (macOS)
+        if: matrix.sistema == 'macos'
+        run: brew install libomp
+
+      - name: Verificacao completa (setup + check)
+        run: tools/alphapix.sh check
+
+      - name: Empacotar
+        run: tools/alphapix.sh package
+
+      - name: Caminhos da area externa
+        run: python3 -B tools/alphapix.py paths --format env >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alphapix-${{ matrix.sistema }}
+          if-no-files-found: error
+          path: ${{ env.ALPHAPIX_ARTIFACTS_DIR }}/AlphaPix-*
