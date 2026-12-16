@@ -194,7 +194,9 @@ class EditorIntegration(unittest.TestCase):
     def test_effect_preview_slices_and_partial_canvas_copy(self):
         """P2-1/P2-6: o desfoque numa imagem de vários blocos chega em fatias, a tela copia só a
         área que mudou e fica igual à composição; OK grava um estado; desfazer volta."""
-        w, h = 1400, 1100
+        # Grande o bastante para o orçamento de 1 ms acabar antes de todos os blocos
+        # mesmo num Apple Silicon rápido (abaixo do limiar da GPU no Windows).
+        w, h = 1900, 1900
         self.engine.call("new", w, h, 0)
         row_a = bytes(v for x in range(w) for v in ((x * 7) % 256, (x // 3) % 256, 255 - x % 256, 255))
         row_b = bytes(v for x in range(w) for v in (255 - (x * 5) % 256, 40, (x * 3) % 256, 255))
@@ -215,7 +217,9 @@ class EditorIntegration(unittest.TestCase):
             return result
 
         def drive(dialog):
-            dialog.findChildren(QDoubleSpinBox)[0].setValue(6.0)
+            # Raio alto: o orçamento de 1 ms precisa acabar antes do fim da prévia
+            # mesmo num Apple Silicon rápido, senão não há fatias para conferir.
+            dialog.findChildren(QDoubleSpinBox)[0].setValue(40.0)
             deadline = time.monotonic() + 20
             QTest.qWait(60)  # junta as mudanças (30 ms) e começa as fatias
             while dialog.preview_slices.isActive() and time.monotonic() < deadline:
