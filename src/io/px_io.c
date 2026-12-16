@@ -4,7 +4,10 @@
 
 PxDocument *px_io_open_noted(const char *path, char *err, size_t err_size, char *note, size_t note_size) {
     if (note && note_size) note[0] = '\0';
-    if (px_path_has_ext(path, PX_PROJECT_EXT) || px_path_has_ext(path, PX_LEGACY_PROJECT_EXT)) return px_apx_load(path, err, err_size);
+    if (px_path_has_ext(path, PX_PROJECT_EXT) || px_path_has_ext(path, PX_LEGACY_PROJECT_EXT) ||
+        px_path_has_ext(path, PX_OLDEST_PROJECT_EXT)) {
+        return px_opx_load(path, err, err_size);
+    }
     if (px_psd_is_path(path)) {
         PxPsdReport report;
         PxDocument *d = px_psd_load(path, &report, err, err_size);

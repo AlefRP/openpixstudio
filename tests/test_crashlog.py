@@ -29,8 +29,8 @@ APP = QApplication.instance() or QApplication([])
 
 class Hooks(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(prefix="alphapix-log-")
-        self.env = mock.patch.dict(os.environ, {"ALPHAPIX_LOG_DIR": self.tmp.name})
+        self.tmp = tempfile.TemporaryDirectory(prefix="openpixstudio-log-")
+        self.env = mock.patch.dict(os.environ, {"OPENPIXSTUDIO_LOG_DIR": self.tmp.name})
         self.env.start()
         self.saved = sys.excepthook, threading.excepthook
         self.notices = []
@@ -56,7 +56,7 @@ class Hooks(unittest.TestCase):
                 APP.processEvents()
         text = self.log_text()
         self.assertEqual(text.count("KeyError: 'slot quebrado'"), 2)
-        self.assertIn("Alpha Pix 9.9.9-teste", text)
+        self.assertIn("OpenPix Studio 9.9.9-teste", text)
         self.assertIn("in boom", text)
         self.assertEqual(len(self.notices), 1)  # o segundo erro cai no intervalo do aviso
         self.assertIn("KeyError", self.notices[0][0])
@@ -86,7 +86,7 @@ class Hooks(unittest.TestCase):
     def test_unwritable_folder_does_not_raise(self):
         blocker = Path(self.tmp.name) / "arquivo"
         blocker.write_text("não é pasta")
-        with mock.patch.dict(os.environ, {"ALPHAPIX_LOG_DIR": str(blocker / "logs")}), \
+        with mock.patch.dict(os.environ, {"OPENPIXSTUDIO_LOG_DIR": str(blocker / "logs")}), \
                 mock.patch.object(sys, "stderr", None):
             try:
                 raise RuntimeError("sem onde gravar")
@@ -103,12 +103,12 @@ class EngineLoad(unittest.TestCase):
 
     def test_missing_library_is_a_friendly_error(self):
         native.Engine._library = None
-        missing = Path(tempfile.gettempdir()) / "alphapix-nao-existe" / native.NATIVE_LIBRARY.name
+        missing = Path(tempfile.gettempdir()) / "openpixstudio-nao-existe" / native.NATIVE_LIBRARY.name
         with mock.patch.object(native, "_private_library_copy", return_value=missing):
             with self.assertRaises(native.EngineLoadError) as caught:
                 native.Engine()
         self.assertIn("Não foi possível carregar o motor de edição", str(caught.exception))
-        hint = "setup-ui.ps1" if sys.platform == "win32" else "tools/alphapix.sh setup"
+        hint = "setup-ui.ps1" if sys.platform == "win32" else "tools/openpixstudio.sh setup"
         self.assertIn(hint, str(caught.exception))  # dica do desenvolvimento, do sistema atual
         self.assertTrue(caught.exception.detail)
 
@@ -123,9 +123,9 @@ class EngineLoad(unittest.TestCase):
         shown = []
         saved = sys.excepthook, threading.excepthook
         error = native.EngineLoadError("Motor ausente.", "OSError: teste")
-        with tempfile.TemporaryDirectory(prefix="alphapix-log-") as folder, \
-                mock.patch.dict(os.environ, {"ALPHAPIX_LOG_DIR": folder}), \
-                mock.patch.object(sys, "argv", ["alphapix", "--fresh"]), \
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-log-") as folder, \
+                mock.patch.dict(os.environ, {"OPENPIXSTUDIO_LOG_DIR": folder}), \
+                mock.patch.object(sys, "argv", ["openpixstudio", "--fresh"]), \
                 mock.patch.object(app_main, "QApplication"), \
                 mock.patch.object(app_main, "install_translations"), \
                 mock.patch.object(app_main, "Engine", side_effect=error), \

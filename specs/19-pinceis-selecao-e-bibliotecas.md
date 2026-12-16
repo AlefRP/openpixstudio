@@ -2,7 +2,7 @@
 
 Resto da leva 3 do mapa de lacunas: pincel do histórico, borrachas de fundo e mágica, substituição
 de cor, simetria, pontas amostradas, carimbo de padrão, olhos vermelhos, laço magnético, seleção
-rápida; degradê com várias paradas, preenchimento e camadas de padrão (`.apx` versão 5); amostras em
+rápida; degradê com várias paradas, preenchimento e camadas de padrão (`.opx` versão 5); amostras em
 `.aco`/`.ase`, cópias para recuperação e predefinições de pincel. Tudo reutiliza o motor de pincel
 (`px_paint`, fichas 05 e 18), o registro de ferramentas e o histórico de um estado por gesto.
 
@@ -106,7 +106,7 @@ cores da ficha 16 (diferença ≤ 1 nível).
 
 ## Arquivos de apoio
 
-### `.apx` versão 5 **[A]**
+### `.opx` versão 5 **[A]**
 
 Só quando alguma camada de preenchimento tem paradas ou padrão; senão o arquivo continua na versão
 mais antiga possível. Depois dos campos da versão 4 de cada preenchimento: `u8` número de paradas
@@ -134,11 +134,11 @@ carregados são lembrados entre sessões.
 ### Cópias para recuperação **[A]**
 
 A cada intervalo (Preferências → Arquivos, 0..60 min, padrão 2; 0 desliga), cada documento alterado
-desde a última cópia é gravado como `.apx` em `recuperacao/` na pasta de dados, sem mudar o caminho
+desde a última cópia é gravado como `.opx` em `recuperacao/` na pasta de dados, sem mudar o caminho
 nem o estado "alterado". Cada execução tem um índice JSON e uma trava (`QLockFile`); salvar ou
 fechar apaga a cópia daquele documento. Ao abrir, cópias de execuções sem trava viva (queda) são
 oferecidas: **Recuperar** abre como documentos alterados, com o caminho original quando era um
-projeto `.apx`; **Descartar** apaga; **Depois** mantém para a próxima abertura. Outra janela aberta
+projeto `.opx`; **Descartar** apaga; **Depois** mantém para a próxima abertura. Outra janela aberta
 do programa nunca tem as cópias tomadas. Cópia ilegível não abre e o motivo vai para a barra de
 status.
 

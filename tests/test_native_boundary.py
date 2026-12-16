@@ -77,42 +77,42 @@ class NativeBoundary(unittest.TestCase):
 
     def test_failed_save_keeps_document_modified(self):
         self.engine.call("command", CMD["LAYER_NEW"])
-        with tempfile.TemporaryDirectory(prefix="alphapix-") as directory:
-            missing = str(Path(directory) / "não existe" / "projeto.apx")
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-") as directory:
+            missing = str(Path(directory) / "não existe" / "projeto.opx")
             self.assertEqual(self.engine.call("save", missing, 0), 0)
             session = self.engine.state()["sessions"][0]
             self.assertTrue(session["dirty"])
             self.assertEqual(session["path"], "")
-            self.assertIn("projeto.apx", self.engine.state()["message"])
+            self.assertIn("projeto.opx", self.engine.state()["message"])
 
-            target = Path(directory) / "edição.apx"
+            target = Path(directory) / "edição.opx"
             self.assertEqual(self.engine.call("save", str(target), 0), 1)
             session = self.engine.state()["sessions"][0]
             self.assertFalse(session["dirty"])
-            self.assertEqual(session["name"], "edição.apx")
-            self.assertEqual(sorted(p.name for p in Path(directory).iterdir()), ["edição.apx"])  # sem .tmp
+            self.assertEqual(session["name"], "edição.opx")
+            self.assertEqual(sorted(p.name for p in Path(directory).iterdir()), ["edição.opx"])  # sem .tmp
 
     def test_legacy_project_opens_without_a_path(self):
-        with tempfile.TemporaryDirectory(prefix="alphapix-") as directory:
-            current = Path(directory) / "atual.apx"
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-") as directory:
+            current = Path(directory) / "atual.opx"
             legacy = Path(directory) / "antigo.phx"
             self.assertEqual(self.engine.call("save", str(current), 0), 1)
             data = bytearray(current.read_bytes())
-            self.assertEqual(bytes(data[:4]), b"APX1")
+            self.assertEqual(bytes(data[:4]), b"OPX1")
             data[:4] = b"PHX1"  # assinatura gravada antes da mudança de nome
             legacy.write_bytes(data)
             self.assertEqual(self.engine.call("open", str(legacy)), 1)
             state = self.engine.state()
             session = state["sessions"][state["active"]]
             self.assertEqual(session["name"], "antigo.phx")
-            self.assertEqual(session["path"], "")  # "Salvar" pede um .apx novo; o .phx fica intacto
-            shutil.copy(current, Path(directory) / "copia.apx")
-            self.assertEqual(self.engine.call("open", str(Path(directory) / "copia.apx")), 1)
+            self.assertEqual(session["path"], "")  # "Salvar" pede um .opx novo; o .phx fica intacto
+            shutil.copy(current, Path(directory) / "copia.opx")
+            self.assertEqual(self.engine.call("open", str(Path(directory) / "copia.opx")), 1)
             state = self.engine.state()
-            self.assertTrue(state["sessions"][state["active"]]["path"].endswith("copia.apx"))
+            self.assertTrue(state["sessions"][state["active"]]["path"].endswith("copia.opx"))
 
     def test_text_layer_buffer_must_match_dimensions(self):
-        spec = {"kind": "text", "text": "Alpha Pix"}
+        spec = {"kind": "text", "text": "OpenPix Studio"}
         with self.assertRaises(ValueError):
             self.engine.put_text_layer(-1, bytes(4 * 4 * 4 - 1), 4, 4, 0, 0, "Texto", spec)
         with self.assertRaises(ValueError):

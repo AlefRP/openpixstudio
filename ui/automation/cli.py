@@ -1,14 +1,14 @@
-"""Linha de comando do Alpha Pix (alphapix-cli): o motor sem janela.
+"""Linha de comando do OpenPix Studio (openpixstudio-cli): o motor sem janela.
 
-    alphapix-cli commands [TEXTO] [--group G] [--enabled] [--json]
-    alphapix-cli describe ID [--json]
-    alphapix-cli info ARQUIVO
-    alphapix-cli convert ENTRADA SAÍDA [--quality N] [--width W] [--height H] [--resample R] [--opaque]
-    alphapix-cli run [ARQUIVO | --new LxA[:fundo]] [--cmd ID [chave=valor ...]]... [--script passos.json]
-                     [--out IMAGEM] [--save PROJETO.apx] [--keep-going]
-    alphapix-cli batch --script passos.json --in PASTA --out PASTA [--format png] [--suffix S] [--in-place]
-    alphapix-cli serve [--read-root PASTA]... [--write-root PASTA]
-    alphapix-cli mcp   [--read-root PASTA]... [--write-root PASTA]
+    openpixstudio-cli commands [TEXTO] [--group G] [--enabled] [--json]
+    openpixstudio-cli describe ID [--json]
+    openpixstudio-cli info ARQUIVO
+    openpixstudio-cli convert ENTRADA SAÍDA [--quality N] [--width W] [--height H] [--resample R] [--opaque]
+    openpixstudio-cli run [ARQUIVO | --new LxA[:fundo]] [--cmd ID [chave=valor ...]]... [--script passos.json]
+                     [--out IMAGEM] [--save PROJETO.opx] [--keep-going]
+    openpixstudio-cli batch --script passos.json --in PASTA --out PASTA [--format png] [--suffix S] [--in-place]
+    openpixstudio-cli serve [--read-root PASTA]... [--write-root PASTA]
+    openpixstudio-cli mcp   [--read-root PASTA]... [--write-root PASTA]
 
 Saída em JSON (UTF-8) para quem automatiza; erros em stderr. Código de saída: 0 deu
 certo, 1 algum comando falhou, 2 uso incorreto. `run`, `convert`, `info` e `batch`
@@ -28,7 +28,7 @@ from ui.brand import APP_NAME, APP_VERSION
 EXPORT_FORMATS = ("png", "jpg", "tif", "bmp", "tga", "psd", "pcx", "wbmp", "pbm", "pgm", "ppm", "pnm", "pam",
                   "pfm", "hdr", "pic", "pxr", "cin", "dpx", "apx")
 CONVERT_SUFFIXES = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".tga", ".psd", ".pcx", ".wbmp", ".pbm",
-                    ".pgm", ".ppm", ".pnm", ".pam", ".pfm", ".hdr", ".pic", ".pxr", ".cin", ".dpx", ".apx"}
+                    ".pgm", ".ppm", ".pnm", ".pam", ".pfm", ".hdr", ".pic", ".pxr", ".cin", ".dpx", ".opx"}
 from ui.automation.batch import INPUT_SUFFIXES, WRITABLE, input_files, output_path, process, save_step  # noqa: F401
 BACKGROUNDS = ("white", "black", "transparent", "foreground", "background")
 
@@ -42,7 +42,7 @@ def _print_json(value):
 
 
 def _session(bridge=False, **kwargs):
-    """Motor próprio, ou a janela aberta do Alpha Pix com --bridge (ui/automation/bridge.py)."""
+    """Motor próprio, ou a janela aberta do OpenPix Studio com --bridge (ui/automation/bridge.py)."""
     if bridge:
         from ui.automation.bridge import RemoteSession
 
@@ -133,7 +133,7 @@ def cmd_commands(args):
             group = row["group"]
             print(f"\n[{group}]")
         print(f"  {row['id']:<{width}}  {row['label']}")
-    print(f"\n{len(rows)} comando(s). Detalhes: alphapix-cli describe ID")
+    print(f"\n{len(rows)} comando(s). Detalhes: openpixstudio-cli describe ID")
     return 0
 
 
@@ -170,7 +170,7 @@ def _fail(result):
     for entry in result["results"]:
         if not entry["ok"]:
             where = f"passo {entry['step']}" + (f" ({entry['id']})" if entry.get("id") else "")
-            print(f"alphapix-cli: {where}: {entry['error']}", file=sys.stderr)
+            print(f"openpixstudio-cli: {where}: {entry['error']}", file=sys.stderr)
     return 1
 
 
@@ -186,8 +186,8 @@ def cmd_run(args):
         steps.extend(load_script(args.script))
     steps.extend(parse_step(tokens) for tokens in args.cmd or ())
     if args.save:
-        if Path(args.save).suffix.lower() != ".apx":
-            raise UsageError("--save grava o projeto: use um caminho .apx (para imagem, --out)")
+        if Path(args.save).suffix.lower() != ".opx":
+            raise UsageError("--save grava o projeto: use um caminho .opx (para imagem, --out)")
         steps.append(_save_step(args.save))
     if args.out:
         steps.append(_save_step(args.out))
@@ -212,7 +212,7 @@ def cmd_convert(args):
     if args.opaque:
         options["transparent"] = False
     if options and step["id"] == "doc.save":
-        raise UsageError("opções de exportação não valem para .apx")
+        raise UsageError("opções de exportação não valem para .opx")
     step["params"].update(options)
     with _session() as session:
         result = session.batch([{"id": "doc.open", "params": {"path": str(source)}}, step])
@@ -250,7 +250,7 @@ def cmd_batch(args):
             entry = process(session, path, steps, output_path(path, target, args.format, args.suffix))
             if not entry["ok"]:
                 failures += 1
-                print(f"alphapix-cli: {path.name}: {entry['error']}", file=sys.stderr)
+                print(f"openpixstudio-cli: {path.name}: {entry['error']}", file=sys.stderr)
             report.append(entry)
     _print_json({"ok": failures == 0, "files": len(files), "failed": failures, "results": report})
     return 0 if failures == 0 else 1
@@ -292,12 +292,12 @@ class _Parser(argparse.ArgumentParser):
         raise UsageError(message)
 
 
-BRIDGE_HELP = ("edita o documento da janela aberta do Alpha Pix em vez de um motor próprio "
-               "(ligue Editar › Preferências › Automação ou inicie o Alpha Pix com --control)")
+BRIDGE_HELP = ("edita o documento da janela aberta do OpenPix Studio em vez de um motor próprio "
+               "(ligue Editar › Preferências › Automação ou inicie o OpenPix Studio com --control)")
 
 
 def build_parser():
-    parser = _Parser(prog="alphapix-cli", description=f"{APP_NAME} sem janela: comandos, lotes e servidores "
+    parser = _Parser(prog="openpixstudio-cli", description=f"{APP_NAME} sem janela: comandos, lotes e servidores "
                      "para automação e agentes de IA.")
     parser.add_argument("-V", "--version", action="version", version=f"{APP_NAME} {APP_VERSION}")
     sub = parser.add_subparsers(dest="command", metavar="SUBCOMANDO", parser_class=_Parser)
@@ -320,7 +320,7 @@ def build_parser():
     p = sub.add_parser("convert", help="abre um arquivo e exporta em outro formato")
     p.add_argument("input")
     p.add_argument("output", help=".png, .jpg, .tif, .bmp, .tga, .psd (com camadas), .pcx, .wbmp, "
-                                  ".pbm/.pgm/.ppm/.pnm/.pam/.pfm, .hdr/.pic, .pxr, .cin, .dpx ou .apx")
+                                  ".pbm/.pgm/.ppm/.pnm/.pam/.pfm, .hdr/.pic, .pxr, .cin, .dpx ou .opx")
     p.add_argument("--quality", type=int, choices=range(1, 101), metavar="1-100", help="qualidade JPEG")
     p.add_argument("--width", type=int, help="largura final (reamostra)")
     p.add_argument("--height", type=int, help="altura final (reamostra)")
@@ -337,7 +337,7 @@ def build_parser():
     p.add_argument("--script", help="arquivo JSON com passos [{\"id\": ..., \"params\": {...}}]")
     p.add_argument("--out", help="exporta a imagem no fim (extensão de imagem; ex.: .png, .jpg, .tif, .pcx, .ppm, "
                                  ".hdr, .dpx)")
-    p.add_argument("--save", help="salva o projeto no fim (.apx)")
+    p.add_argument("--save", help="salva o projeto no fim (.opx)")
     p.add_argument("--keep-going", action="store_true", help="continua depois de um passo com erro")
     p.add_argument("--quiet", action="store_true", help="sem relatório JSON (só o código de saída)")
     p.add_argument("--bridge", action="store_true", help=BRIDGE_HELP)
@@ -380,10 +380,10 @@ def main(argv=None):
             return 2
         return args.run(args)
     except UsageError as error:
-        print(f"alphapix-cli: {error}", file=sys.stderr)
+        print(f"openpixstudio-cli: {error}", file=sys.stderr)
         return 2
     except KeyboardInterrupt:
         return 130
     except (RuntimeError, CommandError) as error:  # motor ausente, outra ABI ou janela que recusou
-        print(f"alphapix-cli: {error}", file=sys.stderr)
+        print(f"openpixstudio-cli: {error}", file=sys.stderr)
         return 1

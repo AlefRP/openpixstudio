@@ -1,7 +1,7 @@
 """Degradê com várias paradas e preenchimentos com padrão pela interface real (especificacao/19).
 
 Editor de paradas (componente e diálogo da ferramenta), Editar > Preencher com
-padrão, camada de preenchimento de padrão, gravação no .apx versão 5 e as
+padrão, camada de preenchimento de padrão, gravação no .opx versão 5 e as
 conferências da fronteira Python/C.
 """
 
@@ -247,13 +247,13 @@ class GradientPatternUI(unittest.TestCase):
             self.assertEqual(self.pixel(1, 0)[:3], (255, 0, 0))
             self.assertEqual(self.pixel(2, 0)[:3], (0, 0, 255))
 
-            # degradê de três cores numa segunda camada; tudo vai para o .apx versão 5
+            # degradê de três cores numa segunda camada; tudo vai para o .opx versão 5
             gradient = self.engine.fill_default(native.FILL_GRADIENT)
             gradient["stops"] = RGB3
             gradient["angle"] = 0.0
             self.assertTrue(self.engine.set_fill_layer(-1, gradient))
             self.assertEqual(len(self.doc()["layers"][-1]["fill"]["stops"]), 3)
-            path = str(Path(folder) / "projeto.apx")
+            path = str(Path(folder) / "projeto.opx")
             self.assertTrue(self.engine.call("save", path, 0))
             self.assertEqual(Path(path).read_bytes()[4], 5)
             other = Engine()

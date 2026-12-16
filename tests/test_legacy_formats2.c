@@ -5,7 +5,7 @@
  * mão no próprio teste (sem amostras externas), ida e volta pelo disco e
  * recusas de arquivos truncados ou malformados.
  *
- * `ctest -R alphapix_legacy_formats2_tests`.
+ * `ctest -R openpixstudio_legacy_formats2_tests`.
  */
 #include "test.h"
 
@@ -30,9 +30,9 @@ void run_test(const char *name, TestFn fn) {
     printf("%s %s\n", g_failures == before ? "[ok]   " : "[FALHA]", name);
 }
 
-/* Arquivos de teste ficam na pasta atual (a de build, pelo CTest) ou em ALPHAPIX_TEST_DIR. */
+/* Arquivos de teste ficam na pasta atual (a de build, pelo CTest) ou em OPENPIXSTUDIO_TEST_DIR. */
 static void temp_path(char *out, size_t size, const char *name) {
-    const char *dir = getenv("ALPHAPIX_TEST_DIR");
+    const char *dir = getenv("OPENPIXSTUDIO_TEST_DIR");
     snprintf(out, size, "%s/%s", dir ? dir : ".", name);
 }
 
@@ -550,7 +550,7 @@ static void test_hdr_export(void) {
     uint8_t *file = px_read_file(path, &size);
     CHECK(file && size > 40);
     if (file) {
-        const char *head = "#?RADIANCE\n# Alpha Pix\nFORMAT=32-bit_rle_rgbe\n\n";
+        const char *head = "#?RADIANCE\n# OpenPix Studio\nFORMAT=32-bit_rle_rgbe\n\n";
         CHECK(size > strlen(head) && memcmp(file, head, strlen(head)) == 0);
         const char res[] = "-Y 7 +X 13\n";
         const size_t res_at = strlen(head);
@@ -592,7 +592,7 @@ static void test_hdr_export(void) {
     file = px_read_file(path, &size);
     CHECK(file != NULL);
     if (file) {
-        const char head[] = "#?RADIANCE\n# Alpha Pix\nFORMAT=32-bit_rle_rgbe\n\n-Y 3 +X 5\n";
+        const char head[] = "#?RADIANCE\n# OpenPix Studio\nFORMAT=32-bit_rle_rgbe\n\n-Y 3 +X 5\n";
         CHECK(size == sizeof head - 1 + 5u * 3u * 4u && memcmp(file, head, sizeof head - 1) == 0);
     }
     free(file);
@@ -1880,7 +1880,7 @@ static void test_cineon_dpx_export(void) {
         CHECK(file[192] == 0 && file[193] == 3);
         CHECK(file[198] == 16 && rd32be(file + 200) == (uint32_t)w && rd32be(file + 204) == (uint32_t)h);
         CHECK(file[680] == 0 && file[681] == 0 && file[682] == 0);
-        CHECK(memcmp(file + 452, "Alpha Pix", 9) == 0);
+        CHECK(memcmp(file + 452, "OpenPix Studio", 9) == 0);
         CHECK(rd16be(file + 0x800) == 0xFFFF && rd16be(file + 0x802) == 0xFFFF && rd16be(file + 0x804) == 0xFFFF);
         CHECK(rd16be(file + 0x800 + 12) == 0xFFFF && rd16be(file + 0x800 + 14) == 0);
         CHECK(file[0x800 + 78] == 0 && file[0x800 + 79] == 0);

@@ -11,8 +11,8 @@ OFF_PLATFORMS = {"offscreen", "minimal", "minimalegl"}
 
 
 def gpu_available():
-    """Há contexto OpenGL 2.0+ real; o offscreen/minimal e ALPHAPIX_CANVAS=software usam CPU."""
-    mode = os.environ.get("ALPHAPIX_CANVAS", "auto").strip().lower()
+    """Há contexto OpenGL 2.0+ real; o offscreen/minimal e OPENPIXSTUDIO_CANVAS=software usam CPU."""
+    mode = os.environ.get("OPENPIXSTUDIO_CANVAS", "auto").strip().lower()
     if mode in ("software", "cpu", "off", "0", "false"):
         return False
     app = QApplication.instance()

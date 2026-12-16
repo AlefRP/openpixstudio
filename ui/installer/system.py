@@ -1,12 +1,12 @@
-"""Instalação e remoção do Alpha Pix, sem janela (testável sem tocar no sistema).
+"""Instalação e remoção do OpenPix Studio, sem janela (testável sem tocar no sistema).
 
 Dois escopos, como os instaladores de editores modernos:
 
-- todos os usuários: %ProgramFiles%\\Alpha Pix, atalhos comuns (ProgramData e Área de
+- todos os usuários: %ProgramFiles%\\OpenPix Studio, atalhos comuns (ProgramData e Área de
   trabalho pública) e registro em HKEY_LOCAL_MACHINE; exige administrador (UAC);
-- só para mim: %LOCALAPPDATA%\\Programs\\Alpha Pix e HKEY_CURRENT_USER, sem administrador.
+- só para mim: %LOCALAPPDATA%\\Programs\\OpenPix Studio e HKEY_CURRENT_USER, sem administrador.
 
-Nos dois: entrada em "Aplicativos instalados" e, se pedido, a associação dos .apx. O
+Nos dois: entrada em "Aplicativos instalados" e, se pedido, a associação dos .opx. O
 marcador da pasta guarda o escopo, e a remoção desfaz exatamente o que foi feito.
 
 O que toca o sistema fica em `WindowsIntegration`; os testes usam uma integração
@@ -25,13 +25,13 @@ import subprocess
 import sys
 import zipfile
 
-APP_NAME = "Alpha Pix"
-APP_KEY = "AlphaPix"  # chave de desinstalação e organização das preferências
-EXE_NAME = "AlphaPix.exe"
-UNINSTALLER_NAME = "Desinstalar Alpha Pix.exe"
-MARKER = "alphapix-install.json"
-PROG_ID = "AlphaPix.Projeto"
-PUBLISHER = "Alpha Pix"
+APP_NAME = "OpenPix Studio"
+APP_KEY = "OpenPixStudio"  # chave de desinstalação e organização das preferências
+EXE_NAME = "OpenPixStudio.exe"
+UNINSTALLER_NAME = "Desinstalar OpenPix Studio.exe"
+MARKER = "openpixstudio-install.json"
+PROG_ID = "OpenPixStudio.Projeto"
+PUBLISHER = "OpenPix Studio"
 
 
 def program_files():
@@ -54,7 +54,7 @@ def frozen_payload():
 
 
 def build_payload(source, output):
-    """Compacta a pasta do aplicativo empacotado (onde está AlphaPix.exe) no pacote do instalador."""
+    """Compacta a pasta do aplicativo empacotado (onde está OpenPixStudio.exe) no pacote do instalador."""
     source, output = Path(source), Path(output)
     if not (source / EXE_NAME).exists():
         raise FileNotFoundError(f"{EXE_NAME} não está em {source}")
@@ -139,7 +139,7 @@ class WindowsIntegration:
 
     UNINSTALL = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\\" + APP_KEY
     CLASSES = r"Software\Classes"
-    EXTENSION = CLASSES + r"\.apx"
+    EXTENSION = CLASSES + r"\.opx"
 
     def __init__(self, all_users=False):
         self.enabled = sys.platform == "win32"
@@ -231,7 +231,7 @@ class WindowsIntegration:
             self._delete_tree(self.UNINSTALL)
 
     def associate(self, exe):
-        """Projetos .apx abrem no Alpha Pix (para este usuário ou para todos, conforme o escopo)."""
+        """Projetos .opx abrem no OpenPix Studio (para este usuário ou para todos, conforme o escopo)."""
         if not self.enabled:
             return
         exe = str(exe)
@@ -261,7 +261,7 @@ class WindowsIntegration:
         """Preferências da interface (tema, painéis, recentes) de quem está desinstalando."""
         if self.enabled:
             import winreg
-            self._delete_tree(r"Software\AlphaPix", winreg.HKEY_CURRENT_USER)
+            self._delete_tree(r"Software\OpenPixStudio", winreg.HKEY_CURRENT_USER)
 
 
 def _safe_member(target, name):
@@ -360,7 +360,7 @@ class Installation:
         return [str(link) for link in links if self.integration.create_shortcut(link, self.exe)]
 
     def _register(self, target, files):
-        """Entrada em "Aplicativos instalados" e, se pedido, a associação dos .apx."""
+        """Entrada em "Aplicativos instalados" e, se pedido, a associação dos .opx."""
         self.integration.write_uninstall_entry(self.uninstall_entry(target, files))
         if not self.options.associate:
             return False
@@ -445,7 +445,7 @@ def schedule_removal(executable, folder):
 
 
 def launch(exe):
-    """Abre o Alpha Pix recém-instalado, independente do instalador."""
+    """Abre o OpenPix Studio recém-instalado, independente do instalador."""
     if sys.platform == "win32" and is_admin():
         # Instalador elevado: pelo Explorer o programa abre como o usuário, sem herdar o administrador.
         subprocess.Popen(["explorer.exe", str(exe)], close_fds=True)

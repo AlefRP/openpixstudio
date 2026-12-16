@@ -21,7 +21,7 @@ A composição começa transparente. A interface mostra transparência sobre um 
 
 ## Modos separáveis (por canal) — **[P]** W3C, salvo marcador na linha
 
-| # | Modo (rótulo Alpha Pix) | Fórmula `B(Cb, Cs)` |
+| # | Modo (rótulo OpenPix Studio) | Fórmula `B(Cb, Cs)` |
 | --- | --- | --- |
 | 1 | Normal | `Cs` |
 | 2 | Dissolver | Normal, mas cada pixel vira totalmente opaco ou transparente: opaco se `ruído(x,y) < αs` **[A]** (ruído determinístico por posição) |
@@ -61,7 +61,7 @@ especificação W3C.
 
 ## Identificadores estáveis **[A]**
 
-Gravados no `.apx`: `normal, dissolve, darken, multiply, color-burn, linear-burn, darker-color,
+Gravados no `.opx`: `normal, dissolve, darken, multiply, color-burn, linear-burn, darker-color,
 lighten, screen, color-dodge, linear-dodge, lighter-color, overlay, soft-light, hard-light,
 vivid-light, linear-light, pin-light, hard-mix, difference, exclusion, subtract, divide, hue,
 saturation, color, luminosity`. Identificador desconhecido ao ler → `normal`.

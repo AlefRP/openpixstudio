@@ -27,8 +27,8 @@ APP = QApplication.instance() or QApplication([])
 
 class CanvasSelection(unittest.TestCase):
     def test_software_switch_returns_cpu_canvas(self):
-        """`ALPHAPIX_CANVAS=software` obriga a variante QWidget mesmo havendo contexto GPU."""
-        with patch.dict(os.environ, {"ALPHAPIX_CANVAS": "software"}, clear=False):
+        """`OPENPIXSTUDIO_CANVAS=software` obriga a variante QWidget mesmo havendo contexto GPU."""
+        with patch.dict(os.environ, {"OPENPIXSTUDIO_CANVAS": "software"}, clear=False):
             self.assertFalse(gpu_available())
             canvas = make_canvas(object())
         try:

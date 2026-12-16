@@ -1,4 +1,4 @@
-"""Documento acima da textura OpenGL comum (20000 x 64): tela, .apx e reabertura."""
+"""Documento acima da textura OpenGL comum (20000 x 64): tela, .opx e reabertura."""
 
 import ctypes as C
 import os
@@ -54,8 +54,8 @@ class LargeDocumentCanvas(unittest.TestCase):
         self.assertEqual((color.red(), color.green(), color.blue()), (200, 40, 30))
         self.assertFalse(self.window.canvas.grab().isNull())
 
-        with tempfile.TemporaryDirectory(prefix="alphapix-wide-") as directory:
-            path = str(Path(directory) / "largo.apx")
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-wide-") as directory:
+            path = str(Path(directory) / "largo.opx")
             self.assertEqual(self.engine.call("save", path, 0), 1)
             self.engine.call("close", 0, 1)
             self.assertEqual(self.engine.call("open", path), 1)

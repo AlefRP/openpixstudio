@@ -1,4 +1,4 @@
-"""Condutor único: `tools/alphapix.py` e `ui/paths.py` resolvem a mesma área externa,
+"""Condutor único: `tools/openpixstudio.py` e `ui/paths.py` resolvem a mesma área externa,
 e os envoltórios dos três sistemas não repetem lógica nenhuma.
 
 O condutor roda no Python do sistema (é ele quem cria o ambiente virtual), então não
@@ -17,22 +17,22 @@ from ui import paths  # noqa: E402
 
 
 def conductor():
-    """Carrega tools/alphapix.py como módulo (não é pacote nem está no sys.path)."""
-    spec = importlib.util.spec_from_file_location("alphapix_tools", ROOT / "tools/alphapix.py")
+    """Carrega tools/openpixstudio.py como módulo (não é pacote nem está no sys.path)."""
+    spec = importlib.util.spec_from_file_location("openpixstudio_tools", ROOT / "tools/openpixstudio.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
 # Envoltórios finos: só acham o Python (ou o PowerShell) e repassam os argumentos.
-WRAPPERS = ("tools/alphapix.ps1", "tools/alphapix.sh", "tools/setup-ui.ps1", "tools/run-ui.ps1",
+WRAPPERS = ("tools/openpixstudio.ps1", "tools/openpixstudio.sh", "tools/setup-ui.ps1", "tools/run-ui.ps1",
             "tools/run-cli.ps1", "tools/package-ui.ps1", "tools/check.ps1", "tools/bench.ps1",
             "tools/workspace-paths.ps1", "tools/workspace-paths.sh",
-            "alpha-pix.cmd", "alpha-pix-cli.cmd", "alpha-pix.sh", "alpha-pix-cli.sh",
+            "open-pix-studio.cmd", "open-pix-studio-cli.cmd", "open-pix-studio.sh", "open-pix-studio-cli.sh",
             "build-package.sh")
 # Na raiz, cada tarefa tem o mesmo par nos dois lados: (Windows, Linux e macOS, comando).
-ROOT_PAIRS = (("alpha-pix.cmd", "alpha-pix.sh", "run"),
-              ("alpha-pix-cli.cmd", "alpha-pix-cli.sh", "cli"),
+ROOT_PAIRS = (("open-pix-studio.cmd", "open-pix-studio.sh", "run"),
+              ("open-pix-studio-cli.cmd", "open-pix-studio-cli.sh", "cli"),
               ("build-installer.cmd", "build-package.sh", "package"))
 # Marcas de lógica de verdade: nenhuma pode aparecer num envoltório.
 LOGIC = ("cmake", "ctest", "pip install", "PyInstaller", "-m venv", "unittest", "hdiutil")
@@ -64,15 +64,15 @@ class Wrappers(unittest.TestCase):
             with self.subTest(name):
                 self.assertTrue(path.exists(), name)
                 text = path.read_text(encoding="utf-8")
-                self.assertIn("alphapix", text.lower())
+                self.assertIn("openpixstudio", text.lower())
                 for marker in LOGIC:
                     self.assertNotIn(marker, text, f"{name}: lógica repetida ({marker.strip()})")
 
     def test_the_three_systems_have_an_entry_point(self):
         """Comandos gerais (setup, check, bench, paths) entram pelo mesmo lugar nos dois lados."""
-        self.assertTrue((ROOT / "tools/alphapix.ps1").exists())  # Windows
-        self.assertTrue((ROOT / "tools/alphapix.sh").exists())  # Linux e macOS
-        self.assertFalse((ROOT / "alphapix").exists(), "a raiz guarda só os scripts por tarefa")
+        self.assertTrue((ROOT / "tools/openpixstudio.ps1").exists())  # Windows
+        self.assertTrue((ROOT / "tools/openpixstudio.sh").exists())  # Linux e macOS
+        self.assertFalse((ROOT / "openpixstudio").exists(), "a raiz guarda só os scripts por tarefa")
 
     def test_every_task_on_the_root_has_a_script_on_both_sides(self):
         """Quem abre o Windows acha o mesmo na raiz no Linux e no macOS."""

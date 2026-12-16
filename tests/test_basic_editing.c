@@ -406,9 +406,9 @@ static void test_pen(void) {
     editor_free(&ed);
 }
 
-/* Arquivos de teste ficam na pasta atual (a de build, pelo CTest) ou em ALPHAPIX_TEST_DIR. */
+/* Arquivos de teste ficam na pasta atual (a de build, pelo CTest) ou em OPENPIXSTUDIO_TEST_DIR. */
 static void temp_path(char *out, size_t size, const char *name) {
-    const char *dir = getenv("ALPHAPIX_TEST_DIR");
+    const char *dir = getenv("OPENPIXSTUDIO_TEST_DIR");
     snprintf(out, size, "%s/%s", dir ? dir : ".", name);
 }
 
@@ -427,8 +427,8 @@ static void test_export_options(void) {
             p[3] = 128;
         }
     char png[512], jpg[512];
-    temp_path(png, sizeof png, "alphapix_exportação.png");
-    temp_path(jpg, sizeof jpg, "alphapix_exportação.jpg");
+    temp_path(png, sizeof png, "openpixstudio_exportação.png");
+    temp_path(jpg, sizeof jpg, "openpixstudio_exportação.jpg");
 
     /* Metade do tamanho, com transparência. */
     PxExportOptions o = px_export_defaults(PX_FORMAT_PNG);

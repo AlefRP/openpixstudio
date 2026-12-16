@@ -87,7 +87,7 @@ static void test_gpu_matches_cpu(void) {
     PxEffect blur, invert;
     px_effect_init(&blur, PX_FX_GAUSSIAN_BLUR);
     px_effect_init(&invert, PX_FX_INVERT);
-    if (!getenv("ALPHAPIX_GPU_VRAM_MB")) {
+    if (!getenv("OPENPIXSTUDIO_GPU_VRAM_MB")) {
         CHECK(px_gpu_prefers_whole(&blur, 2048, 2048));
         CHECK(!px_gpu_prefers_whole(&blur, 1400, 1100));
         CHECK(!px_gpu_prefers_whole(&invert, 2048, 2048));

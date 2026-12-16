@@ -1,7 +1,7 @@
 """Identidade do aplicativo: nome exibido, ícone e chave de preferências.
 
-Único lugar da interface com o nome do produto. No código o nome é `alphapix`
-(biblioteca `alphapix_native`, projeto `.apx`); o prefixo C `px_` vem de "Pix".
+Único lugar da interface com o nome do produto. No código o nome é `openpixstudio`
+(biblioteca `openpixstudio_native`, projeto `.opx`); o prefixo C `px_` vem de "Pix".
 """
 
 from functools import lru_cache
@@ -12,9 +12,9 @@ from PySide6.QtSvg import QSvgRenderer
 
 from ui.paths import ROOT
 
-APP_NAME = "Alpha Pix"
+APP_NAME = "OpenPix Studio"
 APP_VERSION = "0.22.0"  # igual ao project(VERSION) do CMakeLists.txt
-APP_ID = "AlphaPix.Studio"  # agrupamento na barra de tarefas do Windows
+APP_ID = "OpenPixStudio.Studio"  # agrupamento na barra de tarefas do Windows
 ICON_LARGE = ROOT / "assets/brand.svg"
 ICON_SMALL = ROOT / "assets/brand-small.svg"  # 21 a 32 px: traço e pixel mais grossos
 ICON_TINY = ROOT / "assets/brand-16.svg"  # até 20 px: alfa maior e pixel afastado
@@ -23,22 +23,26 @@ TINY_LIMIT = 20
 # Tamanhos do ícone do sistema: 100% a 250% de escala no Windows (16, 20, 24, 30, 32, 36,
 # 40, 48, 60, 64, 72, 80, 96) e os grandes do Explorer, da loja e do macOS/Linux.
 ICON_SIZES = (16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 128, 256, 512, 1024)
-SETTINGS_ORG = "AlphaPix"
-SETTINGS_APP = "AlphaPix"
-# Chave usada antes da mudança de nome; lida uma vez para não perder preferências.
-LEGACY_SETTINGS = ("PhotoX", "Studio")
+SETTINGS_ORG = "OpenPixStudio"
+SETTINGS_APP = "OpenPixStudio"
+# Chaves usadas antes das mudanças de nome, da mais recente para a mais antiga; lidas
+# uma vez para não perder as preferências de quem já usava o programa.
+LEGACY_SETTINGS = (("AlphaPix", "AlphaPix"), ("PhotoX", "Studio"))
 
 
 def migrate_settings(settings):
-    """Copia as preferências da chave antiga quando a nova ainda está vazia."""
+    """Copia as preferências da chave antiga mais recente que tiver algo guardado."""
     if settings.allKeys():
         return
-    legacy = QSettings(*LEGACY_SETTINGS)
-    keys = legacy.allKeys()
-    for key in keys:
-        settings.setValue(key, legacy.value(key))
-    if keys:
+    for organization, application in LEGACY_SETTINGS:
+        legacy = QSettings(organization, application)
+        keys = legacy.allKeys()
+        if not keys:
+            continue
+        for key in keys:
+            settings.setValue(key, legacy.value(key))
         settings.sync()
+        return
 
 
 def source_for(pixels):

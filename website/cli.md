@@ -1,20 +1,20 @@
 # Command line
 
-Alpha Pix has a windowless command line for scripts, pipelines and AI agents.
+OpenPix Studio has a windowless command line for scripts, pipelines and AI agents.
 
 === "Windows"
 
     ```powershell
-    .\alpha-pix-cli.cmd --help
+    .\open-pix-studio-cli.cmd --help
     ```
 
 === "Linux and macOS"
 
     ```sh
-    ./alpha-pix-cli.sh --help
+    ./open-pix-studio-cli.sh --help
     ```
 
-From the sources it is `python -m ui.cli`; inside a package it is `alphapix-cli`.
+From the sources it is `python -m ui.cli`; inside a package it is `openpixstudio-cli`.
 
 ## Subcommands
 
@@ -34,25 +34,25 @@ From the sources it is `python -m ui.cli`; inside a package it is `alphapix-cli`
 Read a file's structure:
 
 ```sh
-./alpha-pix-cli.sh info photo.apx
+./open-pix-studio-cli.sh info photo.opx
 ```
 
 Convert between formats:
 
 ```sh
-./alpha-pix-cli.sh convert photo.psd --out photo.png
+./open-pix-studio-cli.sh convert photo.psd --out photo.png
 ```
 
 Run a recorded sequence of steps and save the result:
 
 ```sh
-./alpha-pix-cli.sh run photo.apx --script steps.json --out export.png
+./open-pix-studio-cli.sh run photo.opx --script steps.json --out export.png
 ```
 
 Apply the same steps to a folder:
 
 ```sh
-./alpha-pix-cli.sh batch ./photos --script steps.json --format psd
+./open-pix-studio-cli.sh batch ./photos --script steps.json --format psd
 ```
 
 The script format is the same JSON that the **Actions** panel writes, so you can record a
@@ -62,7 +62,7 @@ sequence in the window and replay it from a terminal.
 
 With `--bridge`, the `run`, `serve` and `mcp` subcommands edit the window that is already
 open instead of starting a headless document. The window has to allow it first: turn on
-*Preferences › Automation*, or start the application with `AlphaPix --control`.
+*Preferences › Automation*, or start the application with `OpenPixStudio --control`.
 
 ## For AI agents
 

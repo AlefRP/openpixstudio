@@ -116,7 +116,7 @@ typedef struct GpuState {
     /* Buffers da composição plana (reaproveitados entre quadros). */
     cl_mem comp_acc, comp_out, comp_layer, comp_mask;
     size_t comp_acc_cap, comp_out_cap, comp_layer_cap, comp_mask_cap;
-    /* Orçamento de VRAM (3/4 do dispositivo, ou ALPHAPIX_GPU_VRAM_MB). */
+    /* Orçamento de VRAM (3/4 do dispositivo, ou OPENPIXSTUDIO_GPU_VRAM_MB). */
     cl_ulong vram_bytes;
     size_t vram_budget;
 } GpuState;
@@ -421,7 +421,7 @@ static void release_context_locked(void) {
 }
 
 static bool disabled_by_env(void) {
-    const char *v = getenv("ALPHAPIX_GPU_COMPUTE");
+    const char *v = getenv("OPENPIXSTUDIO_GPU_COMPUTE");
     if (!v) return false;
     return strcmp(v, "0") == 0 || strcmp(v, "off") == 0 || strcmp(v, "false") == 0 ||
            strcmp(v, "cpu") == 0 || strcmp(v, "software") == 0;
@@ -436,7 +436,7 @@ static void report_build_error(cl_program program, cl_device_id device) {
     if (!log) return;
     if (g_gpu.api.clGetProgramBuildInfo(program, device, CL_PROGRAM_BUILD_LOG, size, log, NULL) == 0) {
         log[size] = '\0';
-        fprintf(stderr, "Alpha Pix: OpenCL build failed: %s\n", log);
+        fprintf(stderr, "OpenPix Studio: OpenCL build failed: %s\n", log);
     }
     free(log);
 }
@@ -524,7 +524,7 @@ static bool init_gpu_locked(void) {
                     if (g_gpu.api.clGetDeviceInfo(devices[d], CL_DEVICE_GLOBAL_MEM_SIZE,
                                                   sizeof vram, &vram, NULL) == 0)
                         g_gpu.vram_bytes = vram;
-                    const char *mb = getenv("ALPHAPIX_GPU_VRAM_MB");
+                    const char *mb = getenv("OPENPIXSTUDIO_GPU_VRAM_MB");
                     if (mb && *mb) {
                         char *end = NULL;
                         unsigned long long value = strtoull(mb, &end, 10);

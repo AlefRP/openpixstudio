@@ -16,7 +16,7 @@ não se repetem em "Próximas versões".
 | Ajustes | inverter, dessaturar, brilho/contraste, níveis, matiz/saturação, limiar, posterizar, equalizar | ✅ |
 | Filtros | gaussiano, caixa, nitidez, ruído, pixelizar, bordas, entalhe | ✅ |
 | Histórico | desfazer/refazer/ir para estado, 50 estados, cópia na escrita | ✅ |
-| Arquivos | `.apx`, importação via stb, exportação PNG/JPEG/BMP/TGA | ✅ |
+| Arquivos | `.opx`, importação via stb, exportação PNG/JPEG/BMP/TGA | ✅ |
 | Interface | menus, opções, ferramentas, painéis, abas, zoom, arrastar arquivos | ✅ |
 
 ## Versão 0.2
@@ -29,7 +29,7 @@ não se repetem em "Próximas versões".
 | Filtros | movimento, mediana, passa-alta, brilho difuso, pintura a óleo, vinheta, redemoinho, pinçar, ondas, nuvens, mínimo/máximo, deslocamento | ✅ |
 | Retoque | carimbo da camada ativa | ✅ |
 | Transformação | escala/rotação/deslocamento por diálogo (máscara acompanha) | ✅ (alças no canvas na 0.3) |
-| Arquivos | `.apx` versão 2 | ✅ |
+| Arquivos | `.opx` versão 2 | ✅ |
 
 ## Versão 0.3
 
@@ -38,7 +38,7 @@ não se repetem em "Próximas versões".
 | Camadas | grupos (agrupar, desagrupar, mover entre grupos, bloqueio herdado) | ✅ |
 | Camadas | camadas de ajuste não destrutivas, com máscara e reedição | ✅ |
 | Transformação | prévia no canvas, confirmada num único estado do histórico | ✅ |
-| Arquivos | `.apx` versão 3; gravação atômica; leitura de `.phx` antigo | ✅ |
+| Arquivos | `.opx` versão 3; gravação atômica; leitura de `.phx` antigo | ✅ |
 | Robustez | fronteira ABI/JSON validada, limites de posição, regras de camadas verificadas | ✅ |
 | Desempenho | região suja para documentos com grupos ou ajustes (composição por região com halo) | ✅ 0.9 |
 
@@ -61,7 +61,7 @@ não se repetem em "Próximas versões".
 | Documento | guias com encaixe em guias, grade e bordas; canais alfa (salvar/carregar seleção) | ✅ |
 | Pintura | máscara rápida; pintar na máscara de camada (pixels, ajuste, preenchimento) | ✅ |
 | Transformação | inclinar, distorcer, perspectiva; transformar seleção | ✅ |
-| Arquivos | `.apx` versão 4; recentes, salvar uma cópia, reverter, fechar tudo | ✅ |
+| Arquivos | `.opx` versão 4; recentes, salvar uma cópia, reverter, fechar tudo | ✅ |
 | Camadas | seleção múltipla, vínculo, distribuir | ✅ 0.9 (leva 2b) |
 | Interface | painéis Canais, Info e Navegador | ✅ 0.9 (leva 2b) |
 
@@ -86,14 +86,14 @@ não se repetem em "Próximas versões".
 | Seleção | laço magnético, seleção rápida | ✅ |
 | Pintura | degradê com até 16 paradas (editor de degradê); preencher com padrão | ✅ |
 | Camadas | camada de preenchimento de padrão; degradê com paradas na camada | ✅ |
-| Arquivos | `.apx` versão 5; amostras `.aco`/`.ase`; cópias para recuperação | ✅ |
+| Arquivos | `.opx` versão 5; amostras `.aco`/`.ase`; cópias para recuperação | ✅ |
 | Interface | atalhos editáveis | ⬜ |
 
 ## Versão 0.8 — automação e linha de comando (ficha 20)
 
 | Área | Item | Estado |
 | --- | --- | --- |
-| Automação | `alphapix-cli`: `commands`, `describe`, `info`, `convert`, `run`, `batch` | ✅ |
+| Automação | `openpixstudio-cli`: `commands`, `describe`, `info`, `convert`, `run`, `batch` | ✅ |
 | Automação | servidores `serve` (JSON por linha) e `mcp` (agentes de IA), com pastas autorizadas | ✅ |
 | IA | colocar arquivo como camada, pixels de memória como camada, seleção ↔ máscara (ABI 8) | ✅ |
 | Arquivos | Arquivo → Colocar imagem… | ✅ |
@@ -107,9 +107,9 @@ não se repetem em "Próximas versões".
 | --- | --- | --- |
 | Camadas | escolher várias (Ctrl/Shift+clique), vincular, mover e setas juntas, excluir juntas | ✅ |
 | Camadas | alinhar e distribuir as escolhidas | ✅ |
-| Arquivos | `.apx` 5 com vínculo de camadas | ✅ |
+| Arquivos | `.opx` 5 com vínculo de camadas | ✅ |
 | Interface | painel Navegador com Info; painel Canais (canal como seleção) | ✅ |
-| Automação | `alphapix-cli --bridge` (`run`, `serve`, `mcp`) na janela aberta, com opt-in e senha local; ABI 9 | ✅ |
+| Automação | `openpixstudio-cli --bridge` (`run`, `serve`, `mcp`) na janela aberta, com opt-in e senha local; ABI 9 | ✅ |
 
 ## Versão 0.10 — leva 4 do mapa de lacunas (ficha 22)
 
@@ -124,7 +124,7 @@ não se repetem em "Próximas versões".
 | Estilização | Difusão, Extrusão, Ladrilhos, Traçar contorno, Vento | ✅ |
 | Outros e vídeo | HSB/HSL, Personalizado (núcleo 5 × 5), Cores NTSC, Desentrelaçar | ✅ |
 | Interface | páginas de controles por lista e grade de núcleo no diálogo de efeito | ✅ |
-| Arquivos | `.apx` 6 (camada de ajuste com mais de 8 parâmetros) | ✅ |
+| Arquivos | `.opx` 6 (camada de ajuste com mais de 8 parâmetros) | ✅ |
 | Ajustes | Corresponder cor, Deslocar, Desfoque de forma, galeria de desfoque com alfinetes (Consulta de cores: 0.18) | ⬜ |
 
 ## Versão 0.11 — leva 5a: estilos de camada (ficha 23)
@@ -135,7 +135,7 @@ não se repetem em "Próximas versões".
 | Mesclagem | opacidade do preenchimento, Mesclar por luminosidade (esta camada e a de baixo) | ✅ |
 | Composição | duas etapas (de fora, corpo), base de recorte, grupos, região = documento inteiro | ✅ |
 | Edição | diálogo com prévia ao vivo, copiar/colar/limpar, rasterizar, mesclar com estilo; selo fx | ✅ |
-| Arquivos e automação | `.apx` 7, ABI 10, `layer.style`/`layer.style_clear`/`layer.style_bake` | ✅ |
+| Arquivos e automação | `.opx` 7, ABI 10, `layer.style`/`layer.style_clear`/`layer.style_bake` | ✅ |
 | Estilos | contorno e textura no chanfro, traçado com degradê/padrão, vários efeitos do mesmo tipo, predefinições de estilo | ⬜ |
 
 ## Versão 0.12 — leva 5b/5c: conteúdo e refinar seleção (ficha 24)
@@ -163,7 +163,7 @@ não se repetem em "Próximas versões".
 | --- | --- | --- |
 | Vetores | caminhos de Bézier (não nula e par-ímpar) com cobertura suavizada; camada de forma que segue mover, cortar, girar, espelhar e mudar o tamanho | ✅ |
 | Ferramentas | modo Forma/Pixels, Polígono e estrela (lados, recuo), retângulo com cantos arredondados | ✅ |
-| Arquivos e automação | `.apx` 8, `qx_shape_add`/`qx_layer_path`/`qx_layer_set_path`, `layer.shape` | ✅ |
+| Arquivos e automação | `.opx` 8, `qx_shape_add`/`qx_layer_path`/`qx_layer_set_path`, `layer.shape` | ✅ |
 | Sobra | transformação livre da forma, edição de pontos, contorno, formas personalizadas, operações booleanas | ⬜ |
 
 ## Versão 0.15 — leva 5e: caneta e pontos (ficha 26)
@@ -220,7 +220,7 @@ não se repetem em "Próximas versões".
 | --- | --- | --- |
 | Camadas | converter em objeto inteligente; transformar, reamostrar, girar e espelhar a partir do original | ✅ |
 | Camadas | substituir conteúdo (mesmo lugar e escala), exportar conteúdo, rasterizar | ✅ |
-| Arquivos | `.apx` versão 9; PSD grava como pixels | ✅ |
+| Arquivos | `.opx` versão 9; PSD grava como pixels | ✅ |
 | Automação | `layer.to_smart`, `smart.replace`, `smart.export`; gravação nas ações | ✅ |
 | Sobra | editar conteúdo como documento aninhado, objeto vinculado, filtros inteligentes, alças nos cantos girados, pranchetas | ⬜ |
 

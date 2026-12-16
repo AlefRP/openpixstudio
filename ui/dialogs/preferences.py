@@ -245,7 +245,7 @@ class PreferencesDialog(QDialog):
             SettingRow("Interface", "Tema de cor", "Define a aparência de painéis, menus e diálogos.", themes),
             SettingRow("Interface", "Cor de destaque",
                        "Usada com moderação: aba ativa, ferramenta ativa e botões principais. "
-                       "A marca do Alpha Pix continua vermelha.", accents),
+                       "A marca do OpenPix Studio continua vermelha.", accents),
         ])
 
     def _check(self, key, label):
@@ -315,7 +315,7 @@ class PreferencesDialog(QDialog):
         rows = [
             SettingRow("Arquivos", "Qualidade JPEG padrão", "Valor inicial do diálogo Exportar.", quality_box),
             SettingRow("Arquivos", "Cópias para recuperação",
-                       "Documentos alterados são copiados nesse intervalo; depois de uma queda, o Alpha Pix "
+                       "Documentos alterados são copiados nesse intervalo; depois de uma queda, o OpenPix Studio "
                        "oferece recuperá-los ao abrir.", autosave_box),
             SettingRow("Arquivos", "Arquivos recentes",
                        f"{count} arquivo{'s' if count != 1 else ''} em Arquivo → Abrir recentes e na tela inicial.",
@@ -327,7 +327,7 @@ class PreferencesDialog(QDialog):
         self.control = self._check("control", "Permitir que a linha de comando controle esta janela")
         self._section("Automação", [
             SettingRow("Automação", "Controle pela linha de comando",
-                       "alphapix-cli --bridge (run, serve, mcp) passa a editar o documento aberto aqui, "
+                       "openpixstudio-cli --bridge (run, serve, mcp) passa a editar o documento aberto aqui, "
                        "inclusive por agentes de IA. Só aceita conexões deste computador com a senha "
                        "gravada na sua pasta de usuário.", self.control),
         ])

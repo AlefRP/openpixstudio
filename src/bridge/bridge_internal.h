@@ -1,6 +1,6 @@
 /* Private state shared by the ABI adapter and JSON projection, never exposed to Qt. */
-#ifndef ALPHAPIX_BRIDGE_INTERNAL_H
-#define ALPHAPIX_BRIDGE_INTERNAL_H
+#ifndef OPENPIXSTUDIO_BRIDGE_INTERNAL_H
+#define OPENPIXSTUDIO_BRIDGE_INTERNAL_H
 #include "editor/editor.h"
 #include "editor/edit_transform.h"
 

@@ -5,7 +5,7 @@
  * blocos da vista vêm primeiro, trocar parâmetros no meio refaz tudo, confirmar termina e
  * grava um estado, cancelar devolve o original; efeitos não locais seguem inteiros.
  *
- * `ctest -R alphapix_preview_tests`.
+ * `ctest -R openpixstudio_preview_tests`.
  */
 #include "test.h"
 

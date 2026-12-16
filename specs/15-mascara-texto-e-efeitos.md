@@ -1,7 +1,7 @@
 # 15 — Máscara de camada, texto reeditável, seleção e efeitos
 
 Fluxos públicos de editores de imagem **[P]**; nomes, limites e implementação são do
-Alpha Pix **[A]**. Nenhum código, texto ou recurso de outro produto foi usado.
+OpenPix Studio **[A]**. Nenhum código, texto ou recurso de outro produto foi usado.
 
 ## Registro de efeitos **[A]**
 
@@ -48,7 +48,7 @@ distância euclidiana de Felzenszwalb–Huttenlocher **[P]**, cantos arredondado
 borda (faixa centrada no contorno). Valores de 0,1 a 250 px. Seleção que some vira
 "sem seleção" com aviso.
 
-## Formato `.apx` versão 2 **[A]**
+## Formato `.opx` versão 2 **[A]**
 
 Igual à versão 1, mais um byte de extras por camada depois do PNG dos pixels:
 bit 0 tem máscara, bit 1 máscara ativa, bit 2 tem origem. Com máscara: `mask_default`

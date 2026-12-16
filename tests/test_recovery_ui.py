@@ -66,7 +66,7 @@ class RecoveryUI(unittest.TestCase):
     def copies(self):
         """Cópias de recuperação (o nome começa pela execução); projetos salvos ficam de fora."""
         runs = {window.recovery.run for window, _ in self.windows}
-        return sorted(p.name for p in self.path.glob("*.apx") if p.name.split("-")[0] in runs)
+        return sorted(p.name for p in self.path.glob("*.opx") if p.name.split("-")[0] in runs)
 
     def test_copies_only_changes_and_cleans_on_save_and_close(self):
         window, engine = self.open_window()
@@ -89,7 +89,7 @@ class RecoveryUI(unittest.TestCase):
         self.paint(window, engine, (10, 200, 10))
         self.assertEqual(recovery.save_now(), 1)  # mudou de novo
         # salvar o projeto apaga a cópia
-        project = str(self.path / "projeto.apx")
+        project = str(self.path / "projeto.opx")
         self.assertTrue(engine.call("save", project, 0))
         window.refresh()
         self.assertEqual(self.copies(), [])
@@ -106,7 +106,7 @@ class RecoveryUI(unittest.TestCase):
         window, engine = self.open_window()
         engine.call("new", 30, 20, 0)
         self.paint(window, engine, (12, 34, 56))
-        project = str(self.path / "trabalho.apx")
+        project = str(self.path / "trabalho.opx")
         self.assertTrue(engine.call("save", project, 0))
         self.paint(window, engine, (90, 80, 70))
         engine.call("new", 10, 10, 0)  # segundo documento, sem arquivo
@@ -144,7 +144,7 @@ class RecoveryUI(unittest.TestCase):
         self.assertEqual(other.recovery.orphans(), [])
         self.assertEqual(self.copies(), [])
         # índice estranho ou que aponta para fora da pasta: ignorado
-        (self.path / "estranho.json").write_text(json.dumps({"documents": {"../fora.apx": {}}}), encoding="utf-8")
+        (self.path / "estranho.json").write_text(json.dumps({"documents": {"../fora.opx": {}}}), encoding="utf-8")
         (self.path / "quebrado.json").write_text("{", encoding="utf-8")
         self.assertEqual(other.recovery.orphans(), [])
         # intervalo pelas Preferências
@@ -160,8 +160,8 @@ class RecoveryUI(unittest.TestCase):
 
     def test_damaged_copy_is_reported_without_a_document(self):
         window, engine = self.open_window()
-        bad = self.path / "quebrado.apx"
-        bad.write_bytes(b"APX\x00\x05nada")
+        bad = self.path / "quebrado.opx"
+        bad.write_bytes(b"OPX\x00\x05nada")
         self.assertFalse(engine.call("open_recovery", str(bad), "", "Quebrado"))
         window.refresh()
         self.assertEqual(engine.state()["sessions"], [])

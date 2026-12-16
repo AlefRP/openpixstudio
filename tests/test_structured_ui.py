@@ -108,8 +108,8 @@ class StructuredLayers(unittest.TestCase):
         self.assertEqual(adjusted, self.pixels())
         self.window.run(CMD["REDO"])
         self.assertEqual(edited, self.pixels())
-        with tempfile.TemporaryDirectory(prefix="alpha-pix-layers-") as folder:
-            path = str(Path(folder) / "ajustes e grupos.apx")
+        with tempfile.TemporaryDirectory(prefix="open-pix-studio-layers-") as folder:
+            path = str(Path(folder) / "ajustes e grupos.opx")
             self.assertEqual(self.engine.call("save", path, 0), 1)
             self.engine.call("close", 0, 1)
             self.assertEqual(self.engine.call("open", path), 1)

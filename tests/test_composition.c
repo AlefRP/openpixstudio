@@ -1,9 +1,9 @@
 /*
  * test_composition.c — leva 2 (especificacao/17-camadas-e-documento.md): máscara
- * de recorte, camadas de preenchimento, formato .apx versão 4, transformação por
+ * de recorte, camadas de preenchimento, formato .opx versão 4, transformação por
  * quatro cantos, pintura em máscara, máscara rápida, guias, encaixe e canais alfa.
  *
- * Executável próprio: `ctest -R alphapix_composition_tests`.
+ * Executável próprio: `ctest -R openpixstudio_composition_tests`.
  */
 #include "test.h"
 
@@ -290,7 +290,7 @@ static void test_fill_layers(void) {
 }
 
 /* ---------------------------------------------------------------------------
- * Formato .apx versão 4
+ * Formato .opx versão 4
  * ------------------------------------------------------------------------- */
 
 static void test_project_v4(void) {
@@ -310,8 +310,8 @@ static void test_project_v4(void) {
     uint8_t *data;
     size_t size;
     char err[256] = "";
-    CHECK(px_apx_encode(d, &data, &size) && data[4] == 4);
-    PxDocument *r = px_apx_decode(data, size, err, sizeof err);
+    CHECK(px_opx_encode(d, &data, &size) && data[4] == 4);
+    PxDocument *r = px_opx_decode(data, size, err, sizeof err);
     CHECK(r != NULL);
     if (r) {
         CHECK(r->layer_count == d->layer_count && r->layers[2].clipped && !r->layers[1].clipped);
@@ -327,7 +327,7 @@ static void test_project_v4(void) {
         px_doc_free(r);
     }
     for (size_t cut = 0; cut < size; cut += size / 23 + 1) { /* qualquer truncamento falha sem travar */
-        PxDocument *bad = px_apx_decode(data, cut, err, sizeof err);
+        PxDocument *bad = px_opx_decode(data, cut, err, sizeof err);
         CHECK(bad == NULL);
         px_doc_free(bad);
     }
@@ -336,7 +336,7 @@ static void test_project_v4(void) {
 
     /* documento sem nada disso continua na versão mais antiga possível */
     d = px_doc_new(4, 4, px_rgba(1, 2, 3, 255));
-    CHECK(px_apx_encode(d, &data, &size) && data[4] == 1);
+    CHECK(px_opx_encode(d, &data, &size) && data[4] == 1);
     free(data);
     px_doc_free(d);
 }
@@ -1142,7 +1142,7 @@ static void test_wide_document(void) {
 int main(void) {
     run_test("máscara de recorte: alfa, opacidade, base oculta, ajuste e mesclar", test_clipping_mask);
     run_test("camadas de preenchimento: cor, degradê, tela, máscara e rasterizar", test_fill_layers);
-    run_test("projeto .apx v4: recorte, preenchimento, guias, canais e truncamento", test_project_v4);
+    run_test("projeto .opx v4: recorte, preenchimento, guias, canais e truncamento", test_project_v4);
     run_test("quatro cantos: inclinar, perspectiva, inválidos, máscara e seleção", test_quad_warp);
     run_test("pintura em máscara e máscara rápida", test_mask_painting);
     run_test("guias e encaixe em guias e grade", test_guides_and_snap);

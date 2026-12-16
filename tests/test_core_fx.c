@@ -2,7 +2,7 @@
  * test_core_fx.c — núcleo: registro de efeitos, curvas, efeitos novos, operações de
  * seleção, máscara de camada, transformação com máscara e histograma.
  *
- * Executável próprio (não depende do editor): `ctest -R alphapix_core_fx_tests`.
+ * Executável próprio (não depende do editor): `ctest -R openpixstudio_core_fx_tests`.
  */
 #include "test.h"
 

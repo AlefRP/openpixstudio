@@ -2,13 +2,13 @@
 
 ## Projetos
 
-Os projetos do Alpha Pix usam a extensão `.apx` e são gravados de forma **atômica**: uma falha
+Os projetos do OpenPix Studio usam a extensão `.opx` e são gravados de forma **atômica**: uma falha
 ao salvar nunca destrói o arquivo anterior. O formato tem versões — a 2 acrescentou máscaras e
 texto, a 3 grupos e ajustes, a 4 recorte, camadas de preenchimento, guias e canais, a 5
 bibliotecas e degradês, a 6 ajustes com mais de oito parâmetros, a 7 estilos de camada, a 8
 caminhos de forma e a 9 objetos inteligentes.
 
-Projetos `.phx` antigos ainda abrem, e são salvos como `.apx`.
+Projetos `.phx` antigos ainda abrem, e são salvos como `.opx`.
 
 ## Importar
 
@@ -37,7 +37,7 @@ outros programas leem. Texto, preenchimentos e formas são gravados como pixels 
 leva a origem editável. Estilos de camada são incorporados a uma cópia dos pixels, o que deixa
 o documento aberto intacto. Camadas de ajuste ficam de fora, já que a composta mostra o efeito.
 
-Salvar em PSD é **exportar**: o projeto `.apx` continua sendo o formato completo, e o
+Salvar em PSD é **exportar**: o projeto `.opx` continua sendo o formato completo, e o
 documento não passa a apontar para o `.psd`.
 
 ## Cor

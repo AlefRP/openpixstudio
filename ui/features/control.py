@@ -3,7 +3,7 @@
 Desligado por padrão. Ligado (Editar › Preferências › Automação, ou `--control` ao
 iniciar), a janela escuta só em 127.0.0.1, numa porta escolhida pelo sistema, e grava
 porta, senha aleatória e processo em paths.control_file() — um arquivo na pasta do
-usuário. `alphapix-cli --bridge` lê esse arquivo, apresenta a senha e as pastas que
+usuário. `openpixstudio-cli --bridge` lê esse arquivo, apresenta a senha e as pastas que
 liberou e fala o protocolo do `serve` (ui/automation/protocol.py), um JSON por linha.
 
 Cada pedido roda na thread da interface, sobre o motor da própria janela, por uma

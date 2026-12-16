@@ -4,7 +4,7 @@
  * entradas inválidas não mudam nada, e a operação do editor grava um estado,
  * respeita seleção e bloqueio e se desfaz.
  *
- * `ctest -R alphapix_liquify_tests`.
+ * `ctest -R openpixstudio_liquify_tests`.
  */
 #include "test.h"
 

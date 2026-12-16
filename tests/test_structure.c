@@ -3,7 +3,7 @@
 #include "editor/edit_ops.h"
 #include "editor/edit_structure.h"
 #include "editor/preview.h"
-#include "io/px_apx.h"
+#include "io/px_opx.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -90,8 +90,8 @@ static void persistence(void) {
     fx.curve[0].y[0]=.1f;fx.curve[0].y[1]=.9f;
     px_doc_add_adjustment(d,&fx);px_doc_group_layer(d,1);
     uint8_t *data=NULL;size_t size=0;char err[256];
-    CHECK(px_apx_encode(d,&data,&size));CHECK(data && data[4]==3);
-    PxDocument *r=px_apx_decode(data,size,err,sizeof err);CHECK(r!=NULL);
+    CHECK(px_opx_encode(d,&data,&size));CHECK(data && data[4]==3);
+    PxDocument *r=px_opx_decode(data,size,err,sizeof err);CHECK(r!=NULL);
     if(r) {
         CHECK(px_doc_validate_structure(r));CHECK(r->layer_count==3);
         CHECK(r->layers[1].parent_id==r->layers[2].id);
@@ -100,13 +100,13 @@ static void persistence(void) {
         CHECK(memcmp(a->data,b->data,px_raster_bytes(a))==0);
         px_raster_release(a);px_raster_release(b);px_doc_free(r);
     }
-    CHECK(px_apx_decode(data,size-1,err,sizeof err)==NULL);
+    CHECK(px_opx_decode(data,size-1,err,sizeof err)==NULL);
     /* Last group has no mask/source: its final nine bytes are id,parent,kind. */
     uint8_t saved[4];memcpy(saved,data+size-5,4);memcpy(data+size-5,data+size-9,4);
-    CHECK(px_apx_decode(data,size,err,sizeof err)==NULL); /* self-parent cycle */
+    CHECK(px_opx_decode(data,size,err,sizeof err)==NULL); /* self-parent cycle */
     memcpy(data+size-5,saved,4);free(data);
     d->layers[2].parent_id=d->layers[2].id;
-    CHECK(!px_apx_encode(d,&data,&size));px_doc_free(d);
+    CHECK(!px_opx_encode(d,&data,&size));px_doc_free(d);
 }
 int main(void) {
     run_test("group isolation, hierarchy, locks, subtree duplicate/delete",groups);

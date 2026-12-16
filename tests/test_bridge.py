@@ -24,8 +24,8 @@ from unittest.mock import patch
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-CONTROL_DIR = tempfile.TemporaryDirectory(prefix="alphapix-control-")
-os.environ["ALPHAPIX_CONTROL_FILE"] = str(Path(CONTROL_DIR.name) / "control.json")
+CONTROL_DIR = tempfile.TemporaryDirectory(prefix="openpixstudio-control-")
+os.environ["OPENPIXSTUDIO_CONTROL_FILE"] = str(Path(CONTROL_DIR.name) / "control.json")
 
 from PySide6.QtCore import QEvent
 from PySide6.QtWidgets import QApplication
@@ -47,7 +47,7 @@ def pump_until(done, timeout=90.0):
 
 
 def cli(*argv, stdin=None):
-    """Roda alphapix-cli num processo e atende a janela enquanto ele trabalha."""
+    """Roda openpixstudio-cli num processo e atende a janela enquanto ele trabalha."""
     process = subprocess.Popen([sys.executable, "-B", "-m", "ui.cli", *map(str, argv)], env=ENV,
                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                cwd=tempfile.gettempdir())
@@ -72,7 +72,7 @@ class Bridge(unittest.TestCase):
         self.window.refresh()
         APP.processEvents()
         self.assertTrue(self.window.control.set_enabled(True))
-        self.control = Path(os.environ["ALPHAPIX_CONTROL_FILE"])
+        self.control = Path(os.environ["OPENPIXSTUDIO_CONTROL_FILE"])
 
     def tearDown(self):
         self.window.control.stop()
@@ -190,14 +190,14 @@ class Bridge(unittest.TestCase):
     def test_internal_defect_keeps_control_alive(self):
         # defeito do programa dentro da janela (não um pedido ruim): a CLI recebe o erro
         # com o registro, e a conexão seguinte funciona
-        with tempfile.TemporaryDirectory(prefix="alphapix-log-") as logs, \
-                patch.dict(os.environ, {"ALPHAPIX_LOG_DIR": logs}), \
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-log-") as logs, \
+                patch.dict(os.environ, {"OPENPIXSTUDIO_LOG_DIR": logs}), \
                 patch.object(sys, "stderr", io.StringIO()), \
                 patch("ui.features.control.respond", side_effect=TypeError("defeito de teste")):
             code, out, err = cli("run", "--bridge", "--cmd", "layer.new")
             self.assertTrue(list(Path(logs).glob("*.log")))
         self.assertEqual(code, 1)
-        self.assertIn("erro interno do Alpha Pix (TypeError: defeito de teste)", out + err)
+        self.assertIn("erro interno do OpenPix Studio (TypeError: defeito de teste)", out + err)
         self.assertTrue(self.control.exists())
         code, out, err = cli("run", "--bridge", "--cmd", "layer.new")
         self.assertEqual(code, 0, err)

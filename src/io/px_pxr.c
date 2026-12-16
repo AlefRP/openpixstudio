@@ -370,7 +370,7 @@ bool px_pxr_encode(const PxRaster *flat, uint8_t **out, size_t *out_size, char *
     file[0] = 0x80u;
     file[1] = 0xE8u;
     px_wr_u16le(file + PXR_OFF_VERSION, 1u);
-    memcpy(file + PXR_OFF_DESC, "Alpha Pix", 9u);
+    memcpy(file + PXR_OFF_DESC, "OpenPix Studio", 9u);
     px_wr_u16le(file + PXR_OFF_HEIGHT, (uint16_t)flat->height);
     px_wr_u16le(file + PXR_OFF_WIDTH, (uint16_t)flat->width);
     px_wr_u16le(file + PXR_OFF_TILE_HEIGHT, (uint16_t)flat->height);

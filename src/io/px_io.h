@@ -1,16 +1,16 @@
 /*
  * px_io.h — fachada da camada de arquivos: escolhe o leitor pela extensão.
- * Para gravar, use px_apx_save (projeto) ou px_image_export (imagem).
+ * Para gravar, use px_opx_save (projeto) ou px_image_export (imagem).
  */
 #ifndef PX_IO_H
 #define PX_IO_H
 
 #include "io/px_file.h"
 #include "io/px_image.h"
-#include "io/px_apx.h"
+#include "io/px_opx.h"
 #include "core/px_lut.h"
 
-/* .apx (ou o antigo .phx) → projeto; .psd/.psb → camadas do PSD; o resto → imagem.
+/* .opx (ou os antigos .apx e .phx) → projeto; .psd/.psb → camadas do PSD; o resto → imagem.
  * NULL em erro (mensagem em err). */
 PxDocument *px_io_open(const char *path, char *err, size_t err_size);
 /* Como px_io_open; `note` recebe o que não teve equivalente na leitura ("" se nada). */

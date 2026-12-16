@@ -2,7 +2,7 @@
 #include "editor/edit_insert.h"
 #include "editor/edit_ops.h"
 #include "editor/edit_selection.h"
-#include "io/px_apx.h"
+#include "io/px_opx.h"
 
 #include <stdio.h>
 
@@ -115,14 +115,14 @@ static void test_place_file(void) {
     PxDocument *src = px_doc_new(3, 2, px_rgba(10, 20, 30, 255));
     px_doc_push_layer(src, px_raster_new_filled(1, 1, px_rgba(200, 0, 0, 255)), 2, 1, "Ponto");
     char err[256] = "";
-    CHECK(px_apx_save(src, "colocar-teste.apx", err, sizeof err));
+    CHECK(px_opx_save(src, "colocar-teste.opx", err, sizeof err));
     px_doc_free(src);
 
     Editor ed;
     setup(&ed);
     Session *s = editor_session(&ed);
     int layers = s->doc->layer_count, states = s->history.count;
-    CHECK(editor_place_path(&ed, "colocar-teste.apx", 0, 0, true));
+    CHECK(editor_place_path(&ed, "colocar-teste.opx", 0, 0, true));
     CHECK(s->doc->layer_count == layers + 1);
     CHECK(s->history.count == states + 1);
     PxLayer *placed = px_doc_active_layer(s->doc);
@@ -134,7 +134,7 @@ static void test_place_file(void) {
     c = px_raster_at(placed->pixels, 0, 0);
     CHECK(c[0] == 10 && c[1] == 20 && c[2] == 30);
 
-    CHECK(editor_place_path(&ed, "colocar-teste.apx", -1, 5, false));
+    CHECK(editor_place_path(&ed, "colocar-teste.opx", -1, 5, false));
     CHECK(px_doc_active_layer(s->doc)->x == -1 && px_doc_active_layer(s->doc)->y == 5);
 
     /* arquivo inexistente: nada muda */
@@ -145,7 +145,7 @@ static void test_place_file(void) {
     edit_undo(&ed);
     CHECK(s->doc->layer_count == layers - 1);
     editor_free(&ed);
-    remove("colocar-teste.apx");
+    remove("colocar-teste.opx");
 }
 
 static void test_selection_from_mask(void) {

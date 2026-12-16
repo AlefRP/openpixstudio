@@ -11,7 +11,7 @@ com subamostras **[P]**; formato, limites, números e regras de interface são d
 | Item | Regra |
 | --- | --- |
 | Modelo | lista de subcaminhos; cada um aberto ou fechado, com pontos de âncora `(x, y)` e alças de entrada e saída absolutas (`in`, `out`). Alça igual à âncora = canto. Contagem de referências, imutável depois de criado **[A]** |
-| Forma serializada | `[regra, n_sub, (fechado, n_pts, n_pts × {x, y, in_x, in_y, out_x, out_y})…]` em `float`; regra 0 = não nula, 1 = par-ímpar. Usada na ABI, no `.apx` e na automação **[A]** |
+| Forma serializada | `[regra, n_sub, (fechado, n_pts, n_pts × {x, y, in_x, in_y, out_x, out_y})…]` em `float`; regra 0 = não nula, 1 = par-ímpar. Usada na ABI, no `.opx` e na automação **[A]** |
 | Validação | números finitos, `|coord| ≤ PX_LAYER_OFFSET_LIMIT`, até 65 536 pontos e 4 096 subcaminhos, nada sobrando no fim; subcaminho com zero pontos é recusado **[A]** |
 | Construtores | retângulo (cantos arredondados por quatro arcos de Bézier, raio limitado a meia aresta), elipse (quatro arcos), polígono e estrela (3–100 lados, recuo 0–99 %, ângulo em graus com 0 = ponta para cima), linha (retângulo da largura dada ao longo do segmento) **[A]** |
 | Rasterização | curvas achatadas adaptativamente (um segmento a cada 4 px de comprimento do polígono de controle, 4–256 por curva); cada linha de pixels tem 4 subamostras verticais e cobertura horizontal exata nas bordas; subcaminho aberto fecha implicitamente para preencher; linhas em paralelo (OpenMP) **[P/A]** |
@@ -62,7 +62,7 @@ Retângulo, Elipse, Polígono e Linha formam o grupo Forma (U alterna entre eles
 
 | Item | Regra |
 | --- | --- |
-| `.apx` 8 | camada de preenchimento grava `u8 tem_caminho` e, se houver, `u32 n` + `n` `float` (forma serializada). Leitor limita `n` aos bytes restantes e valida como a ABI. Versões anteriores continuam abrindo; o gravador só usa 8 quando há forma |
+| `.opx` 8 | camada de preenchimento grava `u8 tem_caminho` e, se houver, `u32 n` + `n` `float` (forma serializada). Leitor limita `n` aos bytes restantes e valida como a ABI. Versões anteriores continuam abrindo; o gravador só usa 8 quando há forma |
 | ABI 10 | `qx_shape_add(tipo, params, n, cor, nome)` (tipo 0 retângulo `x, y, l, a, raio`; 1 elipse `x, y, l, a`; 2 polígono `cx, cy, raio, lados, estrela 0..1, ângulo`; 3 linha `x0, y0, x1, y1, largura`; 4 caminho serializado; cor RGBA 0..1 ou nulo = cor da frente) devolve o índice ou −1; `qx_layer_path(i, out, cap)` devolve quantos valores tem o caminho em coordenadas do documento (copia se couber); `qx_layer_set_path(i, valores, n)`; `qx_shape_transform(cantos[8])` e `qx_shape_transform_preview(cantos[8])` (composição válida até a próxima prévia; nulo solta). O estado JSON traz `"shape"` por camada e `settings.pen_shape` |
 | Python | `Engine.shape_add(kind, params, color=None, name="")`, `layer_path(i)`, `set_layer_path(i, values)`, `layer_path_bounds(i)`, `shape_transform(cantos)`, `shape_transform_preview(cantos)`; `SHAPE_KINDS`, `SHAPE_PARAMS`, `PATH_MAX_VALUES`, `TOOL_SHAPE_POLYGON`, `TOOL_DIRECT_SELECT` |
 | Linha de comando | `layer.shape kind=rect|ellipse|polygon|line|path` com `x y width height radius sides star angle points line_width path color opacity name`; `layer.path` e `layer.set_path` com o caminho em JSON; ver ficha 20 |
@@ -72,7 +72,7 @@ Retângulo, Elipse, Polígono e Linha formam o grupo Forma (U alterna entre eles
 - `tests/test_path.c`: serialização ida e volta e recusas (não finito, fora do limite, contagens
   erradas, sobra); cobertura de retângulo, elipse, polígono, estrela e linha contra a área
   analítica; regras não nula e par-ímpar; transformações; camada de forma depois de mover,
-  cortar, girar, espelhar e mudar o tamanho; `.apx` 8 ida e volta e arquivo truncado;
+  cortar, girar, espelhar e mudar o tamanho; `.opx` 8 ida e volta e arquivo truncado;
   histórico, bloqueio e impressão digital.
 - `tests/test_path.c` (0.15): projetiva igual à afim quando afim, perspectiva e horizonte; contorno
   aberto e fechado; ponto dentro; caneta no modo Forma (cria; sem área não cria); seleção direta

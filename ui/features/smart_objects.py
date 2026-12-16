@@ -11,7 +11,7 @@ from PySide6.QtWidgets import QFileDialog
 
 MENU = "Camada/Objeto inteligente"
 OPEN_FILTER = ("Imagens e projetos (*.png *.jpg *.jpeg *.bmp *.tga *.gif *.psd *.psb *.hdr *.tif *.tiff *.pcx "
-               "*.wbmp *.pbm *.pgm *.ppm *.pnm *.pam *.pfm *.pic *.pxr *.cin *.dpx *.apx *.phx);;Todos os arquivos (*)")
+               "*.wbmp *.pbm *.pgm *.ppm *.pnm *.pam *.pfm *.pic *.pxr *.cin *.dpx *.opx *.apx *.phx);;Todos os arquivos (*)")
 EXPORT_FILTER = ("PNG (*.png);;JPEG (*.jpg *.jpeg);;TIFF (*.tif *.tiff);;BMP (*.bmp);;TGA (*.tga);;PSD "
                  "(*.psd);;PCX (*.pcx);;WBMP (*.wbmp);;PNM (*.ppm *.pnm *.pbm *.pgm *.pam *.pfm);;Radiance HDR "
                  "(*.hdr *.pic);;Pixar (*.pxr);;Cineon (*.cin);;DPX (*.dpx)")

@@ -78,7 +78,7 @@ def qss_color(value):
 
 
 # Ícones das caixas de mensagem (QMessageBox): Lucide nas cores do tema, no lugar
-# dos ícones do sistema (o "?" azul do Windows não pertence à identidade do Alpha Pix).
+# dos ícones do sistema (o "?" azul do Windows não pertence à identidade do OpenPix Studio).
 MESSAGE_ICONS = {
     QStyle.StandardPixmap.SP_MessageBoxQuestion: ("circle-help", "strong"),
     QStyle.StandardPixmap.SP_MessageBoxInformation: ("info", "strong"),
@@ -101,7 +101,7 @@ def _colored_icon(name, color):
     return out
 
 
-class AlphaPixStyle(QProxyStyle):
+class OpenPixStudioStyle(QProxyStyle):
     """Fusion com os ícones de mensagem do tema; o resto do desenho fica com a folha de estilos."""
 
     def __init__(self, light=False):
@@ -123,16 +123,16 @@ _installed = {}  # aplicação -> estilo: referência viva para o Python não co
 
 
 def install_style(app, light=False):
-    """Instala o estilo do Alpha Pix uma vez e atualiza o tema dos ícones de mensagem.
+    """Instala o estilo do OpenPix Studio uma vez e atualiza o tema dos ícones de mensagem.
 
     Com folha de estilos ativa, app.style() devolve o invólucro interno do Qt (não o
     nosso estilo), então a instalação é lembrada aqui e na propriedade da aplicação.
     """
     style = _installed.get(id(app))
-    if style is None or app.property("alphapixStyle") != id(style):
-        style = AlphaPixStyle(light)
+    if style is None or app.property("openpixstudioStyle") != id(style):
+        style = OpenPixStudioStyle(light)
         app.setStyle(style)
-        app.setProperty("alphapixStyle", id(style))
+        app.setProperty("openpixstudioStyle", id(style))
         _installed[id(app)] = style
     style.light = light
 

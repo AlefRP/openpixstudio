@@ -22,7 +22,7 @@
 #include <string.h>
 
 #define PSD_MAX_CHANNELS 56   /* limite da especificação por camada e no cabeçalho */
-#define PSD_MAX_RECORDS 10000 /* mesmo teto do .apx */
+#define PSD_MAX_RECORDS 10000 /* mesmo teto do .opx */
 #define PSD_MODE_GRAY 1
 #define PSD_MODE_RGB 3
 #define PSD_DIVIDER_NAME "</Layer group>"
@@ -1325,7 +1325,7 @@ static void put_record(Writer *w, const PxDocument *d, Entry *e) {
         put_u32(w, 12);
         put_u32(w, divider ? 3u : 1u);
         put_bytes(w, "8BIM", 4);
-        /* grupos do Alpha Pix são isolados: Normal, não "atravessar" */
+        /* grupos do OpenPix Studio são isolados: Normal, não "atravessar" */
         put_bytes(w, divider ? "norm" : BLEND_KEYS[l->blend < PX_BLEND_COUNT ? l->blend : 0], 4);
     }
     if (!divider && l->locked) {

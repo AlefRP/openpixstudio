@@ -2,7 +2,7 @@
  * Leva 3b (especificacao/19): pincel do histórico, borrachas de fundo e mágica,
  * substituição de cor, simetria, ponta amostrada, carimbo de padrão, olhos
  * vermelhos, laço magnético, seleção rápida, os arquivos das bibliotecas,
- * degradê com várias paradas, preenchimento com padrão e o .apx versão 5.
+ * degradê com várias paradas, preenchimento com padrão e o .opx versão 5.
  */
 #include "test.h"
 #include "core/px_composite.h"
@@ -14,7 +14,7 @@
 #include "editor/edit_compose.h"
 #include "editor/edit_fill.h"
 #include "editor/edit_ops.h"
-#include "io/px_apx.h"
+#include "io/px_opx.h"
 #include "io/px_file.h"
 #include "io/px_library.h"
 #include "io/px_swatch.h"
@@ -933,8 +933,8 @@ static void test_project_v5(void) {
     uint8_t *data;
     size_t size;
     char err[256] = "";
-    CHECK(px_apx_encode(d, &data, &size) && data[4] == 5);
-    PxDocument *r = px_apx_decode(data, size, err, sizeof err);
+    CHECK(px_opx_encode(d, &data, &size) && data[4] == 5);
+    PxDocument *r = px_opx_decode(data, size, err, sizeof err);
     CHECK(r != NULL);
     if (r) {
         const PxFillSpec *g = r->layers[gradient].fill, *p = r->layers[tiled].fill;
@@ -953,7 +953,7 @@ static void test_project_v5(void) {
         px_doc_free(r);
     }
     for (size_t cut = 0; cut < size; cut += size / 29 + 1) {
-        PxDocument *bad = px_apx_decode(data, cut, err, sizeof err);
+        PxDocument *bad = px_opx_decode(data, cut, err, sizeof err);
         CHECK(bad == NULL);
         px_doc_free(bad);
     }

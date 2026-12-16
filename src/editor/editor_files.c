@@ -66,7 +66,7 @@ bool editor_open_path(Editor *ed, const char *path) {
         editor_message(ed, "Não foi possível abrir \"%s\".\n\n%s", px_path_basename(path), err);
         return false;
     }
-    bool project = px_path_has_ext(path, PX_PROJECT_EXT); /* .phx antigo: salvar pede um .apx novo */
+    bool project = px_path_has_ext(path, PX_PROJECT_EXT); /* .phx antigo: salvar pede um .opx novo */
     editor_add_session(ed, d, project ? path : NULL, px_path_basename(path), "Abrir");
     editor_status(ed, "Aberto: %s (%d × %d px, %d camada%s)%s%s", px_path_basename(path), d->width, d->height,
                   d->layer_count, d->layer_count == 1 ? "" : "s", note[0] ? " — " : "", note);
@@ -97,7 +97,7 @@ bool editor_save_path(Editor *ed, const char *path) {
     char target[SESSION_PATH_MAX]; /* cópia: `path` pode ser o próprio s->path */
     px_strlcpy(target, path, sizeof target);
     char err[256] = "";
-    if (!px_apx_save(s->doc, target, err, sizeof err)) {
+    if (!px_opx_save(s->doc, target, err, sizeof err)) {
         editor_message(ed, "Não foi possível salvar \"%s\".\n\n%s", px_path_basename(target), err);
         return false;
     }
@@ -111,7 +111,7 @@ bool editor_save_copy_path(Editor *ed, const char *path) {
     Session *s = editor_session(ed);
     if (!s || !path_fits(ed, path)) return false;
     char err[256] = "";
-    if (!px_apx_save(s->doc, path, err, sizeof err)) {
+    if (!px_opx_save(s->doc, path, err, sizeof err)) {
         editor_message(ed, "Não foi possível salvar a cópia \"%s\".\n\n%s", px_path_basename(path), err);
         return false;
     }
@@ -123,13 +123,13 @@ bool editor_save_recovery(Editor *ed, int index, const char *path) {
     if (index < 0 || index >= ed->session_count || !path || !path[0] || ed->dragging || ed->preview.active)
         return false;
     char err[256] = "";
-    return px_apx_save(ed->sessions[index]->doc, path, err, sizeof err);
+    return px_opx_save(ed->sessions[index]->doc, path, err, sizeof err);
 }
 
 bool editor_open_recovery(Editor *ed, const char *recovery_path, const char *original_path, const char *name) {
     if (!recovery_path || !recovery_path[0]) return false;
     char err[256] = "";
-    PxDocument *d = px_apx_load(recovery_path, err, sizeof err);
+    PxDocument *d = px_opx_load(recovery_path, err, sizeof err);
     if (!d) {
         editor_status(ed, "Não foi possível recuperar \"%s\": %s", name && name[0] ? name : px_path_basename(recovery_path),
                       err);

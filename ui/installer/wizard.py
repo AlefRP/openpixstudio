@@ -1,4 +1,4 @@
-"""Janela do instalador: mesma barra de título, tema e marca do Alpha Pix.
+"""Janela do instalador: mesma barra de título, tema e marca do OpenPix Studio.
 
 Páginas: opções → progresso → pronto (instalar) e confirmação → progresso → pronto
 (desinstalar). Se já houver uma instalação, a página de opções oferece Atualizar e
@@ -251,7 +251,7 @@ class InstallerWindow(QWidget):
         body.addLayout(row)
         self.start_menu = QCheckBox("Atalho no menu Iniciar")
         self.desktop = QCheckBox("Atalho na área de trabalho")
-        self.associate = QCheckBox("Abrir projetos .apx com o Alpha Pix")
+        self.associate = QCheckBox("Abrir projetos .opx com o OpenPix Studio")
         for box in (self.start_menu, self.desktop, self.associate):
             box.setChecked(True)
             body.addWidget(box)
@@ -284,7 +284,7 @@ class InstallerWindow(QWidget):
         version = f" {info.version}" if info and info.version else ""
         body.addLayout(self._hero(f"Desinstalar o {brand.APP_NAME}",
                                   f"O {brand.APP_NAME}{version} será removido de {target}. "
-                                  "Seus projetos (.apx) e imagens não são apagados.")[0])
+                                  "Seus projetos (.opx) e imagens não são apagados.")[0])
         body.addSpacing(8)
         self.remove_preferences = QCheckBox("Apagar também as preferências (tema, painéis e arquivos recentes)")
         body.addWidget(self.remove_preferences)
@@ -408,7 +408,7 @@ class InstallerWindow(QWidget):
     def start_install(self):
         target = self.target()
         if not target.is_absolute():
-            QMessageBox.warning(self, brand.APP_NAME, "Escolha uma pasta completa, como C:\\Programas\\Alpha Pix.")
+            QMessageBox.warning(self, brand.APP_NAME, "Escolha uma pasta completa, como C:\\Programas\\OpenPix Studio.")
             return
         if not self.payload or not self.payload.exists():
             QMessageBox.critical(self, brand.APP_NAME, "O pacote do programa não foi encontrado neste instalador.")
@@ -499,7 +499,7 @@ class InstallerWindow(QWidget):
         if options.system and options.desktop:
             extras.append("tem um atalho na área de trabalho")
         if options.system and options.associate:
-            extras.append("abre projetos .apx com dois cliques")
+            extras.append("abre projetos .opx com dois cliques")
         who = "para todos os usuários " if options.all_users else ""
         text = f"O {brand.APP_NAME} foi instalado {who}em {self.target()}."
         if len(extras) > 1:

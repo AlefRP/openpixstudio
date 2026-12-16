@@ -1,7 +1,7 @@
 # Instalación
 
-Alpha Pix funciona en **Windows**, **Linux** y **macOS**. La lógica para preparar, compilar,
-ejecutar y empaquetar es la misma en los tres (`tools/alphapix.py`); cada sistema solo tiene el
+OpenPix Studio funciona en **Windows**, **Linux** y **macOS**. La lógica para preparar, compilar,
+ejecutar y empaquetar es la misma en los tres (`tools/openpixstudio.py`); cada sistema solo tiene el
 envoltorio que localiza Python y pasa los argumentos.
 
 ## Paquetes
@@ -10,17 +10,17 @@ Cada sistema sale en su propio formato:
 
 | Sistema | Qué recibe |
 | --- | --- |
-| Windows | `AlphaPix.exe` más la carpeta `_internal` (con Python y Qt) y un `.zip`. También hay un asistente: `AlphaPix-Setup-<versión>.exe` |
-| Linux | La misma carpeta con `alphapix.desktop`, icono e `instalar.sh`, comprimida en `.tar.gz` |
-| macOS | `AlphaPix.app` dentro de un `.dmg` con un acceso directo a `/Applications` |
+| Windows | `OpenPixStudio.exe` más la carpeta `_internal` (con Python y Qt) y un `.zip`. También hay un asistente: `OpenPixStudio-Setup-<versión>.exe` |
+| Linux | La misma carpeta con `openpixstudio.desktop`, icono e `instalar.sh`, comprimida en `.tar.gz` |
+| macOS | `OpenPixStudio.app` dentro de un `.dmg` con un acceso directo a `/Applications` |
 
 El ejecutable debe permanecer junto a su carpeta `_internal`.
 
 ### El asistente de Windows
 
-El asistente instala para todos los usuarios (`C:\Program Files\Alpha Pix`, con permiso de
-administrador) o solo para usted (`%LOCALAPPDATA%\Programs\Alpha Pix`, sin administrador).
-Crea accesos directos, asocia `.apx` y aparece en *Aplicaciones instaladas*. Al abrirlo de
+El asistente instala para todos los usuarios (`C:\Program Files\OpenPix Studio`, con permiso de
+administrador) o solo para usted (`%LOCALAPPDATA%\Programs\OpenPix Studio`, sin administrador).
+Crea accesos directos, asocia `.opx` y aparece en *Aplicaciones instaladas*. Al abrirlo de
 nuevo, ofrece **Actualizar** o **Desinstalar**. También acepta `--silent`,
 `--target <carpeta>` y `--all-users`.
 
@@ -41,25 +41,25 @@ bibliotecas C están en `third_party`.
     ```
 
     ```powershell
-    .\alpha-pix.cmd
+    .\open-pix-studio.cmd
     ```
 
 === "Linux y macOS"
 
     ```sh
-    tools/alphapix.sh setup
+    tools/openpixstudio.sh setup
     ```
 
     ```sh
-    ./alpha-pix.sh
+    ./open-pix-studio.sh
     ```
 
-`alpha-pix.cmd` y `./alpha-pix.sh` son el lanzador de desarrollo: recompilan el motor y
+`open-pix-studio.cmd` y `./open-pix-studio.sh` son el lanzador de desarrollo: recompilan el motor y
 ejecutan desde las fuentes, para no abrir un paquete antiguo tras un cambio de código. Cada
-script de la raíz tiene su par — `alpha-pix-cli.cmd` y `./alpha-pix-cli.sh` para la línea de
+script de la raíz tiene su par — `open-pix-studio-cli.cmd` y `./open-pix-studio-cli.sh` para la línea de
 comandos, `build-installer.cmd` y `./build-package.sh` para generar lo que se instala. Los
-comandos generales pasan por el conductor: `tools/alphapix.ps1 <comando>` en Windows,
-`tools/alphapix.sh <comando>` en los demás; `--help` los lista todos.
+comandos generales pasan por el conductor: `tools/openpixstudio.ps1 <comando>` en Windows,
+`tools/openpixstudio.sh <comando>` en los demás; `--help` los lista todos.
 
 ### Generar los paquetes
 
@@ -76,12 +76,12 @@ comandos generales pasan por el conductor: `tools/alphapix.ps1 <comando>` en Win
     ```
 
 El asistente de Windows se genera con `.\build-installer.cmd`, que escribe
-`dist\AlphaPix-Setup-<versión>.exe`.
+`dist\OpenPixStudio-Setup-<versión>.exe`.
 
 !!! note "Dónde van los archivos generados"
 
     Las compilaciones, el entorno de Python, los paquetes, los iconos rasterizados y las
-    capturas se crean en `%LOCALAPPDATA%/AlphaPix/workspaces/<identificador-del-proyecto>` en
-    Windows, `~/Library/Caches/AlphaPix/...` en macOS y `$XDG_CACHE_HOME/AlphaPix/...` en
+    capturas se crean en `%LOCALAPPDATA%/OpenPixStudio/workspaces/<identificador-del-proyecto>` en
+    Windows, `~/Library/Caches/OpenPixStudio/...` en macOS y `$XDG_CACHE_HOME/OpenPixStudio/...` en
     Linux, siempre **fuera del árbol de fuentes**. La excepción es el instalador final, en
-    `dist/`. `ALPHAPIX_WORK_DIR` elige otra área externa.
+    `dist/`. `OPENPIXSTUDIO_WORK_DIR` elige otra área externa.

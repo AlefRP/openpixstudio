@@ -72,13 +72,13 @@ def main():
         if not source.exists():
             raise FileNotFoundError(source)
     images = {size: render(size).toImage() for size in sorted(set(SIZES) | set(PNG_SIZES) | set(ICNS_TYPES.values()))}
-    if not images[256].save(str(output / "alpha-pix.png")):
+    if not images[256].save(str(output / "open-pix-studio.png")):
         raise OSError("Não foi possível gravar a prévia da marca.")
     for size in PNG_SIZES[1:]:
-        if not images[size].save(str(output / f"alpha-pix-{size}.png")):
+        if not images[size].save(str(output / f"open-pix-studio-{size}.png")):
             raise OSError(f"Não foi possível gravar a marca em {size} px.")
-    (output / "alpha-pix.ico").write_bytes(ico_bytes({size: images[size] for size in SIZES}))
-    (output / "alpha-pix.icns").write_bytes(icns_bytes(images))
+    (output / "open-pix-studio.ico").write_bytes(ico_bytes({size: images[size] for size in SIZES}))
+    (output / "open-pix-studio.icns").write_bytes(icns_bytes(images))
     print(f"Marca: ICO com {len(SIZES)} tamanhos (16–256 px), ICNS com {len(ICNS_TYPES)} "
           f"e PNG de 256, 512 e 1024 px em {output}")
 

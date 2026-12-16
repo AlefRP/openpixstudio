@@ -1,6 +1,6 @@
-# alphapix_editor — lógica do editor sem janela, OpenGL ou Nuklear (testável):
+# openpixstudio_editor — lógica do editor sem janela, OpenGL ou Nuklear (testável):
 # documentos abertos, histórico, vista, ferramentas, comandos e preferências.
-add_library(alphapix_editor STATIC
+add_library(openpixstudio_editor STATIC
     view.c
     session.c
     editor.c
@@ -51,5 +51,5 @@ add_library(alphapix_editor STATIC
     tools/tool_direct.c
     tools/tool_navigate.c
 )
-target_link_libraries(alphapix_editor PUBLIC alphapix_io)
-alphapix_target(alphapix_editor)
+target_link_libraries(openpixstudio_editor PUBLIC openpixstudio_io)
+openpixstudio_target(openpixstudio_editor)

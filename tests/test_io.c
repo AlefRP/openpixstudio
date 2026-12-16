@@ -19,9 +19,9 @@
 /* Fixtures TIFF validadas contra o libtiff/Pillow: 5x3 RGBA e 64x32 RGBA (LZW). */
 #include "tiff_fixtures.h"
 
-/* Arquivos de teste ficam na pasta atual (a de build, pelo CTest) ou em ALPHAPIX_TEST_DIR. */
+/* Arquivos de teste ficam na pasta atual (a de build, pelo CTest) ou em OPENPIXSTUDIO_TEST_DIR. */
 static void temp_path(char *out, size_t size, const char *name) {
-    const char *dir = getenv("ALPHAPIX_TEST_DIR");
+    const char *dir = getenv("OPENPIXSTUDIO_TEST_DIR");
     snprintf(out, size, "%s/%s", dir ? dir : ".", name);
 }
 
@@ -56,9 +56,9 @@ static void test_apx_memory_roundtrip(void) {
     PxDocument *d = sample_document();
     uint8_t *data;
     size_t size;
-    CHECK(px_apx_encode(d, &data, &size));
+    CHECK(px_opx_encode(d, &data, &size));
     char err[256] = "";
-    PxDocument *r = px_apx_decode(data, size, err, sizeof err);
+    PxDocument *r = px_opx_decode(data, size, err, sizeof err);
     CHECK(r != NULL);
     if (r) {
         check_sample(r);
@@ -66,7 +66,7 @@ static void test_apx_memory_roundtrip(void) {
     }
     /* qualquer truncamento deve falhar sem travar */
     for (size_t cut = 0; cut < size; cut += size / 17 + 1) {
-        PxDocument *bad = px_apx_decode(data, cut, err, sizeof err);
+        PxDocument *bad = px_opx_decode(data, cut, err, sizeof err);
         CHECK(bad == NULL);
         px_doc_free(bad);
     }
@@ -77,8 +77,8 @@ static void test_apx_memory_roundtrip(void) {
 static void test_apx_file_utf8_name(void) {
     PxDocument *d = sample_document();
     char path[512], err[256] = "";
-    temp_path(path, sizeof path, "alphapix_teste_é.apx");
-    CHECK(px_apx_save(d, path, err, sizeof err));
+    temp_path(path, sizeof path, "openpixstudio_teste_é.opx");
+    CHECK(px_opx_save(d, path, err, sizeof err));
     PxDocument *r = px_io_open(path, err, sizeof err);
     CHECK(r != NULL);
     if (r) {
@@ -89,24 +89,32 @@ static void test_apx_file_utf8_name(void) {
     px_doc_free(d);
 }
 
+/* Cada nome que o projeto já teve: a gravação é sempre OPX1, mas um arquivo com a
+ * assinatura antiga (.apx do Alpha Pix, .phx do PhotoX) continua abrindo igual. */
 static void test_legacy_project(void) {
+    static const struct {
+        const char *magic;
+        const char *name;
+    } older[] = {{"APX1", "openpixstudio_antigo.apx"}, {"PHX1", "openpixstudio_antigo.phx"}};
     PxDocument *d = sample_document();
-    uint8_t *data;
-    size_t size;
-    CHECK(px_apx_encode(d, &data, &size));
-    CHECK(size > 4 && memcmp(data, "APX1", 4) == 0);
-    memcpy(data, "PHX1", 4);
-    char path[512], err[256] = "";
-    temp_path(path, sizeof path, "alphapix_antigo.phx");
-    CHECK(px_write_file(path, data, size));
-    PxDocument *r = px_io_open(path, err, sizeof err);
-    CHECK(r != NULL);
-    if (r) {
-        check_sample(r);
-        px_doc_free(r);
+    for (size_t i = 0; i < sizeof older / sizeof *older; ++i) {
+        uint8_t *data;
+        size_t size;
+        CHECK(px_opx_encode(d, &data, &size));
+        CHECK(size > 4 && memcmp(data, "OPX1", 4) == 0);
+        memcpy(data, older[i].magic, 4);
+        char path[512], err[256] = "";
+        temp_path(path, sizeof path, older[i].name);
+        CHECK(px_write_file(path, data, size));
+        PxDocument *r = px_io_open(path, err, sizeof err);
+        CHECK(r != NULL);
+        if (r) {
+            check_sample(r);
+            px_doc_free(r);
+        }
+        CHECK(px_remove_file(path));
+        free(data);
     }
-    CHECK(px_remove_file(path));
-    free(data);
     px_doc_free(d);
 }
 
@@ -125,12 +133,12 @@ static void test_hostile_values(void) {
     uint8_t *data;
     size_t size;
     char err[256] = "";
-    CHECK(px_apx_encode(d, &data, &size));
+    CHECK(px_opx_encode(d, &data, &size));
     size_t field = first_layer_offset_field(data);
     memcpy(data + field, (uint8_t[]){0xff, 0xff, 0xff, 0x7f}, 4);     /* x = INT32_MAX */
     memcpy(data + field + 4, (uint8_t[]){0x00, 0x00, 0x00, 0x80}, 4); /* y = INT32_MIN */
     memcpy(data + 16, (uint8_t[]){0x00, 0x00, 0xc0, 0x7f}, 4);        /* ppi = NaN */
-    PxDocument *r = px_apx_decode(data, size, err, sizeof err);
+    PxDocument *r = px_opx_decode(data, size, err, sizeof err);
     CHECK(r != NULL);
     if (r) {
         const PxLayer *l = &r->layers[0];
@@ -190,13 +198,13 @@ static int leftover_temporaries(const char *path) {
 static void test_atomic_save(void) {
     PxDocument *d = sample_document();
     char path[512], temporary[600], err[256] = "";
-    temp_path(path, sizeof path, "alphapix_atômico.apx");
+    temp_path(path, sizeof path, "openpixstudio_atômico.opx");
     /* um "<caminho>.tmp" do usuário (o nome fixo antigo) não é tocado */
     snprintf(temporary, sizeof temporary, "%s.tmp", path);
     CHECK(px_write_file(temporary, "meu", 3));
-    CHECK(px_apx_save(d, path, err, sizeof err));
+    CHECK(px_opx_save(d, path, err, sizeof err));
     d->layers[1].opacity = 0.75f;
-    CHECK(px_apx_save(d, path, err, sizeof err)); /* substitui o que já existe */
+    CHECK(px_opx_save(d, path, err, sizeof err)); /* substitui o que já existe */
     CHECK(leftover_temporaries(path) == 0);
     size_t kept_size = 0;
     uint8_t *kept = px_read_file(temporary, &kept_size);
@@ -210,7 +218,7 @@ static void test_atomic_save(void) {
         CHECK(px_write_file(temporary, "x", 1));
     }
     err[0] = '\0';
-    CHECK(!px_apx_save(d, path, err, sizeof err) && err[0] != '\0');
+    CHECK(!px_opx_save(d, path, err, sizeof err) && err[0] != '\0');
     for (int n = 1; n <= TEMP_CANDIDATES; ++n) {
         snprintf(temporary, sizeof temporary, "%s-%lu-%d.tmp", path, test_pid(), n);
         size_t size = 0;
@@ -228,15 +236,15 @@ static void test_atomic_save(void) {
     CHECK(px_remove_file(path));
 
     /* destino impossível: falha limpa, com mensagem e sem temporário */
-    temp_path(path, sizeof path, "pasta_que_nao_existe/projeto.apx");
+    temp_path(path, sizeof path, "pasta_que_nao_existe/projeto.opx");
     err[0] = '\0';
-    CHECK(!px_apx_save(d, path, err, sizeof err) && err[0] != '\0');
+    CHECK(!px_opx_save(d, path, err, sizeof err) && err[0] != '\0');
     px_doc_free(d);
 }
 
 static void test_not_a_project(void) {
     char err[256] = "";
-    PxDocument *r = px_apx_decode((const uint8_t *)"PNG?", 4, err, sizeof err);
+    PxDocument *r = px_opx_decode((const uint8_t *)"PNG?", 4, err, sizeof err);
     CHECK(r == NULL && err[0] != '\0');
 }
 
@@ -260,14 +268,14 @@ static void test_apx_budget(void) {
     uint8_t *data;
     size_t size;
     char err[256] = "";
-    CHECK(px_apx_encode(d, &data, &size));
+    CHECK(px_opx_encode(d, &data, &size));
     px_memory_budget_set(1);
     err[0] = '\0';
-    PxDocument *r = px_apx_decode(data, size, err, sizeof err);
+    PxDocument *r = px_opx_decode(data, size, err, sizeof err);
     CHECK(r == NULL && err[0] != '\0'); /* falha como arquivo inválido, sem abortar */
     px_memory_budget_set(0);
     err[0] = '\0';
-    r = px_apx_decode(data, size, err, sizeof err);
+    r = px_opx_decode(data, size, err, sizeof err);
     CHECK(r != NULL);
     if (r) {
         check_sample(r);
@@ -281,7 +289,7 @@ static void test_apx_budget(void) {
 static void test_image_budget(void) {
     PxDocument *d = px_doc_new(5, 3, px_rgba(0, 0, 0, 0));
     char path[512], err[256] = "";
-    temp_path(path, sizeof path, "alphapix_orcamento.png");
+    temp_path(path, sizeof path, "openpixstudio_orcamento.png");
     CHECK(px_image_export(d, path, 90, err, sizeof err));
     px_memory_budget_set(1);
     err[0] = '\0';
@@ -300,7 +308,7 @@ static void test_image_budget(void) {
 static void test_export_budget(void) {
     PxDocument *d = px_doc_new(5, 3, px_rgba(0, 0, 0, 0));
     char path[512], err[256] = "";
-    temp_path(path, sizeof path, "alphapix_orcamento_saida.png");
+    temp_path(path, sizeof path, "openpixstudio_orcamento_saida.png");
     px_memory_budget_set(1);
     err[0] = '\0';
     CHECK(!px_image_export(d, path, 90, err, sizeof err) && err[0] != '\0');
@@ -343,7 +351,7 @@ static bool write_case(const char *path, int kind, char *err, size_t err_size) {
     PxDocument *d = px_doc_new(64, 64, px_rgba(40, 90, 160, 255));
     bool ok = false;
     if (kind == 0) {
-        ok = px_apx_save(d, path, err, err_size);
+        ok = px_opx_save(d, path, err, err_size);
     } else if (kind == 1) {
         ok = px_image_export(d, path, 90, err, err_size);
     } else if (kind == 2) {
@@ -372,15 +380,15 @@ typedef struct BudgetCase {
  * o arquivo mas não a decodificação; com o orçamento automático, o mesmo arquivo abre. */
 static void test_budget_table(void) {
     static const BudgetCase cases[] = {
-        {"alphapix_orc_tabela.apx", 0, open_document, true},
-        {"alphapix_orc_tabela.png", 1, open_document, true},
-        {"alphapix_orc_tabela.jpg", 1, open_document, true},
-        {"alphapix_orc_tabela.bmp", 1, open_document, false}, /* BMP 32 bits: o arquivo já é maior que os pixels */
-        {"alphapix_orc_tabela.tga", 1, open_document, true},
-        {"alphapix_orc_tabela.tif", 1, open_document, true},
-        {"alphapix_orc_ponta.png", 2, open_tip, true},
-        {"alphapix_orc_padrao.png", 3, open_pattern, true},
-        {"alphapix_orc_amostras.aco", 4, open_swatches, false},
+        {"openpixstudio_orc_tabela.opx", 0, open_document, true},
+        {"openpixstudio_orc_tabela.png", 1, open_document, true},
+        {"openpixstudio_orc_tabela.jpg", 1, open_document, true},
+        {"openpixstudio_orc_tabela.bmp", 1, open_document, false}, /* BMP 32 bits: o arquivo já é maior que os pixels */
+        {"openpixstudio_orc_tabela.tga", 1, open_document, true},
+        {"openpixstudio_orc_tabela.tif", 1, open_document, true},
+        {"openpixstudio_orc_ponta.png", 2, open_tip, true},
+        {"openpixstudio_orc_padrao.png", 3, open_pattern, true},
+        {"openpixstudio_orc_amostras.aco", 4, open_swatches, false},
     };
     for (size_t i = 0; i < PX_ARRAY_LEN(cases); ++i) {
         const BudgetCase *c = &cases[i];
@@ -466,7 +474,7 @@ static void test_export_and_import(void) {
     PxDocument *d = px_doc_new(5, 3, px_rgba(0, 0, 0, 0));
     memcpy(px_raster_at(d->layers[0].pixels, 4, 2), (uint8_t[]){255, 128, 0, 200}, 4);
     char path[512], err[256] = "";
-    temp_path(path, sizeof path, "alphapix_export.png");
+    temp_path(path, sizeof path, "openpixstudio_export.png");
     CHECK(px_image_export(d, path, 90, err, sizeof err));
     PxDocument *r = px_io_open(path, err, sizeof err);
     CHECK(r && r->width == 5 && r->height == 3);
@@ -475,20 +483,22 @@ static void test_export_and_import(void) {
         px_doc_free(r);
     }
     CHECK(px_remove_file(path));
-    const char *others[] = {"alphapix_export.jpg", "alphapix_export.bmp", "alphapix_export.tga"};
+    const char *others[] = {"openpixstudio_export.jpg", "openpixstudio_export.bmp", "openpixstudio_export.tga"};
     for (size_t i = 0; i < 3; ++i) {
         temp_path(path, sizeof path, others[i]);
         CHECK(px_image_export(d, path, 90, err, sizeof err));
         CHECK(px_remove_file(path));
     }
-    temp_path(path, sizeof path, "alphapix_export.xyz");
+    temp_path(path, sizeof path, "openpixstudio_export.xyz");
     CHECK(!px_image_export(d, path, 90, err, sizeof err));
     px_doc_free(d);
 }
 
 static void test_paths(void) {
-    CHECK(px_path_has_ext("a/b/Foto.APX", ".apx"));
-    CHECK(!px_path_has_ext("apx", ".apx"));
+    CHECK(px_path_has_ext("a/b/Foto.OPX", ".opx")); /* a comparação ignora a caixa */
+    CHECK(!px_path_has_ext("opx", ".opx"));          /* sem ponto não é extensão */
+    CHECK(px_path_has_ext("a/b/antigo.apx", PX_LEGACY_PROJECT_EXT));
+    CHECK(px_path_has_ext("a/b/antigo.phx", PX_OLDEST_PROJECT_EXT));
     CHECK(strcmp(px_path_basename("C:\\x\\y\\nome.png"), "nome.png") == 0);
     CHECK(strcmp(px_path_basename("a/b/c.jpg"), "c.jpg") == 0);
 }
@@ -513,7 +523,7 @@ static void test_tiff_roundtrip(void) {
     PxDocument *d = px_doc_new(5, 3, px_rgba(0, 0, 0, 0));
     memcpy(px_raster_at(d->layers[0].pixels, 4, 2), (uint8_t[]){255, 128, 0, 200}, 4);
     char path[512], err[256] = "";
-    const char *names[] = {"alphapix_tiff.tif", "alphapix_tiff.tiff"};
+    const char *names[] = {"openpixstudio_tiff.tif", "openpixstudio_tiff.tiff"};
     for (size_t i = 0; i < 2; ++i) {
         temp_path(path, sizeof path, names[i]);
         CHECK(px_image_export(d, path, 90, err, sizeof err));
@@ -530,10 +540,10 @@ static void test_tiff_roundtrip(void) {
 
 /* Quatro codificações do mesmo conteúdo, geradas fora do projeto. */
 static void test_tiff_read_compressions(void) {
-    tiff_fixture(tiff_none, sizeof tiff_none, "alphapix_tiff_none.tif", 5, 3, tiff_expected);
-    tiff_fixture(tiff_packbits, sizeof tiff_packbits, "alphapix_tiff_packbits.tif", 5, 3, tiff_expected);
-    tiff_fixture(tiff_deflate, sizeof tiff_deflate, "alphapix_tiff_deflate.tif", 5, 3, tiff_expected);
-    tiff_fixture(tiff_lzw, sizeof tiff_lzw, "alphapix_tiff_lzw.tif", 5, 3, tiff_expected);
+    tiff_fixture(tiff_none, sizeof tiff_none, "openpixstudio_tiff_none.tif", 5, 3, tiff_expected);
+    tiff_fixture(tiff_packbits, sizeof tiff_packbits, "openpixstudio_tiff_packbits.tif", 5, 3, tiff_expected);
+    tiff_fixture(tiff_deflate, sizeof tiff_deflate, "openpixstudio_tiff_deflate.tif", 5, 3, tiff_expected);
+    tiff_fixture(tiff_lzw, sizeof tiff_lzw, "openpixstudio_tiff_lzw.tif", 5, 3, tiff_expected);
 }
 
 /* 64x32 força mais de 512 códigos LZW: exercita a passagem de 9 para 10 bits. */
@@ -551,14 +561,14 @@ static void test_tiff_lzw_wide_codes(void) {
             p[3] = (x * y) % 5 == 0 ? 100 : 255;
         }
     }
-    tiff_fixture(tiff_lzw_big, sizeof tiff_lzw_big, "alphapix_tiff_lzw_big.tif", w, h, expected);
+    tiff_fixture(tiff_lzw_big, sizeof tiff_lzw_big, "openpixstudio_tiff_lzw_big.tif", w, h, expected);
     free(expected);
 }
 
 /* Entrada hostil: cabeçalho truncado falha com mensagem, sem estourar. */
 static void test_tiff_rejects(void) {
     char path[512], err[256] = "";
-    temp_path(path, sizeof path, "alphapix_tiff_curto.tif");
+    temp_path(path, sizeof path, "openpixstudio_tiff_curto.tif");
     CHECK(px_write_file(path, "II*\0", 4));
     err[0] = '\0';
     PxDocument *d = px_io_open(path, err, sizeof err);
@@ -658,7 +668,7 @@ static void test_png16_read(void) {
     png_put_chunk(&png, "IHDR", ihdr.data, ihdr.size);
     png_put_chunk(&png, "IDAT", z.data, z.size);
     png_put_chunk(&png, "IEND", NULL, 0);
-    open_expecting_16("alphapix_16.png", &png);
+    open_expecting_16("openpixstudio_16.png", &png);
     free(raw.data);
     free(png.data);
     free(z.data);
@@ -707,12 +717,12 @@ static void test_tiff16_read(void) {
     buf_be32(&f, 0);
     for (int c = 0; c < 4; ++c) buf_be16(&f, 16);
     buf_put(&f, z.data, z.size);
-    open_expecting_16("alphapix_16.tif", &f);
+    open_expecting_16("openpixstudio_16.tif", &f);
 
     /* profundidades misturadas ou de 12 bits: recusa com mensagem */
     f.data[bits_at + 3] = 8; /* BitsPerSample = 16, 8, 16, 16 */
     char path[512], err[256] = "";
-    temp_path(path, sizeof path, "alphapix_16_misto.tif");
+    temp_path(path, sizeof path, "openpixstudio_16_misto.tif");
     CHECK(px_write_file(path, f.data, f.size));
     PxDocument *d = px_io_open(path, err, sizeof err);
     CHECK(d == NULL && strstr(err, "8 ou 16 bits"));
@@ -749,7 +759,7 @@ static void test_png16_export(void) {
     const int w = 37, h = 24;
     PxDocument *d = varied_document(w, h);
     char path[512], err[256] = "", note[256] = "";
-    temp_path(path, sizeof path, "alphapix_exporta_16.png");
+    temp_path(path, sizeof path, "openpixstudio_exporta_16.png");
     PxExportOptions o = px_export_defaults(PX_FORMAT_PNG);
     o.depth = 16;
     CHECK(px_image_export_options(d, path, &o, err, sizeof err));
@@ -799,7 +809,7 @@ static void test_png16_export(void) {
     free(file);
     back = px_io_open(path, err, sizeof err);
     char path8[512];
-    temp_path(path8, sizeof path8, "alphapix_exporta_8.png");
+    temp_path(path8, sizeof path8, "openpixstudio_exporta_8.png");
     o.depth = 8;
     CHECK(px_image_export_options(d, path8, &o, err, sizeof err));
     PxDocument *back8 = px_io_open(path8, err, sizeof err);
@@ -833,7 +843,7 @@ static void test_tiff16_export(void) {
         CHECK(px[0] == flat->data[0] && px[1] == flat->data[0] && px[7] == flat->data[3]);
     }
     char path[512];
-    temp_path(path, sizeof path, "alphapix_exporta_16.tif");
+    temp_path(path, sizeof path, "openpixstudio_exporta_16.tif");
     CHECK(data && px_write_file(path, data, size));
     char note[256] = "";
     PxDocument *back = px_io_open_noted(path, err, sizeof err, note, sizeof note);
@@ -869,18 +879,18 @@ static void test_depth_options(void) {
 }
 
 void run_io_tests(void) {
-    run_test("projeto .apx: memória e truncamento", test_apx_memory_roundtrip);
-    run_test("projeto .apx: arquivo com nome acentuado", test_apx_file_utf8_name);
+    run_test("projeto .opx: memória e truncamento", test_apx_memory_roundtrip);
+    run_test("projeto .opx: arquivo com nome acentuado", test_apx_file_utf8_name);
     run_test("projeto .phx antigo: assinatura PHX1", test_legacy_project);
-    run_test("projeto .apx: assinatura inválida", test_not_a_project);
+    run_test("projeto .opx: assinatura inválida", test_not_a_project);
     run_test("orçamento de memória: limite exato", test_memory_budget);
-    run_test("projeto .apx: orçamento estourado recusa a leitura", test_apx_budget);
+    run_test("projeto .opx: orçamento estourado recusa a leitura", test_apx_budget);
     run_test("imagem: orçamento estourado recusa a decodificação", test_image_budget);
     run_test("imagem: orçamento estourado recusa a exportação", test_export_budget);
     run_test("orçamento: todos os pontos de entrada de arquivo recusam limpo", test_budget_table);
     run_test("zlib: fluxo além do tamanho esperado é recusado", test_zlib_expected_size);
-    run_test("projeto .apx: valores hostis ficam na faixa", test_hostile_values);
-    run_test("projeto .apx: gravação atômica", test_atomic_save);
+    run_test("projeto .opx: valores hostis ficam na faixa", test_hostile_values);
+    run_test("projeto .opx: gravação atômica", test_atomic_save);
     run_test("exportar PNG/JPEG/BMP/TGA e reabrir", test_export_and_import);
     run_test("TIFF: exportar e reabrir (.tif e .tiff)", test_tiff_roundtrip);
     run_test("TIFF: ler sem compressão, PackBits, Deflate e LZW", test_tiff_read_compressions);

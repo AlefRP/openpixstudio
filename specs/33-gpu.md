@@ -6,8 +6,8 @@ O contrato está em [08-interface.md](08-interface.md#apresentação-do-canvas-a
 documento, xadrez, réguas, grade, seleção e overlays usam o mesmo `paint_canvas` em
 `CanvasBase` (`ui/components/canvas.py`); `CanvasGL` (`ui/components/canvas_gl.py`)
 herda `QOpenGLWidget` e pinta na GPU quando há contexto OpenGL 2.0+. Sem contexto ou com
-`ALPHAPIX_CANVAS=software` (também `cpu`, `off`, `0`, `false`), fica o `Canvas` em
-`QWidget`. `--capture` usa o canvas CPU quando `ALPHAPIX_CANVAS` não está definido,
+`OPENPIXSTUDIO_CANVAS=software` (também `cpu`, `off`, `0`, `false`), fica o `Canvas` em
+`QWidget`. `--capture` usa o canvas CPU quando `OPENPIXSTUDIO_CANVAS` não está definido,
 porque `QWidget::grab()` corrompe `QOpenGLWidget` com QPainter no Qt 6.12.
 
 ## Acelerador de efeitos [A]
@@ -33,18 +33,18 @@ devolve false, o efeito segue pelo caminho normal.
   (`px_effect_apply`) em vez dos blocos de 512 px; abaixo disso a prévia em blocos fica
   igual à do CPU. `px_gpu_prefers_whole` é o gancho de consulta.
 - **Fallback**: sem OpenCL, sem GPU, falha de compilação dos kernels, falha de alocação,
-  contexto perdido ou `ALPHAPIX_GPU_COMPUTE=0|off|false|cpu|software`, o gancho devolve
+  contexto perdido ou `OPENPIXSTUDIO_GPU_COMPUTE=0|off|false|cpu|software`, o gancho devolve
   false e o núcleo refaz no CPU; nenhum estado parcial chega ao documento.
 - **Threads e memória**: contexto, fila, kernels e buffers em cache pertencem ao processo
   e são protegidos por um SRW lock; a prévia pode chamar o gancho de várias threads que as
   chamadas são serializadas. Os buffers em cache crescem até o maior raster usado e são
   liberados ao destruir a ponte.
 - **Orçamento de VRAM**: o limite é 3/4 da memória global do dispositivo OpenCL
-  (`CL_DEVICE_GLOBAL_MEM_SIZE`), ou `ALPHAPIX_GPU_VRAM_MB` quando definido. A soma dos
+  (`CL_DEVICE_GLOBAL_MEM_SIZE`), ou `OPENPIXSTUDIO_GPU_VRAM_MB` quando definido. A soma dos
   buffers de entrada/saída e dos dois buffers float, incluindo o cache já reservado, precisa
   caber no orçamento; acima disso o gancho devolve false e o CPU assume (a consulta de
   prévia inteira também respeita o orçamento).
-- **Invariantes**: a ABI `qx_*` não muda, o formato `.apx` não muda e o núcleo continua
+- **Invariantes**: a ABI `qx_*` não muda, o formato `.opx` não muda e o núcleo continua
   sem depender de Qt, OpenGL ou OpenCL; o gancho é opcional e pode ser nulo.
 
 ## Composição plana na GPU [A]

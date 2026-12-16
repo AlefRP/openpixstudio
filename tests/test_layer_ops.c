@@ -1,8 +1,8 @@
 /*
  * test_layer_ops.c — editor e arquivo: operações de seleção, máscara de camada,
- * mesclar visíveis, camadas geradas e o formato .apx versão 2.
+ * mesclar visíveis, camadas geradas e o formato .opx versão 2.
  *
- * Executável próprio: `ctest -R alphapix_layer_ops_tests`.
+ * Executável próprio: `ctest -R openpixstudio_layer_ops_tests`.
  */
 #include "test.h"
 
@@ -178,7 +178,7 @@ static void test_merge_visible_and_rasterize(void) {
 
     /* camada gerada: pintar é recusado até rasterizar */
     CHECK(!edit_layer_rasterize(&ed)); /* camada comum */
-    px_layer_set_source(px_doc_active_layer(s->doc), "{\"kind\":\"text\",\"text\":\"Alpha Pix\"}");
+    px_layer_set_source(px_doc_active_layer(s->doc), "{\"kind\":\"text\",\"text\":\"OpenPix Studio\"}");
     session_commit(s, "Texto");
     states = s->history.count;
     edit_fill(&ed, false);
@@ -190,7 +190,7 @@ static void test_merge_visible_and_rasterize(void) {
 }
 
 /* ---------------------------------------------------------------------------
- * Projeto .apx versão 2
+ * Projeto .opx versão 2
  * ------------------------------------------------------------------------- */
 
 static uint32_t file_version(const uint8_t *data) {
@@ -204,7 +204,7 @@ static void test_apx_layer_extras_roundtrip(void) {
     char err[256] = "";
 
     /* sem máscara nem camada gerada: continua na versão 1 */
-    CHECK(px_apx_encode(d, &data, &size) && file_version(data) == 1);
+    CHECK(px_opx_encode(d, &data, &size) && file_version(data) == 1);
     free(data);
 
     int top = px_doc_add_layer(d, "Título");
@@ -217,8 +217,8 @@ static void test_apx_layer_extras_roundtrip(void) {
     const char *json = "{\"kind\":\"text\",\"text\":\"Ação — olá\\n2ª linha\",\"size\":48}";
     px_layer_set_source(l, json);
 
-    CHECK(px_apx_encode(d, &data, &size) && file_version(data) == 2);
-    PxDocument *r = px_apx_decode(data, size, err, sizeof err);
+    CHECK(px_opx_encode(d, &data, &size) && file_version(data) == 2);
+    PxDocument *r = px_opx_decode(data, size, err, sizeof err);
     CHECK(r != NULL);
     if (r) {
         CHECK(r->layer_count == 2 && r->layers[0].mask == NULL && r->layers[0].source == NULL);
@@ -233,13 +233,13 @@ static void test_apx_layer_extras_roundtrip(void) {
     }
     /* qualquer truncamento falha sem travar nem vazar um documento pela metade */
     for (size_t cut = 0; cut < size; cut += size / 23 + 1) {
-        PxDocument *bad = px_apx_decode(data, cut, err, sizeof err);
+        PxDocument *bad = px_opx_decode(data, cut, err, sizeof err);
         CHECK(bad == NULL);
         px_doc_free(bad);
     }
     /* versão desconhecida é recusada com mensagem própria */
     data[4] = 99;
-    CHECK(px_apx_decode(data, size, err, sizeof err) == NULL && strstr(err, "mais nova") != NULL);
+    CHECK(px_opx_decode(data, size, err, sizeof err) == NULL && strstr(err, "mais nova") != NULL);
     free(data);
     px_doc_free(d);
 }
@@ -255,10 +255,10 @@ static void test_apx_file_with_mask(void) {
     CHECK(edit_layer_mask_add(&ed, PX_MASK_FROM_SELECTION));
     PxRaster *expected = px_composite(s->doc);
 
-    const char *dir = getenv("ALPHAPIX_TEST_DIR");
+    const char *dir = getenv("OPENPIXSTUDIO_TEST_DIR");
     char path[512], err[256] = "";
-    snprintf(path, sizeof path, "%s/alphapix_máscara_teste.apx", dir ? dir : ".");
-    CHECK(px_apx_save(s->doc, path, err, sizeof err));
+    snprintf(path, sizeof path, "%s/openpixstudio_máscara_teste.opx", dir ? dir : ".");
+    CHECK(px_opx_save(s->doc, path, err, sizeof err));
     PxDocument *r = px_io_open(path, err, sizeof err);
     CHECK(r != NULL);
     if (r) {
@@ -277,8 +277,8 @@ int main(void) {
     run_test("seleção: difusão, expandir, contrair, borda e histórico", test_selection_operations);
     run_test("máscara de camada: operações do editor e histórico", test_layer_mask_operations);
     run_test("camadas: mesclar visíveis e rasterizar", test_merge_visible_and_rasterize);
-    run_test("projeto .apx v2: máscara e camada gerada", test_apx_layer_extras_roundtrip);
-    run_test("projeto .apx v2: arquivo com máscara", test_apx_file_with_mask);
+    run_test("projeto .opx v2: máscara e camada gerada", test_apx_layer_extras_roundtrip);
+    run_test("projeto .opx v2: arquivo com máscara", test_apx_file_with_mask);
     printf("\n%d verificações, %d falhas\n", g_checks, g_failures);
     return g_failures ? 1 : 0;
 }

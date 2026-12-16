@@ -296,7 +296,7 @@ class NewDocumentDialog(QDialog):
         self._field(grid, 3, 0, "Resolução", self.ppi_field)
         mode = QLabel("RGB · 8 bits")
         mode.setObjectName("readonlyField")
-        mode.setToolTip("O Alpha Pix edita em RGB de 8 bits por canal.")
+        mode.setToolTip("O OpenPix Studio edita em RGB de 8 bits por canal.")
         self._field(grid, 3, 1, "Modo de cor", mode)
         grid.addWidget(self._background_picker(), 4, 0, 1, 2)
         grid.setRowStretch(5, 1)

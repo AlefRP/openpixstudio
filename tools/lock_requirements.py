@@ -2,7 +2,7 @@
 
 As dependências Python ficam presas como as de C em third_party/README.md: versão
 exata e hash de cada arquivo publicado. O pip entra no modo de conferência de hash
-(`--require-hashes`, usado pelo condutor tools/alphapix.py) e recusa qualquer
+(`--require-hashes`, usado pelo condutor tools/openpixstudio.py) e recusa qualquer
 arquivo diferente do que foi travado aqui, inclusive uma dependência transitiva
 nova que não esteja na lista.
 
@@ -29,7 +29,7 @@ RUNTIME = (
     ("shiboken6", "6.12.0", None, "dependência de PySide6-Essentials"),
 )
 BUILD = (
-    ("pyinstaller", "6.20.0", None, "empacotamento (tools/alphapix.py package)"),
+    ("pyinstaller", "6.20.0", None, "empacotamento (tools/openpixstudio.py package)"),
     ("pyinstaller-hooks-contrib", "2026.10", None, "dependência de pyinstaller"),
     ("altgraph", "0.17.5", None, "dependência de pyinstaller"),
     ("packaging", "26.3", None, "dependência de pyinstaller"),
@@ -38,13 +38,14 @@ BUILD = (
     ("pywin32-ctypes", "0.2.3", "sys_platform == 'win32'", "dependência de pyinstaller no Windows"),
     ("macholib", "1.16.3", "sys_platform == 'darwin'", "dependência de pyinstaller no macOS"),
 )
-# Site da documentação (tools/alphapix.py docs): MkDocs Material e o plugin de idiomas.
+# Site da documentação (tools/openpixstudio.py docs): MkDocs Material e o plugin de idiomas.
 DOCS = (
     ("mkdocs", "1.6.1", None, "gerador do site da documentação"),
     ("mkdocs-material", "9.8.2", None, "tema do site"),
     ("mkdocs-material-extensions", "1.3.1", None, "dependência do tema"),
     ("mkdocs-static-i18n", "1.3.1", None, "páginas em inglês, português e espanhol"),
     ("mkdocs-get-deps", "0.2.2", None, "dependência do mkdocs"),
+    ("packaging", "26.3", None, "dependência do mkdocs (mesma versão de requirements-build.txt)"),
     ("Jinja2", "3.1.6", None, "dependência do mkdocs"),
     ("MarkupSafe", "3.0.4", None, "dependência de Jinja2"),
     ("Markdown", "3.11.4", None, "dependência do mkdocs"),
@@ -79,7 +80,7 @@ HEADER = """\
 
 def hashes(name, version):
     url = f"https://pypi.org/pypi/{name}/{version}/json"
-    request = urllib.request.Request(url, headers={"User-Agent": "alphapix-lock/1"})
+    request = urllib.request.Request(url, headers={"User-Agent": "openpixstudio-lock/1"})
     with urllib.request.urlopen(request, timeout=60) as response:
         release = json.load(response)
     digests = sorted({f["digests"]["sha256"] for f in release["urls"] if not f.get("yanked")})

@@ -1,6 +1,6 @@
 # 20 — Automação, linha de comando e servidores para agentes
 
-O motor do Alpha Pix sem janela, comandado por id. É a base para scripts, lotes e para a geração
+O motor do OpenPix Studio sem janela, comandado por id. É a base para scripts, lotes e para a geração
 por IA: um agente (ou um módulo futuro dentro do próprio programa) pede comandos, recebe o estado e
 devolve imagens como camadas. Tudo passa pelo mesmo registro de comandos e pelo mesmo histórico da
 interface: um comando que muda o documento vira **um** estado (`history.undo` desfaz).
@@ -24,8 +24,8 @@ mensagens são deste projeto.
 | `ui/automation/cli.py` | subcomandos e códigos de saída |
 | `ui/automation/bridge.py` | `RemoteSession`: com `--bridge`, a CLI fala com a janela aberta em vez de um motor próprio |
 | `ui/features/control.py` | lado da janela: servidor local com senha, ligado em Preferências › Automação ou `--control` |
-| `ui/cli.py` | entrada: `python -m ui.cli`; no pacote, `alphapix-cli.exe` ao lado de `AlphaPix.exe` |
-| `alpha-pix-cli.cmd`, `./alpha-pix-cli.sh` | mesma CLI a partir das fontes (recompila o motor antes, como `alpha-pix.cmd` e `./alpha-pix.sh`) |
+| `ui/cli.py` | entrada: `python -m ui.cli`; no pacote, `openpixstudio-cli.exe` ao lado de `OpenPixStudio.exe` |
+| `open-pix-studio-cli.cmd`, `./open-pix-studio-cli.sh` | mesma CLI a partir das fontes (recompila o motor antes, como `open-pix-studio.cmd` e `./open-pix-studio.sh`) |
 
 A sessão mantém o zoom em 100% e o encaixe desligado: um ponto pedido em pixels do documento é o
 ponto usado pelas ferramentas. Na janela aberta (`--bridge`) isso vale só durante cada gesto: a
@@ -40,8 +40,8 @@ igual nos dois caminhos.
 | `commands [TEXTO] [--group G] [--json]` | lista os comandos (id, rótulo, grupo) |
 | `describe ID [--json]` | parâmetros, faixas, padrões e esquema JSON |
 | `info ARQUIVO` | JSON com tamanho, resolução, camadas, canais e guias |
-| `convert ENTRADA SAÍDA [--quality] [--width] [--height] [--resample] [--opaque]` | abre e exporta (ou salva `.apx`); `.psd` grava com camadas (ficha 28); PCX, WBMP e PNM/PAM/PFM pelas extensões `.pcx`, `.wbmp`, `.pbm`, `.pgm`, `.ppm`, `.pnm`, `.pam` e `.pfm`; Radiance HDR (`.hdr`, `.pic`), Pixar (`.pxr`) e Cineon/DPX (`.cin`, `.dpx`) (ficha 05) |
-| `run [ARQUIVO \| --new LxA[:fundo]] [--cmd ID chave=valor …]… [--script passos.json] [--out IMG] [--save PROJ.apx] [--keep-going] [--quiet] [--bridge]` | passos em ordem, relatório JSON |
+| `convert ENTRADA SAÍDA [--quality] [--width] [--height] [--resample] [--opaque]` | abre e exporta (ou salva `.opx`); `.psd` grava com camadas (ficha 28); PCX, WBMP e PNM/PAM/PFM pelas extensões `.pcx`, `.wbmp`, `.pbm`, `.pgm`, `.ppm`, `.pnm`, `.pam` e `.pfm`; Radiance HDR (`.hdr`, `.pic`), Pixar (`.pxr`) e Cineon/DPX (`.cin`, `.dpx`) (ficha 05) |
+| `run [ARQUIVO \| --new LxA[:fundo]] [--cmd ID chave=valor …]… [--script passos.json] [--out IMG] [--save PROJ.opx] [--keep-going] [--quiet] [--bridge]` | passos em ordem, relatório JSON |
 | `batch --script passos.json --in PASTA --out PASTA [--format] [--suffix=…] [--in-place]` | os mesmos passos em cada imagem da pasta (não recursivo) |
 | `serve [--read-root P]… [--write-root P] [--bridge]` | JSON por linha em stdin/stdout |
 | `mcp [--read-root P]… [--write-root P] [--bridge]` | servidor MCP por stdio |
@@ -55,7 +55,7 @@ igual nos dois caminhos.
   malformado, formato de saída não suportado, `--out` igual a `--in` sem `--in-place`).
 - `run`, `convert`, `info` e `batch` são locais e confiáveis: aceitam os caminhos do usuário.
 - `batch` grava `<nome><sufixo>.<formato>`; sem `--format`, mantém o formato de entrada quando o
-  Alpha Pix o grava (inclusive PCX, WBMP, a família PNM/PAM/PFM, Radiance HDR, Pixar e Cineon/DPX),
+  OpenPix Studio o grava (inclusive PCX, WBMP, a família PNM/PAM/PFM, Radiance HDR, Pixar e Cineon/DPX),
   senão PNG. Um arquivo que falha não interrompe os outros.
 
 ## Servidores **[A]**
@@ -90,7 +90,7 @@ catálogo não pesar no contexto do agente:
 | `preview_document` | `max_side` | imagem PNG (`image/png`) |
 
 Registro num cliente MCP (exemplo, a partir do pacote instalado):
-`claude mcp add alphapix -- "<pasta do Alpha Pix>\alphapix-cli.exe" mcp --read-root <pasta> --write-root <pasta>`.
+`claude mcp add openpixstudio -- "<pasta do OpenPix Studio>\openpixstudio-cli.exe" mcp --read-root <pasta> --write-root <pasta>`.
 
 ## Janela aberta (`--bridge`) **[A]**
 
@@ -99,12 +99,12 @@ entra no histórico da janela e a tela se atualiza ao fim de cada pedido. Sem `-
 (motor próprio, sem janela).
 
 - **Opt-in.** Desligado por padrão. Liga em **Editar › Preferências › Automação** (fica gravado)
-  ou só naquela execução com `AlphaPix --control`.
+  ou só naquela execução com `OpenPixStudio --control`.
 - **Descoberta.** A janela escuta só em `127.0.0.1`, porta escolhida pelo sistema, e grava
   `{"port", "token", "pid", "app", "version"}` em `control.json` na pasta do usuário
-  (`%LOCALAPPDATA%\AlphaPix` no Windows; `~/Library/Application Support/AlphaPix` no macOS;
-  `$XDG_RUNTIME_DIR/alphapix` ou `~/.cache/AlphaPix` no Linux, permissão 0600;
-  `ALPHAPIX_CONTROL_FILE` troca o caminho). A senha tem 32 bytes aleatórios e muda a cada vez que
+  (`%LOCALAPPDATA%\OpenPixStudio` no Windows; `~/Library/Application Support/OpenPixStudio` no macOS;
+  `$XDG_RUNTIME_DIR/openpixstudio` ou `~/.cache/OpenPixStudio` no Linux, permissão 0600;
+  `OPENPIXSTUDIO_CONTROL_FILE` troca o caminho). A senha tem 32 bytes aleatórios e muda a cada vez que
   o controle liga; desligar, fechar a janela ou sair do programa apaga o arquivo (se ainda for
   daquela janela).
 - **Aperto de mão.** Primeira linha `{"method": "hello", "params": {"token", "read_roots",
@@ -121,7 +121,7 @@ entra no histórico da janela e a tela se atualiza ao fim de cada pedido. Sem `-
   mensagem em stderr (no `mcp`, o erro volta na ferramenta, `isError`).
 
 Exemplo de agente na janela aberta:
-`claude mcp add alphapix -- "<pasta do Alpha Pix>\alphapix-cli.exe" mcp --bridge --write-root <pasta>`.
+`claude mcp add openpixstudio -- "<pasta do OpenPix Studio>\openpixstudio-cli.exe" mcp --bridge --write-root <pasta>`.
 
 ## Estilos de camada (ficha 23) **[A]**
 
@@ -134,7 +134,7 @@ chanfro `inner|outer|emboss|pillow`; traçado `outside|inside|center`; degradê 
 bloqueada e valores que o motor recusa viram erro; repetir o mesmo estilo devolve
 `changed: false`. `layer.style_clear` e `layer.style_bake` limpam e rasterizam.
 
-Exemplo: `alphapix-cli run foto.png --cmd layer.style effect=drop_shadow distance=8 size=10
+Exemplo: `openpixstudio-cli run foto.png --cmd layer.style effect=drop_shadow distance=8 size=10
 --cmd layer.style effect=stroke size=3 color=#ffffff --out saida.png`.
 
 ## Sensível ao conteúdo e refinar seleção (ficha 24) **[A]**
@@ -177,10 +177,10 @@ igual ao atual, camada bloqueada ou que não é forma é erro).
 pastas de leitura autorizadas) e `amount` (0–100 %, padrão 100). Respeita a seleção e grava
 um estado; arquivo inválido é erro com a linha (“Linha 3: esperava três números.”) e não muda
 nada. A tabela é solta ao fim do comando, com sucesso ou erro. Numa imagem:
-`alphapix-cli run foto.jpg --cmd effect.color_lookup path=look.cube amount=80 --out foto-look.jpg`;
+`openpixstudio-cli run foto.jpg --cmd effect.color_lookup path=look.cube amount=80 --out foto-look.jpg`;
 numa pasta, o mesmo passo num roteiro
 (`[{"id": "effect.color_lookup", "params": {"path": "look.cube", "amount": 80}}]`) com
-`alphapix-cli batch --script look.json --in fotos --out saida`.
+`openpixstudio-cli batch --script look.json --in fotos --out saida`.
 
 ## Objetos inteligentes (ficha 32) **[A]**
 
@@ -196,7 +196,7 @@ Fluxo de preencher uma área com imagem gerada (inpainting) sem nada de IA dentr
 
 1. `doc.export` (imagem) e `select.save_mask` (PNG em tons de cinza do tamanho do documento:
    branco = selecionado; `invert` grava o contrário). Sem seleção, a máscara sai toda branca.
-2. O gerador, fora do Alpha Pix, produz a imagem.
+2. O gerador, fora do OpenPix Studio, produz a imagem.
 3. `layer.place` traz o arquivo como camada nova acima da ativa (achatado; sem `x`/`y`,
    centralizado; nome = nome do arquivo) e `layer.mask {operation: add, mode: from_selection}`
    recorta pela área.

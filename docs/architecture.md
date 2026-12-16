@@ -1,4 +1,4 @@
-# Alpha Pix architecture
+# OpenPix Studio architecture
 
 The main interface is Qt Widgets, organised as Python components. The pixel engine, the
 painting tools, composition, transforms and history stay in C11. Qt also provides the native
@@ -36,7 +36,7 @@ Modules at the same level may use each other; a new module in `ui/` has to decla
 | Module | Responsibility and contract |
 | --- | --- |
 | `src/core` | Rasters, masks, composition, blending, painting and geometry. No UI and no application event history. |
-| `src/io` | Reading and writing images and `.apx`; UTF-8 paths. |
+| `src/io` | Reading and writing images and `.opx`; UTF-8 paths. |
 | `src/editor` | Sessions, tools and operations with validation and history. |
 | `src/bridge` | The opaque C bridge, metadata and presentation buffers. |
 | `src/core/px_gpu.*` | Optional acceleration hooks for effects and flat composition; the core knows nothing about OpenCL or Qt. |
@@ -58,7 +58,7 @@ Modules at the same level may use each other; a new module in `ui/` has to decla
 | `ui/dialogs/preferences.py`, `ui/features/preferences.py` | Preferences (Ctrl+K): dark/light/system theme, accent colour (`themes.use_accent`), snapping, JPEG quality and recents, stored in QSettings. |
 | `src/io/px_image.c` | `PxExportOptions`: encodes in memory (`px_image_encode`), writes atomically and estimates the size; `px_tiff_encode` feeds the TIFF path. |
 | `ui/features` | Desktop flows for text and transforms, without duplicating the native algorithm. |
-| `ui/components/canvas.py`, `ui/components/canvas_gl.py` | The canvas with QPainter/QImage, rulers and overlays; the QOpenGLWidget variant uses the GPU when there is a context and falls back to the software QWidget (`ALPHAPIX_CANVAS=software` turns it off); images over 4096 px on a side are drawn in 4096 px tiles on the GPU; input and canvas coordinates. |
+| `ui/components/canvas.py`, `ui/components/canvas_gl.py` | The canvas with QPainter/QImage, rulers and overlays; the QOpenGLWidget variant uses the GPU when there is a context and falls back to the software QWidget (`OPENPIXSTUDIO_CANVAS=software` turns it off); images over 4096 px on a side are drawn in 4096 px tiles on the GPU; input and canvas coordinates. |
 | `ui/themes.py`, `ui/style.py` | Graphite/white tokens and their consistent application to widgets and the canvas. |
 | `ui/paths.py`, `tools/workspace-paths.ps1` | Consistent resolution of the external work area. |
 | `ui/translations.py` | The pt-BR translation of Qt's own strings (standard buttons, file and colour dialogs). |
@@ -67,12 +67,12 @@ Modules at the same level may use each other; a new module in `ui/` has to decla
 
 ## A single frontend
 
-Qt is Alpha Pix's frontend. The old C application, its widgets, its platform layer,
+Qt is OpenPix Studio's frontend. The old C application, its widgets, its platform layer,
 GLFW/Nuklear and the atlas generator were removed; none of them was loaded by Qt.
 `src/editor` keeps the shared operations and tools, consumed through the ABI. Desktop
 persistence uses QSettings; the INI serialiser that only the old frontend used was removed.
-Command IDs and the ABI were preserved. With the rename to Alpha Pix the project moved to
-`.apx` (`APX1`), still reading `.phx`/`PHX1`, and the preferences moved to `AlphaPix/AlphaPix`,
+Command IDs and the ABI were preserved. With the rename to OpenPix Studio the project moved to
+`.opx` (`APX1`), still reading `.phx`/`PHX1`, and the preferences moved to `OpenPixStudio/OpenPixStudio`,
 copied once from the old `PhotoX/Studio` key.
 
 `ui` is a Python package, started with `python -m ui`. Imports use `ui.*`, without injecting
@@ -158,12 +158,12 @@ colour picker.
 Text is drawn by Qt; the engine keeps the pixels and the source JSON on the layer
 (`PxLayer.source`), which allows reopening and editing it. Generated layers refuse painting and
 effects until they are rasterised. Layer masks (`PxLayer.mask`) follow the raster through every
-geometric operation. Both persist in `.apx` version 2
+geometric operation. Both persist in `.opx` version 2
 ([contract 15](../specs/15-mascara-texto-e-efeitos.md)).
 
 Groups and adjustment layers belong to the model (`PxLayer.kind`, `parent_id`, `adjustment`)
 and to the compositor; `px_doc_validate_structure` rejects cycles, parents that are not groups
-and repeated identifiers. They persist in `.apx` version 3
+and repeated identifiers. They persist in `.opx` version 3
 ([contract 09](../specs/09-formatos-de-arquivo.md)). In a document with structure the dirty
 area grows by the composition's halo (`px_composite_halo`: the sum of the reaches of the
 spatial adjustments and the styles), the same slack that region-based composition reads; with a
@@ -216,7 +216,7 @@ Selections and masks stay 8-bit under this decision.
   path), `px_redeye`, `px_select_grow_seeds` (quick selection), `px_erase_mask` (magic eraser)
   and `PxGradient`/`PxFillSpec.pattern` in `px_fill`. The fill specification retains the
   pattern (`px_fill_spec_copy`/`clear`): the layer stays valid if the library changes.
-- IO: `px_library` (PNGs of tips and patterns), `px_swatch` (`.aco`/`.ase`) and `.apx`
+- IO: `px_library` (PNGs of tips and patterns), `px_swatch` (`.aco`/`.ase`) and `.opx`
   version 5.
 - Editor: the `tool_{magnetic_lasso,quick_select,red_eye,magic_eraser}.c` tools in the
   registry, an optional `hover` hook in `ToolOps` (the lasso's live path), tip and pattern
@@ -236,9 +236,9 @@ Selections and masks stay 8-bit under this decision.
   `session.py` is the session over a windowless `Engine`, `commands/` the catalogue by family
   (each module has `build(session)`), `protocol.py` the `serve` (JSON per line) and `mcp`
   (JSON-RPC over stdio) transports, and `cli.py` the subcommands. `ui/cli.py` (level 6, like
-  `ui/main.py`) is the entry point: `python -m ui.cli`, `alpha-pix-cli.cmd` /
-  `./alpha-pix-cli.sh` from the sources and `alphapix-cli.exe` in the package, generated by the
-  same `tools/alphapix.spec` as `AlphaPix.exe` (two entry points, one `_internal` folder).
+  `ui/main.py`) is the entry point: `python -m ui.cli`, `open-pix-studio-cli.cmd` /
+  `./open-pix-studio-cli.sh` from the sources and `openpixstudio-cli.exe` in the package, generated by the
+  same `tools/openpixstudio.spec` as `OpenPixStudio.exe` (two entry points, one `_internal` folder).
 - Automation only translates requests into ABI calls; pixels stay in C. For AI flows the engine
   offers `qx_place` (file → layer), `qx_insert_rgba` (memory → layer), `qx_selection_mask` and
   `qx_selection_set` (selection ↔ mask); ABI 9 with `qx_layers` and `qx_view`
@@ -251,7 +251,7 @@ Selections and masks stay 8-bit under this decision.
   default, with a password in a file in the user's folder (`paths.control_file()`); each
   request runs on the interface thread over the window's `Engine`, through an
   `AutomationSession(live=True)` that touches neither the view nor the user's snapping.
-  `ui/automation/bridge.py` is the client used by `alphapix-cli --bridge`; the protocol is
+  `ui/automation/bridge.py` is the client used by `openpixstudio-cli --bridge`; the protocol is
   `serve`'s (`protocol.respond`).
 
 ## Boundaries that do not trust their input
@@ -278,33 +278,33 @@ Windows 11 the system draws the rounded corners and the border; on Windows 10 th
 
 ## Installer
 
-`alpha-pix.cmd` (`./alpha-pix.sh` on Linux and macOS) is the development launcher: it rebuilds
+`open-pix-studio.cmd` (`./open-pix-studio.sh` on Linux and macOS) is the development launcher: it rebuilds
 the engine and runs from the sources, so you never open a stale package. The end user gets
-`AlphaPix-Setup-<version>.exe`, generated in `dist/` (ignored by git) by
+`OpenPixStudio-Setup-<version>.exe`, generated in `dist/` (ignored by git) by
 `build-installer.cmd` → `tools/package-installer.ps1`: the package from `package-ui.ps1` becomes
 `payload.zip` (in the external area) and goes inside a single PyInstaller executable whose
 window is `ui/installer/wizard.py` (the title bar, the tokens and the application's
 graphite/white theme; it follows the Windows theme and can be toggled).
 
-- Two scopes, chosen in the window. **All users** (the default): `%ProgramFiles%\Alpha Pix`,
+- Two scopes, chosen in the window. **All users** (the default): `%ProgramFiles%\OpenPix Studio`,
   common shortcuts (`%ProgramData%` and the public Desktop) and registry entries in `HKLM`; it
-  requires an administrator. **Just for me**: `%LOCALAPPDATA%\Programs\Alpha Pix` and `HKCU`,
-  with no administrator. In both: the Start menu, the desktop, the `.apx` association (ProgID
-  `AlphaPix.Projeto`) and an entry under "Installed apps" (`...\Uninstall\AlphaPix`), all
+  requires an administrator. **Just for me**: `%LOCALAPPDATA%\Programs\OpenPix Studio` and `HKCU`,
+  with no administrator. In both: the Start menu, the desktop, the `.opx` association (ProgID
+  `OpenPixStudio.Projeto`) and an entry under "Installed apps" (`...\Uninstall\OpenPixStudio`), all
   optional.
 - The executable runs without elevation (`asInvoker`). When the choice requires an
   administrator, the window reopens the installer through UAC (`ShellExecute "runas"`) with the
   same choices and `--auto`; the elevated copy starts straight at the progress page and never
-  asks for elevation again. If UAC is refused, the window stays and explains. "Open Alpha Pix
+  asks for elevation again. If UAC is refused, the window stays and explains. "Open OpenPix Studio
   now" in an elevated copy opens the application through Explorer, so it does not inherit the
   administrator.
 - On opening, the installer looks for an existing installation (the `HKLM`/`HKCU` registry and
   the default folders): it offers **Update** and **Uninstall…**, and the scope becomes the one
   of the installation it found.
-- `alphapix-install.json` lists what was installed and the scope. Updating removes only the
+- `openpixstudio-install.json` lists what was installed and the scope. Updating removes only the
   files the new version does not bring; uninstalling removes only the listed ones, the
   shortcuts and the keys belonging to the recorded scope (the association is undone only if it
-  still points at Alpha Pix). The user's files stay.
+  still points at OpenPix Studio). The user's files stay.
 - The package's entries are checked against paths outside the folder (zip-slip). The
   uninstaller is a copy of the installer; since it cannot delete its own executable, on process
   exit it schedules a `cmd.exe` that tries to delete it every second (for up to 60 s) and
@@ -324,9 +324,9 @@ graphite/white theme; it follows the Windows theme and can be toggled).
 The project tree keeps sources, vector assets, tests, tools, specifications and licences. The
 Python environment, the build, the desktop package, the generated ICO/PNG files and the
 screenshots live in the external per-workspace area under
-`%LOCALAPPDATA%/AlphaPix/workspaces/`. `ALPHAPIX_WORK_DIR` allows setting another work area for
+`%LOCALAPPDATA%/OpenPixStudio/workspaces/`. `OPENPIXSTUDIO_WORK_DIR` allows setting another work area for
 isolated tests and builds. Outside the package, each process loads its own copy of
-`alphapix_native.dll` in `runtime/` (`ui/native.py`): an open window or a stopped test does not
+`openpixstudio_native.dll` in `runtime/` (`ui/native.py`): an open window or a stopped test does not
 prevent rebuilding the engine. The copies of finished processes are deleted on the next start.
 
 `knowledge-base` is kept as research material and is not a dependency for importing, building,

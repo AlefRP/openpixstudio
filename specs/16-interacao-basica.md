@@ -1,7 +1,7 @@
 # 16 — Interação básica
 
 Contrato da leva 1, conferido em 17/11/2026. **[P]** indica comportamento público;
-**[A]** indica uma decisão própria do Alpha Pix. Implementação independente em
+**[A]** indica uma decisão própria do OpenPix Studio. Implementação independente em
 C11/Qt; `knowledge-base/` não participa de build, testes ou distribuição.
 
 ## Área de transferência

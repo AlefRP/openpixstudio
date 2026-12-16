@@ -1,6 +1,6 @@
 """Lote: os mesmos passos em cada imagem de uma pasta (especificacao/20 e 31).
 
-Usado por `alphapix-cli batch` e pelo diálogo Arquivo › Automatizar › Lote… Cada arquivo
+Usado por `openpixstudio-cli batch` e pelo diálogo Arquivo › Automatizar › Lote… Cada arquivo
 abre, recebe os passos, é gravado na pasta de saída e fecha sem salvar; um erro para só
 aquele arquivo.
 """
@@ -9,12 +9,12 @@ from pathlib import Path
 
 INPUT_SUFFIXES = {".png", ".jpg", ".jpeg", ".bmp", ".tga", ".tif", ".tiff", ".gif", ".psd", ".psb", ".hdr",
                   ".pic", ".pxr", ".cin", ".dpx", ".pcx", ".wbmp", ".pbm", ".pgm", ".ppm", ".pnm", ".pam", ".pfm",
-                  ".apx", ".phx"}
-# formato de saída sem escolha: o de entrada, se o Alpha Pix grava; senão PNG
+                  ".opx", ".apx", ".phx"}
+# formato de saída sem escolha: o de entrada, se o OpenPix Studio grava; senão PNG
 WRITABLE = {".png": ".png", ".jpg": ".jpg", ".jpeg": ".jpg", ".bmp": ".bmp", ".tga": ".tga", ".tif": ".tif",
             ".tiff": ".tif", ".psd": ".psd", ".pcx": ".pcx", ".wbmp": ".wbmp", ".pbm": ".pbm", ".pgm": ".pgm",
             ".ppm": ".ppm", ".pnm": ".pnm", ".pam": ".pam", ".pfm": ".pfm", ".hdr": ".hdr", ".pic": ".pic",
-            ".pxr": ".pxr", ".cin": ".cin", ".dpx": ".dpx", ".apx": ".apx"}
+            ".pxr": ".pxr", ".cin": ".cin", ".dpx": ".dpx", ".opx": ".opx"}
 OUTPUT_FORMATS = ("png", "jpg", "tif", "bmp", "tga", "psd", "pcx", "wbmp", "pbm", "pgm", "ppm", "pnm", "pam",
                   "pfm", "hdr", "pic", "pxr", "cin", "dpx", "apx")
 
@@ -31,7 +31,7 @@ def output_path(path, target, fmt=None, suffix=""):
 
 def save_step(path):
     suffix = Path(path).suffix.lower()
-    return {"id": "doc.save" if suffix == ".apx" else "doc.export", "params": {"path": str(path)}}
+    return {"id": "doc.save" if suffix == ".opx" else "doc.export", "params": {"path": str(path)}}
 
 
 def process(session, path, steps, output):

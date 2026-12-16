@@ -1,6 +1,6 @@
-"""Cores e medidas semânticas do Alpha Pix, usadas pelos widgets e pelo canvas.
+"""Cores e medidas semânticas do OpenPix Studio, usadas pelos widgets e pelo canvas.
 
-Valores do design system "Alpha Pix" (temas Grafite e Claro): neutros levemente
+Valores do design system "OpenPix Studio" (temas Grafite e Claro): neutros levemente
 frios, o documento sempre na área mais escura, e o vermelho Alpha só onde há ação
 ou estado ativo. `accent` (estado: ferramenta e aba ativas, foco) é um tom mais
 claro que `primary` (botão principal) no tema escuro; no claro os dois coincidem.
@@ -47,7 +47,7 @@ class ThemeTokens:
     on_accent: str       # texto sobre accent/primary (on-primary)
 
 
-# Vermelho Alpha: branco sobre ele tem contraste 4,5:1.
+# Vermelho: branco sobre ele tem contraste 4,5:1.
 BRAND_RED = '#d93a40'
 
 
@@ -208,7 +208,7 @@ METRICS = Metrics()
 # escuro o destaque é um tom mais claro, para traços finos de 2 px continuarem
 # visíveis sobre bg-shell. A marca (assets/brand*.svg) continua no vermelho Alpha.
 ACCENTS = {
-    "vermelho": ("Vermelho Alpha", BRAND_RED, '#ef5257', '#ff8a8e', '#b8262c'),
+    "vermelho": ("Vermelho", BRAND_RED, '#ef5257', '#ff8a8e', '#b8262c'),
     "azul": ("Azul", '#2f6fdb', '#5b93f0', '#7fb0ff', '#1f57b8'),
     "verde": ("Verde", '#1a7f53', '#35b87c', '#6fd3a3', '#146b45'),
     "violeta": ("Violeta", '#7a4fd6', '#a383f0', '#b9a0ff', '#5e35b8'),

@@ -2,9 +2,9 @@
  * test_styles.c — estilos de camada (especificacao/23): números e validação,
  * cada efeito sobre um quadrado, Mesclar se, máscara, grupo e base de recorte,
  * composição por região igual à do documento inteiro, rasterizar e mesclar,
- * histórico com prévia e o .apx versão 7.
+ * histórico com prévia e o .opx versão 7.
  *
- * `ctest -R alphapix_style_tests`.
+ * `ctest -R openpixstudio_style_tests`.
  */
 #include "test.h"
 
@@ -16,7 +16,7 @@
 #include "core/px_style.h"
 #include "editor/edit_ops.h"
 #include "editor/edit_style.h"
-#include "io/px_apx.h"
+#include "io/px_opx.h"
 
 int g_checks = 0;
 int g_failures = 0;
@@ -411,7 +411,7 @@ static void test_apx_version_7(void) {
     PxDocument *d = square_doc(px_rgba(10, 20, 30, 255), &index);
     uint8_t *data = NULL;
     size_t size = 0;
-    CHECK(px_apx_encode(d, &data, &size) && data[4] < 7); /* sem estilo: versão antiga */
+    CHECK(px_opx_encode(d, &data, &size) && data[4] < 7); /* sem estilo: versão antiga */
     free(data);
     PxLayerStyle s;
     px_style_init(&s);
@@ -420,14 +420,14 @@ static void test_apx_version_7(void) {
     s.fill_opacity = 0.25f;
     s.blend_if[1][2] = 200;
     px_doc_set_style(d, index, &s);
-    CHECK(px_apx_encode(d, &data, &size) && data[4] == 7);
+    CHECK(px_opx_encode(d, &data, &size) && data[4] == 7);
     char err[256] = "";
-    PxDocument *r = px_apx_decode(data, size, err, sizeof err);
+    PxDocument *r = px_opx_decode(data, size, err, sizeof err);
     CHECK(r && r->layers[index].style && px_style_equal(r->layers[index].style, &s));
     CHECK(r && r->layers[0].style == NULL);
     if (r) px_doc_free(r);
     for (size_t cut = 0; cut < size; cut += 5) {
-        PxDocument *bad = px_apx_decode(data, cut, err, sizeof err);
+        PxDocument *bad = px_opx_decode(data, cut, err, sizeof err);
         CHECK(bad == NULL);
         if (bad) px_doc_free(bad);
     }
@@ -444,7 +444,7 @@ int main(void) {
     run_test("estilo: região igual ao documento inteiro", test_regions_match_full);
     run_test("estilo: rasterizar e mesclar abaixo", test_bake_and_merge);
     run_test("estilo: histórico e prévia no editor", test_editor_history_and_preview);
-    run_test("estilo: .apx versão 7", test_apx_version_7);
+    run_test("estilo: .opx versão 7", test_apx_version_7);
     printf("\n%d verificações, %d falhas\n", g_checks, g_failures);
     return g_failures ? 1 : 0;
 }

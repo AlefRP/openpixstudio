@@ -17,7 +17,7 @@ fonte é a literatura citada **[P]**, o resto é decisão própria **[A]**.
 | Grade de núcleo | `PxEffectInfo.layout = PX_FX_LAYOUT_KERNEL5` (no catálogo, `"layout": "kernel5"`): os 25 primeiros parâmetros são uma grade 5 × 5 de caixas numéricas **[A]** |
 | Efeito que lê a seleção | `PxEffectInfo.run_weighted` recebe os pesos da seleção na camada (0..255, `NULL` sem seleção); o resultado ainda é misturado pela seleção como nos demais **[A]** |
 | Grupo novo | Vídeo, depois de Outros **[A]** |
-| Projeto `.apx` v6 | a camada de ajuste grava `u32` com a quantidade de valores e os valores; versões 3–5 gravam 8. Só é usada quando algum ajuste tem mais de 8 parâmetros (a gravação continua na versão mais antiga possível) **[A]** |
+| Projeto `.opx` v6 | a camada de ajuste grava `u32` com a quantidade de valores e os valores; versões 3–5 gravam 8. Só é usada quando algum ajuste tem mais de 8 parâmetros (a gravação continua na versão mais antiga possível) **[A]** |
 | Alcance | todo efeito declara o alcance espacial (`px_effect_reach`): 0 = pontual, `n` = vizinhança, −1 = global ou ancorado em posição. Um teste confere que aplicar num recorte com folga `n` dá o mesmo miolo que aplicar na imagem inteira **[A]** |
 
 ## Ajustes (Imagem → Ajustes e painel Ajustes)

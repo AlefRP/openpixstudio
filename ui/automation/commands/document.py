@@ -50,7 +50,7 @@ def build(session):
         current = state["sessions"][state["active"]].get("path")
         target = v.get("path") or current
         if not target:
-            raise CommandError("documento sem arquivo: informe `path` (.apx)")
+            raise CommandError("documento sem arquivo: informe `path` (.opx)")
         path = session._path(target, write=True, extensions=PROJECT_EXTENSIONS)
         session._require(session.engine.call("save", path, 0), f"salvar {path}")
         return {"path": path}
@@ -131,9 +131,9 @@ def build(session):
         Param("name", "string", "nome do documento (vazio = automático)")), group=group, needs_document=False)
     yield Command("doc.open", "Abrir imagem ou projeto", open_, (Param("path", "path", "arquivo", True),),
                   group=group, needs_document=False)
-    yield Command("doc.save", "Salvar projeto (.apx)", save, (Param("path", "path", "arquivo .apx; sem ele, o atual"),),
+    yield Command("doc.save", "Salvar projeto (.opx)", save, (Param("path", "path", "arquivo .opx; sem ele, o atual"),),
                   group=group, writes_files=True)
-    yield Command("doc.save_copy", "Salvar uma cópia (.apx)", save_copy, (Param("path", "path", "arquivo .apx", True),),
+    yield Command("doc.save_copy", "Salvar uma cópia (.opx)", save_copy, (Param("path", "path", "arquivo .opx", True),),
                   group=group, writes_files=True)
     yield Command("doc.export", "Exportar como imagem", export, (
         Param("path", "path", "arquivo: .png, .jpg, .tif, .bmp, .tga, .psd (com camadas), .pcx, .wbmp ou "

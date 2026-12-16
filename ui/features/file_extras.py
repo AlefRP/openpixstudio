@@ -8,7 +8,7 @@ from ui.brand import APP_NAME
 
 RECENT_LIMIT = 10
 PLACE_FILTER = ("Imagens e projetos (*.png *.jpg *.jpeg *.bmp *.tga *.gif *.psd *.psb *.hdr *.tif *.tiff *.pcx "
-                "*.wbmp *.pbm *.pgm *.ppm *.pnm *.pam *.pfm *.pic *.pxr *.cin *.dpx *.apx *.phx);;Todos os arquivos (*)")
+                "*.wbmp *.pbm *.pgm *.ppm *.pnm *.pam *.pfm *.pic *.pxr *.cin *.dpx *.opx *.apx *.phx);;Todos os arquivos (*)")
 
 
 def _session(state):
@@ -32,7 +32,7 @@ def install(window):
         window.welcome.set_recent(recent)
 
     window.fileOpened.connect(remember)
-    window.fileSaved.connect(lambda path: remember(path) if path.lower().endswith(".apx") else None)
+    window.fileSaved.connect(lambda path: remember(path) if path.lower().endswith(".opx") else None)
 
     menu = window.editor_menu.submenu("Arquivo/Abrir recentes")
     window.recent_files = recent
@@ -65,11 +65,11 @@ def install(window):
         if not session or not window._resolve_transform():
             return
         path, _ = QFileDialog.getSaveFileName(
-            window, "Salvar uma cópia", str(Path(session["name"]).with_name(Path(session["name"]).stem + " cópia.apx")),
-            f"Projeto {APP_NAME} (*.apx)")
+            window, "Salvar uma cópia", str(Path(session["name"]).with_name(Path(session["name"]).stem + " cópia.opx")),
+            f"Projeto {APP_NAME} (*.opx)")
         if path:
             if not Path(path).suffix:
-                path += ".apx"
+                path += ".opx"
             engine.call("save", path, 2)
             window.refresh()
 

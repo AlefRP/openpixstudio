@@ -1,4 +1,4 @@
-"""Entrada da linha de comando: python -m ui.cli (empacotado: alphapix-cli.exe)."""
+"""Entrada da linha de comando: python -m ui.cli (empacotado: openpixstudio-cli.exe)."""
 
 from ui.automation.cli import main
 

@@ -1,4 +1,4 @@
-# 08 — Interface Qt do Alpha Pix
+# 08 — Interface Qt do OpenPix Studio
 
 ## Organização [A]
 
@@ -20,13 +20,13 @@ mesmo código (`CanvasBase` em `ui/components/canvas.py`). A variante `CanvasGL`
 GPU quando há contexto OpenGL 2.0 ou superior. Na GPU, imagens com mais de 4096 px
 por lado são desenhadas em blocos de 4096 px (com 1 px de folga na redução) para
 não exceder a textura máxima; o documento pode ter até `PX_MAX_DIM` (20000) por lado. Sem contexto (plataformas
-offscreen/minimal) ou com `ALPHAPIX_CANVAS=software` (também `cpu`, `off`, `0`,
+offscreen/minimal) ou com `OPENPIXSTUDIO_CANVAS=software` (também `cpu`, `off`, `0`,
 `false`), `make_canvas` devolve o `Canvas` em `QWidget` com o mesmo resultado. É só
 apresentação: o motor C, a ABI e os pixels continuam no mesmo caminho.
 
 ## Identidade e temas [A]
 
-Nome exibido: **Alpha Pix**. A marca é o alfa vermelho com rastro de pixels,
+Nome exibido: **OpenPix Studio**. A marca é o alfa vermelho com rastro de pixels,
 sem fundo, em `assets/brand.svg`; `brand-small.svg` adapta o rastro para 16–32 px.
 PNG/ICO são gerados fora das fontes por `tools/gen_app_icon.py`.
 
@@ -44,7 +44,7 @@ Windows e seguem o tema do sistema. Os textos prontos do Qt (Salvar, Descartar, 
 vêm da tradução pt-BR que acompanha o Qt.
 
 Preferências de tema, geometria, painéis e amostras usam QSettings na chave
-`AlphaPix/AlphaPix`. Se ela estiver vazia, as preferências da chave antiga
+`OpenPixStudio/OpenPixStudio`. Se ela estiver vazia, as preferências da chave antiga
 `PhotoX/Studio` são copiadas uma vez.
 
 ## Interação [A]
@@ -85,7 +85,7 @@ Texto, transformações e máscaras estão em `ui/features`.
 `python -m ui --capture arquivo.png --size 1000x700` captura widgets reais;
 `--light` escolhe branco, `--fresh` ignora preferências ao abrir.
 Para captura sem janela visível, use `QT_QPA_PLATFORM=offscreen`.
-`--capture` usa o canvas CPU quando `ALPHAPIX_CANVAS` não está definido: no Qt 6.12,
+`--capture` usa o canvas CPU quando `OPENPIXSTUDIO_CANVAS` não está definido: no Qt 6.12,
 `QWidget::grab()` corrompe o `QOpenGLWidget` com QPainter; para conferir a variante GPU
 use uma captura real da janela.
 Grave capturas na área externa de trabalho. Confira ambos os temas, estados

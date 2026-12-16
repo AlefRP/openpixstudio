@@ -1,5 +1,5 @@
 # Site da documentacao no GitHub Pages. O job nao tem regra propria: chama o mesmo
-# condutor que gera o site na maquina (`tools/alphapix.py docs`), para que o que
+# condutor que gera o site na maquina (`tools/openpixstudio.py docs`), para que o que
 # sai aqui seja o que voce ve com `--serve`. Um push na main que toque a doc
 # atualiza o site; nada mais do projeto e compilado (o site nao precisa do motor C).
 #
@@ -17,7 +17,7 @@ on:
       - "assets/readme/**"
       - "assets/brand*.svg"
       - "ui/requirements-docs.txt"
-      - "tools/alphapix.py"
+      - "tools/openpixstudio.py"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
 
@@ -40,7 +40,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Gerar o site
-        run: python tools/alphapix.py docs --output "${{ github.workspace }}/site"
+        run: python tools/openpixstudio.py docs --output "${{ github.workspace }}/site"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

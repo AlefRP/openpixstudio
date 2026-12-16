@@ -1,5 +1,5 @@
 /*
- * px_base.h — tipos e utilidades usados em todo o núcleo do Alpha Pix.
+ * px_base.h — tipos e utilidades usados em todo o núcleo do OpenPix Studio.
  *
  * Convenções do núcleo (ver especificacao/01-arquitetura.md):
  *   - pixels RGBA de 8 bits, alfa NÃO pré-multiplicado, linhas contíguas;
@@ -13,8 +13,8 @@
 #include <stddef.h>
 #include <stdint.h>
 
-/* Nome do produto nas mensagens ao usuário (código: "alphapix"; prefixo C "px_" de "Pix"). */
-#define PX_APP_NAME "Alpha Pix"
+/* Nome do produto nas mensagens ao usuário (código: "openpixstudio"; prefixo C "px_" de "Pix"). */
+#define PX_APP_NAME "OpenPix Studio"
 
 /* Maior lado aceito para documentos e camadas. Acima da textura OpenGL comum
  * (16384); o canvas GPU desenha imagens grandes em blocos e mantém os produtos

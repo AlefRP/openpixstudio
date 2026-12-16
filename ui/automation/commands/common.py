@@ -35,8 +35,8 @@ BUTTONS = {"primary": 0, "secondary": 1, "middle": 2}
 LAYER_KINDS = ("raster", "group", "adjustment", "fill")
 EXPORT_EXTENSIONS = {".png", ".jpg", ".jpeg", ".bmp", ".tga", ".tif", ".tiff", ".psd", ".pcx", ".wbmp", ".pbm",
                      ".pgm", ".ppm", ".pnm", ".pam", ".pfm", ".hdr", ".pic", ".pxr", ".cin", ".dpx"}
-PROJECT_EXTENSIONS = {".apx"}
-OPEN_EXTENSIONS = EXPORT_EXTENSIONS | PROJECT_EXTENSIONS | {".phx", ".gif", ".psb"}
+PROJECT_EXTENSIONS = {".opx"}
+OPEN_EXTENSIONS = EXPORT_EXTENSIONS | PROJECT_EXTENSIONS | {".apx", ".phx", ".gif", ".psb"}
 CURVE_CHANNELS = ("rgb", "red", "green", "blue")
 CURVE_MAX_POINTS = 16
 MAX_SIDE = 20000

@@ -2,7 +2,7 @@
 
 ## Objetivo e escolha tecnológica [A]
 
-Alpha Pix é um editor de imagens raster com núcleo C11 e interface principal Qt 6.
+OpenPix Studio é um editor de imagens raster com núcleo C11 e interface principal Qt 6.
 A prioridade do C é manter o processamento de imagem nativo, com controle de
 memória. A interface usa orientação a objetos e sinais Qt para separar
 apresentação, intenções e coordenação.

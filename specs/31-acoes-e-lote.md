@@ -8,7 +8,7 @@ automação que a linha de comando já usa (ficha 20).
 
 | Item | Regra |
 | --- | --- |
-| Forma | nome (até 60 caracteres) e lista de passos `{"id": comando, "params": {...}}` — o mesmo formato de `alphapix-cli run --script` e `batch --script`; uma ação exportada é um roteiro da CLI e vice-versa |
+| Forma | nome (até 60 caracteres) e lista de passos `{"id": comando, "params": {...}}` — o mesmo formato de `openpixstudio-cli run --script` e `batch --script`; uma ação exportada é um roteiro da CLI e vice-versa |
 | Limites | até 200 ações e 500 passos por ação |
 | Arquivo | `acoes.json` na pasta de dados do usuário (ao lado das bibliotecas), gravado inteiro e de forma atômica a cada mudança. Arquivo ilegível não é sobrescrito ao abrir: a janela avisa e só regrava quando o usuário muda uma ação |
 | Conferência | passos importados ou editados são conferidos no catálogo (comando conhecido, parâmetros com tipo e faixa certos) antes de salvar; o erro diz o número do passo |
@@ -43,14 +43,14 @@ Arquivo › Automatizar › Lote… (ou o botão Lote… da janela Ações):
 
 | Item | Regra |
 | --- | --- |
-| Entrada | as imagens da pasta escolhida (sem subpastas): PNG, JPEG, BMP, TGA, TIFF, GIF, PSD/PSB, HDR e projetos `.apx` |
-| Saída | pasta escolhida (criada se faltar); nome original + sufixo; formato “Mesmo do original” (o de entrada, se o Alpha Pix grava; senão PNG) ou PNG, JPEG, TIFF, BMP, TGA, PSD (camadas) ou projeto `.apx` |
+| Entrada | as imagens da pasta escolhida (sem subpastas): PNG, JPEG, BMP, TGA, TIFF, GIF, PSD/PSB, HDR e projetos `.opx` |
+| Saída | pasta escolhida (criada se faltar); nome original + sufixo; formato “Mesmo do original” (o de entrada, se o OpenPix Studio grava; senão PNG) ou PNG, JPEG, TIFF, BMP, TGA, PSD (camadas) ou projeto `.opx` |
 | Segurança | saída igual à entrada é recusada (os originais nunca são trocados); sufixo sem `\ / : * ? " < > |` |
 | Motor | um motor à parte, criado para o lote e fechado no fim: o documento aberto na janela não muda e o histórico dele não recebe nada |
 | Andamento | um arquivo por volta do laço de eventos, com barra de progresso e uma linha por arquivo (“Gravada: a.jpg → a-web.jpg” ou “Erro: b.png: passo 2 (…): …”); Parar interrompe entre dois arquivos |
 | Fim | “12 de 12 imagens: 11 gravadas, 1 com erro.”, também na barra de status |
 
-A mesma lógica (`ui/automation/batch.py`) atende `alphapix-cli batch`.
+A mesma lógica (`ui/automation/batch.py`) atende `openpixstudio-cli batch`.
 
 ## Fronteira
 

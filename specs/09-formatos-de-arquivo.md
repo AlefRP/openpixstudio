@@ -1,6 +1,6 @@
 # 09 — Formatos de arquivo
 
-## Projeto `.apx` (formato próprio, versão 1) **[A]**
+## Projeto `.opx` (formato próprio, versão 1) **[A]**
 
 Guarda tudo o que o documento tem: camadas, propriedades, deslocamentos e seleção. Inteiros e reais
 em **little-endian**; reais em IEEE-754 de 32 bits; textos em UTF-8 com prefixo de tamanho.
@@ -31,9 +31,9 @@ Se flag bit 0
 ```
 
 Regras de leitura:
-- A assinatura antiga "PHX1" (arquivos `.phx`, anteriores ao nome Alpha Pix) é aceita na leitura;
-  o projeto abre sem caminho próprio, e salvar grava um novo `.apx`.
-- Assinatura ou versão desconhecida → erro “arquivo não é um projeto Alpha Pix compatível”.
+- A assinatura antiga "PHX1" (arquivos `.phx`, anteriores ao nome OpenPix Studio) é aceita na leitura;
+  o projeto abre sem caminho próprio, e salvar grava um novo `.opx`.
+- Assinatura ou versão desconhecida → erro “arquivo não é um projeto OpenPix Studio compatível”.
 - Qualquer tamanho que ultrapasse o fim do arquivo → erro, nada é aberto pela metade.
 - Raster com tamanho diferente do declarado → erro.
 - Índice de camada ativa inválido → camada de cima.
@@ -127,7 +127,7 @@ Cada versão só é usada quando o documento precisa dela; as anteriores continu
 
 | Versão | Quando | Onde está o detalhe |
 | --- | --- | --- |
-| 6 | ajuste com parâmetros além dos de cor e curva (lista de `f32`) | `src/io/px_apx.c` (`APX_VERSION_WIDE_PARAMS`) |
+| 6 | ajuste com parâmetros além dos de cor e curva (lista de `f32`) | `src/io/px_opx.c` (`OPX_VERSION_WIDE_PARAMS`) |
 | 7 | estilos de camada e opacidade do preenchimento | [ficha 23](23-estilos-de-camada.md) |
 | 8 | camada de forma: depois do preenchimento, `u8` tem caminho e, se tiver, `u32 n` + `n` `f32` na forma serializada | [ficha 26](26-caminhos-e-formas.md) |
 | 9 | objeto inteligente: `u8` por camada e, se tiver, 8 cantos `f64`, largura e altura `u32` e o original em PNG | [ficha 32](32-objetos-inteligentes.md) |
@@ -289,7 +289,7 @@ composto sobre branco (a barra de status avisa a perda de transparência ou de c
 | `.pfm` | PF, RGB, float 32 bits little-endian, escala `-1.0000`, linhas de baixo para cima, valores `v / 255` | 3 |
 
 No máximo 3 canais, como na ficha **[E]**; PAM RGBA não é gravado. A gravação é sempre de 8 bits
-por canal (16 bits só em PNG, TIFF e PSD). O `.pnm` é uma extensão adicional do Alpha Pix **[A]**.
+por canal (16 bits só em PNG, TIFF e PSD). O `.pnm` é uma extensão adicional do OpenPix Studio **[A]**.
 
 ## Radiance HDR **[E]**/**[P]**/**[A]**
 
@@ -322,7 +322,7 @@ Leitura:
 
 Gravação **[A]**:
 
-- `#?RADIANCE`, comentário neutro `# Alpha Pix`, `FORMAT=32-bit_rle_rgbe`, linha vazia e
+- `#?RADIANCE`, comentário neutro `# OpenPix Studio`, `FORMAT=32-bit_rle_rgbe`, linha vazia e
   `-Y altura +X largura`; RLE novo para larguras 8..32767 e dados crus para larguras menores.
 - Cada canal é `v / 255` em faixa linear (sem gama); o pixel é normalizado pelo canal máximo com
   fator 255,9999 **[E]**, com mantissas arredondadas **[A]** e expoente `e + 128`.
@@ -372,7 +372,7 @@ Leitura:
 Gravação **[A]**:
 
 - 8 bits RGB despejado, um tile do tamanho da imagem, máscara 14, modo 2, bloco 0x400 e
-  descrição neutra `Alpha Pix`; tabela com um ponteiro em 0x400; linhas cruas e arquivo
+  descrição neutra `OpenPix Studio`; tabela com um ponteiro em 0x400; linhas cruas e arquivo
   completado com zeros até múltiplo de 0x400. Alfa é composto sobre branco e a barra de status
   avisa. O layout gravado (mágica `80 E8 00 00`, altura em 416, largura em 418, máscara 14, modo
   2 e pixels crus em 0x400) é o que leitores do padrão público esperam.
@@ -417,7 +417,7 @@ Leitura — a variante e a ordem de bytes vêm da mágica, não da extensão **[
 - Conversão para RGBA8 **[A]**: 10 bits → `(v × 255 + 511) / 1023`; 16 bits → `(v × 255 + 32767)
   / 65535`; cinza replica em R, G e B; sem alfa, alfa 255. Não há curva log, referências de
   preto/branco nem conversão de cor. A ficha descreve um intermediário de 16 bits com escala até
-  0x8000; o Alpha Pix converte direto para 8 bits em faixa cheia. Arquivos de 16 bits marcam
+  0x8000; o OpenPix Studio converte direto para 8 bits em faixa cheia. Arquivos de 16 bits marcam
   `depth_reduced`; os de 10 bits não marcam **[A]** (a frase da barra de status fala em 16
   bits). Data e título do cabeçalho não viram metadados do documento.
 - Dimensões zero ou acima de `PX_MAX_DIM`, cabeçalho/raster truncado, offset inválido, sinal,
@@ -430,13 +430,13 @@ Gravação **[A]**:
   big-endian, linhas alinhadas a 32 bits; alfa é composto sobre branco e a barra de status avisa.
 - `.cin` → Cineon de 16 bits: mágica `80 2A 5F D7`, cabeçalho de 0x800 bytes (0x400 genérico +
   0x400 indústria), imagem em 0x800, 3 canais, `packing = 0`, versão `V4.5`; data e hora em UTC
-  (ASCII `yyyy:mm:dd:` e `hh:mm:ss`), rótulo e dispositivo `Alpha Pix`; primárias sRGB/D65,
+  (ASCII `yyyy:mm:dd:` e `hh:mm:ss`), rótulo e dispositivo `OpenPix Studio`; primárias sRGB/D65,
   `max_data = 65535` e `max_quantity = 1`.
 - `.dpx` → DPX 2.0: mágica `SDPX`, versão `V2.0`, cabeçalho de 0x800 bytes (1664 genérico + 384
   indústria), elemento 0 RGB de 16 bits (descritor 50, `packing` 0, sem RLE, dados em 0x800),
-  proporção 1:1; data e hora em UTC (`yyyy:mm:dd:hh:mm:ssZ`), criador e projeto `Alpha Pix`.
-- A ficha exige 16 bits e 3 ou 11 canais e fala em título 8BIM; o Alpha Pix grava 16 bits e 3
-  canais com texto neutro (data/hora UTC e `Alpha Pix`), sem bloco 8BIM **[A]**. A extensão
+  proporção 1:1; data e hora em UTC (`yyyy:mm:dd:hh:mm:ssZ`), criador e projeto `OpenPix Studio`.
+- A ficha exige 16 bits e 3 ou 11 canais e fala em título 8BIM; o OpenPix Studio grava 16 bits e 3
+  canais com texto neutro (data/hora UTC e `OpenPix Studio`), sem bloco 8BIM **[A]**. A extensão
   precisa corresponder ao formato escolhido (`.cin` para Cineon, `.dpx` para DPX). A gravação é
   sempre de 16 bits por amostra; a opção de profundidade do diálogo continua valendo apenas para
   PNG, TIFF e PSD.

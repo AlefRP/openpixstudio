@@ -4,7 +4,7 @@
  * restrita, determinismo, costuras que poupam o que tem detalhe ou está
  * protegido, aumento, e as operações do editor com histórico.
  *
- * `ctest -R alphapix_content_tests`.
+ * `ctest -R openpixstudio_content_tests`.
  */
 #include "test.h"
 

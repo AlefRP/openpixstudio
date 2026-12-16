@@ -4,7 +4,7 @@
  * (16 bits, Lr16, ZIP com predição, cor sólida com máscara vetorial, canais alfa);
  * arquivos truncados ou alterados nunca derrubam a leitura.
  *
- * `ctest -R alphapix_psd_tests`.
+ * `ctest -R openpixstudio_psd_tests`.
  */
 #include "test.h"
 

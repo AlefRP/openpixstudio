@@ -4,7 +4,7 @@ Leva 6, parte A, do mapa de lacunas. Abrir `.psd`/`.psb` com as camadas e gravar
 as camadas, em vez de só a imagem composta. Leitor e gravador próprios
 (`src/io/px_psd.c`), escritos a partir da especificação pública de formatos de arquivo da
 Adobe **[P]**; nada vem de engenharia reversa. As escolhas de
-mapeamento para o modelo do Alpha Pix são decisão própria **[A]**.
+mapeamento para o modelo do OpenPix Studio são decisão própria **[A]**.
 
 ## Leitura **[P]**
 
@@ -29,7 +29,7 @@ inválida e memória acima do orçamento (`px_budget_allows`).
 
 Ficam de fora, contados no relatório: camadas de ajuste (`levl`, `curv`, `hue2`, `CgEd` e as
 demais chaves de ajuste), preenchimentos de degradê e padrão sem pixels gravados e máscaras de
-grupo (o Alpha Pix não tem). Texto, objeto inteligente e preenchimento de degradê/padrão com
+grupo (o OpenPix Studio não tem). Texto, objeto inteligente e preenchimento de degradê/padrão com
 pixels entram como camadas de pixels.
 
 ## Gravação **[A]**
@@ -39,7 +39,7 @@ pixels entram como camadas de pixels.
 | Formato | PSD versão 1, RGB, 8 bits; canais em RLE; composta RLE com transparência (contagem de camadas negativa) e cor sobre branco, como o formato pede |
 | Camadas | ordem de baixo para cima; nome em `luni` e em Pascal (MacRoman, o que falta vira `_`); opacidade, visibilidade, modo, recorte; bloqueio como `lspf` “bloquear tudo” |
 | Máscara | canal −2 do tamanho da camada, com a cor padrão e o estado desativado |
-| Grupos | fim de grupo, filhos e registro do grupo (`lsct` tipo 1). Os grupos do Alpha Pix são isolados: o modo vai como está (Normal = `norm`, nunca `pass`) para a aparência ser a mesma |
+| Grupos | fim de grupo, filhos e registro do grupo (`lsct` tipo 1). Os grupos do OpenPix Studio são isolados: o modo vai como está (Normal = `norm`, nunca `pass`) para a aparência ser a mesma |
 | Texto, preenchimento e forma | gravados como pixels (o arquivo não leva a origem editável) |
 | Estilo de camada | incorporado aos pixels numa cópia (`px_doc_bake_style`); o documento aberto não muda. Estilo de grupo fica de fora |
 | Camada de ajuste | fica de fora; a composta do arquivo já tem o efeito |
@@ -54,7 +54,7 @@ pixels entram como camadas de pixels.
 | --- | --- |
 | Abrir | `.psd`/`.psb` em Abrir, Colocar e arrastar. A barra de status diz o que não teve equivalente: “16 bits por canal convertidos para 8.”, “2 camadas de ajuste ou sem equivalente ficaram de fora.” etc. (`px_psd_report_text`) |
 | Exportar | botão PSD no diálogo Exportar: “PSD · com camadas”, sem Qualidade nem Manter transparência; o tamanho estimado codifica o documento reduzido. A barra de status resume o que foi achatado ou deixado de fora |
-| Projeto | o `.apx` continua sendo o formato completo: salvar em PSD é exportar; o documento não passa a apontar para o `.psd` |
+| Projeto | o `.opx` continua sendo o formato completo: salvar em PSD é exportar; o documento não passa a apontar para o `.psd` |
 | Automação | `doc.export` aceita `.psd`; `convert`, `run --out` e `batch --format psd` também. `doc.open`, `info` e `batch` leem `.psd`/`.psb` |
 | Diálogo estreito | abaixo de 760 px de largura o rodapé da prévia mostra só “≈ 81,2 KB” (dica: “Tamanho estimado do arquivo”) |
 
@@ -81,7 +81,7 @@ pixels entram como camadas de pixels.
 - `tests/test_qt_ui.py::test_export_psd_keeps_layers_and_reopens`: botão PSD no diálogo,
   exportar pela janela, reabrir com as mesmas camadas.
 - Conferência independente com o psd-tools 1.27 (ambiente à parte, fora do projeto): um PSD
-  gravado pelo Alpha Pix (grupo, máscara, texto, forma, camada oculta) é lido com os mesmos
+  gravado pelo OpenPix Studio (grupo, máscara, texto, forma, camada oculta) é lido com os mesmos
   nomes, modos, opacidades e máscara, e a composta gravada é idêntica à prévia do motor (a
   recomposição das camadas pelo psd-tools difere em até 2 níveis). PSDs gravados pelo
   psd-tools em 8 bits RLE, 8 bits ZIP com predição e 16 bits ZIP abrem com grupo, modos e nomes

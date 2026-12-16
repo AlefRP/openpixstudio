@@ -1,7 +1,7 @@
 """Salvamento para recuperação (especificacao/19).
 
 A cada intervalo, cada documento alterado desde a última cópia é gravado como
-.apx numa pasta da área de dados do usuário, sem mudar o caminho nem o estado
+.opx numa pasta da área de dados do usuário, sem mudar o caminho nem o estado
 "alterado" do documento (o motor grava; aqui só o agendamento e o índice).
 Cada execução do programa tem um índice próprio e uma trava (QLockFile): ao
 abrir, cópias de execuções que terminaram sem fechar os documentos (queda,
@@ -92,7 +92,7 @@ class Recovery(QObject):
         for index, session in enumerate(engine.state()["sessions"]):
             if not session["dirty"] or self.saved.get(session["id"]) == session["serial"]:
                 continue
-            name = f"{self.run}-{session['id']}.apx"
+            name = f"{self.run}-{session['id']}.opx"
             if engine.call("save_recovery", index, str(self.folder / name)):
                 self.saved[session["id"]] = session["serial"]
                 self.entries[name] = {"session": session["id"], "name": session["name"], "path": session["path"],
@@ -185,7 +185,7 @@ class Recovery(QObject):
         box = QMessageBox(self.window)
         box.setWindowTitle("Recuperar documentos")
         box.setIcon(QMessageBox.Icon.Question)
-        box.setText("O Alpha Pix foi fechado sem salvar estes documentos. Recuperar as cópias automáticas?")
+        box.setText("O OpenPix Studio foi fechado sem salvar estes documentos. Recuperar as cópias automáticas?")
         box.setInformativeText(names + ("\n…" if len(orphans) > 12 else ""))
         recover = box.addButton("Recuperar", QMessageBox.ButtonRole.AcceptRole)
         discard = box.addButton("Descartar", QMessageBox.ButtonRole.DestructiveRole)

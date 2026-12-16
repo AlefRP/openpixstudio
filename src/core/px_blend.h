@@ -40,7 +40,7 @@ typedef enum PxBlendMode {
 
 /* Rótulo em português para a interface. */
 const char *px_blend_name(PxBlendMode mode);
-/* Identificador estável gravado no arquivo .apx. */
+/* Identificador estável gravado no arquivo .opx. */
 const char *px_blend_id(PxBlendMode mode);
 /* Desconhecido → PX_BLEND_NORMAL. */
 PxBlendMode px_blend_from_id(const char *id);

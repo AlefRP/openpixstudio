@@ -1,4 +1,4 @@
-"""Fronteira com o motor nativo (alphapix_native): assinaturas da ABI e posse dos buffers.
+"""Fronteira com o motor nativo (openpixstudio_native): assinaturas da ABI e posse dos buffers.
 
 Nenhum processamento de pixels acontece em Python. Regras desta fronteira:
 
@@ -331,12 +331,12 @@ def _private_library_copy():
         return NATIVE_LIBRARY
     runtime = WORK_DIR / "runtime"
     runtime.mkdir(parents=True, exist_ok=True)
-    for old in runtime.glob("alphapix_native-*" + NATIVE_LIBRARY.suffix):
+    for old in runtime.glob("openpixstudio_native-*" + NATIVE_LIBRARY.suffix):
         try:
             old.unlink()
         except OSError:
             pass  # ainda carregada por outro processo
-    copy = runtime / f"alphapix_native-{os.getpid()}{NATIVE_LIBRARY.suffix}"
+    copy = runtime / f"openpixstudio_native-{os.getpid()}{NATIVE_LIBRARY.suffix}"
     shutil.copy2(NATIVE_LIBRARY, copy)
     return copy
 
@@ -406,9 +406,9 @@ class EngineLoadError(RuntimeError):
 
 def _load_hint():
     if getattr(sys, "frozen", False):
-        return "Reinstale o Alpha Pix; se continuar, informe o detalhe abaixo."
+        return "Reinstale o OpenPix Studio; se continuar, informe o detalhe abaixo."
     command = ("powershell -ExecutionPolicy Bypass -File tools/setup-ui.ps1"
-               if sys.platform == "win32" else "tools/alphapix.sh setup")
+               if sys.platform == "win32" else "tools/openpixstudio.sh setup")
     return f"Prepare o ambiente de novo com `{command}` (recompila o motor)."
 
 
@@ -430,7 +430,7 @@ class Engine:
             self.dll.qx_abi_version.restype = C.c_int
         except AttributeError as exc:
             raise EngineLoadError(
-                f"{NATIVE_LIBRARY.name} não é o motor do Alpha Pix. {_load_hint()}", str(exc)) from exc
+                f"{NATIVE_LIBRARY.name} não é o motor do OpenPix Studio. {_load_hint()}", str(exc)) from exc
         found = self.dll.qx_abi_version()
         if found != ABI_VERSION:
             raise EngineLoadError(

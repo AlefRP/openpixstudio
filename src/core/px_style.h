@@ -67,7 +67,7 @@ typedef struct PxLayerStyle {
     PxStyleFx fx[PX_STYLE_COUNT];
 } PxLayerStyle;
 
-/* Forma em números (ABI e .apx): cabeçalho e 20 valores por efeito, na ordem de PxStyleKind. */
+/* Forma em números (ABI e .opx): cabeçalho e 20 valores por efeito, na ordem de PxStyleKind. */
 #define PX_STYLE_HEAD_VALUES 9
 #define PX_STYLE_FX_VALUES 20
 #define PX_STYLE_VALUES (PX_STYLE_HEAD_VALUES + PX_STYLE_COUNT * PX_STYLE_FX_VALUES)

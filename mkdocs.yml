@@ -1,22 +1,22 @@
-# Site da documentação do Alpha Pix (MkDocs Material), em inglês, português e espanhol.
+# Site da documentação do OpenPix Studio (MkDocs Material), em inglês, português e espanhol.
 #
 # As páginas ficam em `website/` como Markdown: `install.md` é o inglês (padrão),
 # `install.pt.md` o português e `install.es.md` o espanhol. O build não acontece aqui
-# dentro — `python tools/alphapix.py docs` monta uma cópia na área externa (com as
+# dentro — `python tools/openpixstudio.py docs` monta uma cópia na área externa (com as
 # imagens de `assets/`) e gera o site lá; `--serve` abre a prévia local.
 #
 # Publicação: .github/workflows/docs.yml chama o mesmo comando a cada push na `main`
 # e envia o resultado ao GitHub Pages. Mudou a doc, mudou o site.
 
-site_name: Alpha Pix
+site_name: OpenPix Studio
 site_description: Desktop image editor with a C11 engine and a Qt 6 interface.
-site_author: Alpha Pix
+site_author: OpenPix Studio
 # TROCAR pela URL do GitHub Pages do repositório (…github.io/<repo>/).
-site_url: https://example.github.io/alpha-pix/
-repo_url: https://github.com/AlefRP/alpha-pix
-repo_name: alpha-pix
+site_url: https://example.github.io/open-pix-studio/
+repo_url: https://github.com/AlefRP/open-pix-studio
+repo_name: open-pix-studio
 edit_uri: edit/main/website/
-copyright: Alpha Pix
+copyright: OpenPix Studio
 
 docs_dir: docs
 site_dir: site
@@ -52,7 +52,7 @@ theme:
     - toc.follow
 
 extra_css:
-  - css/alphapix.css
+  - css/openpixstudio.css
 
 markdown_extensions:
   - admonition

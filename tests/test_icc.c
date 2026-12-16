@@ -4,7 +4,7 @@
  * reconhecido sem conversão, conversão comparada com valores do LittleCMS 2, perfis sem
  * suporte e danificados, extração de PNG/JPEG/TIFF/PSD e as cores de preenchimento.
  *
- * `ctest -R alphapix_icc_tests`.
+ * `ctest -R openpixstudio_icc_tests`.
  */
 #include "test.h"
 

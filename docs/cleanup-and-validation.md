@@ -1,6 +1,6 @@
-# Alpha Pix — the brand and the removal of the old frontend
+# OpenPix Studio — the brand and the removal of the old frontend
 
-Review of 13/11/2026. The display name is Alpha Pix. On 16/11/2026 the code adopted `alphapix`
+Review of 13/11/2026. The display name is OpenPix Studio. On 16/11/2026 the code adopted `openpixstudio`
 as well (it was `photox`); `.phx` and the PhotoX/Studio QSettings keys are still read so that
 older setups migrate.
 
@@ -26,7 +26,7 @@ older setups migrate.
 
 - CMake, imports, symbol references and consumers were checked before each removal. The 61 C
   files left in `src` all belong to the build.
-- A Release build with ALPHAPIX_WERROR=ON; six CTest suites passed.
+- A Release build with OPENPIXSTUDIO_WERROR=ON; six CTest suites passed.
 - Ten Qt/native integration tests passed: painting, undo/redo, layers, UTF-8 projects,
   effects, masks, selection, text, layout and brush shortcuts.
 - Ruff F with no errors. Qt callbacks and the arguments they receive from signals were not
@@ -37,12 +37,12 @@ older setups migrate.
 - A real click through QTest confirmed the tool switch, the layer lock and the red of the
   selection under hover. The logo's alpha channel was checked at 16, 20, 24, 32, 64 and
   128 px.
-- The AlphaPix.exe package was generated and started outside the project folder, exiting 0;
+- The OpenPixStudio.exe package was generated and started outside the project folder, exiting 0;
   the module launcher also produced its screenshot successfully.
 
 Screenshots, the package and the backups live in the external area resolved by
-`tools/workspace-paths.ps1`: `artifacts/visual-review`, `desktop/AlphaPix`,
-`artifacts/before-alpha-pix` and `artifacts/retired-legacy`. The modules that were taken out
+`tools/workspace-paths.ps1`: `artifacts/visual-review`, `desktop/OpenPixStudio`,
+`artifacts/before-open-pix-studio` and `artifacts/retired-legacy`. The modules that were taken out
 are archived outside the source tree. `knowledge-base` was not touched.
 
 The visual check used Qt's offscreen backend on Windows; it is not a universal validation

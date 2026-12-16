@@ -71,15 +71,15 @@ def make_app(folder, files):
 
 class InstallerSystem(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(prefix="alphapix-installer-")
+        self.tmp = tempfile.TemporaryDirectory(prefix="openpixstudio-installer-")
         self.root = Path(self.tmp.name)
         self.integration = FakeIntegration(self.root / "system")
         source = make_app(self.root / "dist", {
-            "AlphaPix.exe": b"MZ-app", "_internal/core.dll": b"core", "_internal/assets/icon.svg": b"<svg/>",
+            "OpenPixStudio.exe": b"MZ-app", "_internal/core.dll": b"core", "_internal/assets/icon.svg": b"<svg/>",
         })
         self.payload = self.root / "payload.zip"
         self.assertEqual(system.build_payload(source, self.payload), 3)
-        self.target = self.root / "Programs" / "Alpha Pix"
+        self.target = self.root / "Programs" / "OpenPix Studio"
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -92,7 +92,7 @@ class InstallerSystem(unittest.TestCase):
 
     def test_install_writes_files_marker_shortcuts_and_registry(self):
         self.install()
-        self.assertEqual((self.target / "AlphaPix.exe").read_bytes(), b"MZ-app")
+        self.assertEqual((self.target / "OpenPixStudio.exe").read_bytes(), b"MZ-app")
         self.assertTrue((self.target / "_internal/assets/icon.svg").exists())
         marker = system.read_marker(self.target)
         self.assertEqual(marker.version, "0.5.0")
@@ -100,11 +100,11 @@ class InstallerSystem(unittest.TestCase):
         self.assertTrue(marker.associated)
         self.assertEqual(len(marker.shortcuts), 2)
         entry = next(call[1] for call in self.integration.calls if call[0] == "uninstall_entry")
-        self.assertEqual(entry["DisplayName"], "Alpha Pix")
+        self.assertEqual(entry["DisplayName"], "OpenPix Studio")
         self.assertIn("--uninstall", entry["UninstallString"])
         self.assertIn(str(self.target), entry["UninstallString"])
-        self.assertTrue(entry["DisplayIcon"].endswith("AlphaPix.exe"))
-        self.assertIn(("associate", str(self.target / "AlphaPix.exe")), self.integration.calls)
+        self.assertTrue(entry["DisplayIcon"].endswith("OpenPixStudio.exe"))
+        self.assertIn(("associate", str(self.target / "OpenPixStudio.exe")), self.integration.calls)
 
     def test_options_and_files_only_install(self):
         self.install(desktop=False, associate=False)
@@ -114,23 +114,23 @@ class InstallerSystem(unittest.TestCase):
         self.integration.calls.clear()
         self.install(system=False)
         self.assertEqual(self.integration.calls, [])
-        self.assertTrue((self.target / "AlphaPix.exe").exists())
+        self.assertTrue((self.target / "OpenPixStudio.exe").exists())
 
     def test_update_removes_files_the_new_version_dropped(self):
         self.install()
-        (self.target / "meu projeto.apx").write_text("do usuário", encoding="utf-8")
-        newer = make_app(self.root / "dist2", {"AlphaPix.exe": b"MZ-v2", "_internal/core.dll": b"core2"})
+        (self.target / "meu projeto.opx").write_text("do usuário", encoding="utf-8")
+        newer = make_app(self.root / "dist2", {"OpenPixStudio.exe": b"MZ-v2", "_internal/core.dll": b"core2"})
         payload2 = self.root / "payload2.zip"
         system.build_payload(newer, payload2)
         self.install(payload=payload2)
-        self.assertEqual((self.target / "AlphaPix.exe").read_bytes(), b"MZ-v2")
+        self.assertEqual((self.target / "OpenPixStudio.exe").read_bytes(), b"MZ-v2")
         self.assertFalse((self.target / "_internal/assets").exists())  # a versão nova não traz mais
-        self.assertTrue((self.target / "meu projeto.apx").exists())     # arquivo alheio fica
+        self.assertTrue((self.target / "meu projeto.opx").exists())     # arquivo alheio fica
 
     def test_zip_slip_is_refused(self):
         evil = self.root / "evil.zip"
         with zipfile.ZipFile(evil, "w") as archive:
-            archive.writestr("AlphaPix.exe", b"MZ")
+            archive.writestr("OpenPixStudio.exe", b"MZ")
             archive.writestr("../fora.txt", b"x")
         steps = system.Installation(evil, system.InstallOptions(self.target), "0.5.0", self.integration).steps()
         with self.assertRaises(ValueError):
@@ -143,7 +143,7 @@ class InstallerSystem(unittest.TestCase):
         self.integration.calls.clear()
         steps = list(system.Uninstallation(self.target, self.integration, remove_preferences=True).steps())
         self.assertEqual(steps[-1][0], steps[-1][1])
-        self.assertFalse((self.target / "AlphaPix.exe").exists())
+        self.assertFalse((self.target / "OpenPixStudio.exe").exists())
         self.assertFalse((self.target / "_internal").exists())
         self.assertFalse((self.target / system.MARKER).exists())
         self.assertTrue((self.target / "nota.txt").exists())  # a pasta fica porque não está vazia
@@ -163,7 +163,7 @@ class InstallerSystem(unittest.TestCase):
     def test_silent_command_line(self):
         code = main(["--silent", "--payload", str(self.payload), "--target", str(self.target), "--no-system"])
         self.assertEqual(code, 0)
-        self.assertTrue((self.target / "AlphaPix.exe").exists())
+        self.assertTrue((self.target / "OpenPixStudio.exe").exists())
         self.assertEqual(main(["--silent", "--uninstall", "--target", str(self.target), "--no-system"]), 0)
         self.assertFalse(self.target.exists())
         with contextlib.redirect_stderr(io.StringIO()) as errors:  # sem instalação: falha com aviso
@@ -174,7 +174,7 @@ class InstallerSystem(unittest.TestCase):
     def test_delayed_removal_deletes_a_file_with_spaces(self):
         folder = self.root / "pasta com espaço (x86)"
         folder.mkdir()
-        victim = folder / "Desinstalar Alpha Pix.exe"
+        victim = folder / "Desinstalar OpenPix Studio.exe"
         victim.write_bytes(b"MZ")
         import subprocess
         subprocess.run(system.removal_command(victim, folder), creationflags=0x08000000, check=False, timeout=30)
@@ -187,7 +187,7 @@ class InstallerSystem(unittest.TestCase):
         import time
         folder = self.root / "travado"
         folder.mkdir()
-        victim = folder / "Desinstalar Alpha Pix.exe"
+        victim = folder / "Desinstalar OpenPix Studio.exe"
         victim.write_bytes(b"MZ")
         handle = open(victim, "rb")  # como o executável em uso: o Windows não deixa apagar
         process = subprocess.Popen(system.removal_command(victim, folder), creationflags=0x08000000)
@@ -247,19 +247,19 @@ class InstallerSystem(unittest.TestCase):
     @unittest.skipUnless(sys.platform == "win32", "atalhos .lnk são do Windows")
     def test_real_shortcut_in_temporary_folder(self):
         self.install(system=False)
-        link = self.root / "atalhos" / "Alpha Pix.lnk"
-        self.assertTrue(system.WindowsIntegration().create_shortcut(link, self.target / "AlphaPix.exe"))
+        link = self.root / "atalhos" / "OpenPix Studio.lnk"
+        self.assertTrue(system.WindowsIntegration().create_shortcut(link, self.target / "OpenPixStudio.exe"))
         self.assertTrue(link.exists() and link.stat().st_size > 0)
 
 
 class InstallerWindowFlow(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory(prefix="alphapix-installer-")
+        self.tmp = tempfile.TemporaryDirectory(prefix="openpixstudio-installer-")
         self.root = Path(self.tmp.name)
-        source = make_app(self.root / "dist", {"AlphaPix.exe": b"MZ", "_internal/a.dll": b"a"})
+        source = make_app(self.root / "dist", {"OpenPixStudio.exe": b"MZ", "_internal/a.dll": b"a"})
         self.payload = self.root / "payload.zip"
         system.build_payload(source, self.payload)
-        self.target = self.root / "Alpha Pix"
+        self.target = self.root / "OpenPix Studio"
         self.integration = FakeIntegration(self.root / "system")
 
     def tearDown(self):
@@ -288,7 +288,7 @@ class InstallerWindowFlow(unittest.TestCase):
         with patch.object(system, "launch") as launch:
             window.finish()
             launch.assert_not_called()
-        self.assertTrue((self.target / "AlphaPix.exe").exists())
+        self.assertTrue((self.target / "OpenPixStudio.exe").exists())
 
         again = InstallerWindow(payload=self.payload, target=self.target, light=True, integration=self.integration)
         self.assertEqual(again.install_button.text(), "Atualizar")
@@ -335,10 +335,10 @@ class InstallerWindowFlow(unittest.TestCase):
         window.target_edit.setText(str(self.target))
         window.remove_button.click()
         self.assertIs(window.pages.currentWidget(), window.confirm_page)
-        self.assertEqual(window.windowTitle(), "Desinstalar Alpha Pix")
+        self.assertEqual(window.windowTitle(), "Desinstalar OpenPix Studio")
         window.back_to_options()  # "Voltar" não remove nada
         self.assertIs(window.pages.currentWidget(), window.options_page)
-        self.assertTrue((self.target / "AlphaPix.exe").exists())
+        self.assertTrue((self.target / "OpenPixStudio.exe").exists())
         window.remove_button.click()
         window.uninstall_button.click()
         self.run_until_idle(window)

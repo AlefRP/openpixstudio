@@ -1,6 +1,6 @@
-# alphapix_core — domínio puro: pixels, documento, composição, histórico, pintura,
+# openpixstudio_core — domínio puro: pixels, documento, composição, histórico, pintura,
 # seleção, ajustes e filtros. Sem arquivos, janela ou OpenGL.
-add_library(alphapix_core STATIC
+add_library(openpixstudio_core STATIC
     px_base.c
     px_raster.c
     px_transform.c
@@ -49,9 +49,9 @@ add_library(alphapix_core STATIC
     fx/fx_blocks.c
     fx/fx_other.c
 )
-target_include_directories(alphapix_core PUBLIC ${PROJECT_SOURCE_DIR}/src)
-alphapix_target(alphapix_core)
-alphapix_openmp(alphapix_core)
+target_include_directories(openpixstudio_core PUBLIC ${PROJECT_SOURCE_DIR}/src)
+openpixstudio_target(openpixstudio_core)
+openpixstudio_openmp(openpixstudio_core)
 if(NOT MSVC)
-    target_link_libraries(alphapix_core PUBLIC m)
+    target_link_libraries(openpixstudio_core PUBLIC m)
 endif()

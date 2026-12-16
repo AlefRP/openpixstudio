@@ -1,9 +1,9 @@
 /*
  * test_path.c — caminhos e camadas de forma (especificacao/26): forma serializada
  * validada, cobertura das formas prontas e das regras de preenchimento, caminho que
- * acompanha a camada em mover/girar/espelhar/cortar/redimensionar, histórico e .apx.
+ * acompanha a camada em mover/girar/espelhar/cortar/redimensionar, histórico e .opx.
  *
- * `ctest -R alphapix_path_tests`.
+ * `ctest -R openpixstudio_path_tests`.
  */
 #include "test.h"
 
@@ -17,7 +17,7 @@
 #include "editor/edit_compose.h"
 #include "editor/edit_layer_mask.h"
 #include "editor/edit_shape.h"
-#include "io/px_apx.h"
+#include "io/px_opx.h"
 
 int g_checks = 0;
 int g_failures = 0;
@@ -226,9 +226,9 @@ static void test_snapshot_and_file(void) {
 
     uint8_t *data = NULL;
     size_t size = 0;
-    CHECK(px_apx_encode(d, &data, &size));
+    CHECK(px_opx_encode(d, &data, &size));
     char err[128];
-    PxDocument *back = px_apx_decode(data, size, err, sizeof err);
+    PxDocument *back = px_opx_decode(data, size, err, sizeof err);
     CHECK(back && back->layer_count == 2 && back->layers[1].path);
     if (back) {
         PxPath *a = px_doc_shape_path(d, 1), *b = px_doc_shape_path(back, 1);
@@ -238,7 +238,7 @@ static void test_snapshot_and_file(void) {
         px_path_release(b);
         px_doc_free(back);
     }
-    CHECK(!px_apx_decode(data, size - 9, err, sizeof err)); /* cortado no meio do caminho */
+    CHECK(!px_opx_decode(data, size - 9, err, sizeof err)); /* cortado no meio do caminho */
     free(data);
     px_path_release(ellipse);
     px_doc_free(before);
@@ -484,7 +484,7 @@ int main(void) {
     run_test("caminho: não-zero e par-ímpar", test_fill_rules);
     run_test("caminho: transformação e limites", test_transform);
     run_test("forma: mover, girar, espelhar, cortar, redimensionar", test_document_geometry);
-    run_test("forma: estado guardado intacto e .apx 8", test_snapshot_and_file);
+    run_test("forma: estado guardado intacto e .opx 8", test_snapshot_and_file);
     run_test("forma: operações do editor e histórico", test_editor);
     run_test("caminho: projetiva, contorno e ponto dentro", test_projection_outline_contains);
     run_test("forma: caneta no modo Forma e seleção direta", test_pen_and_direct_selection);

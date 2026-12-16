@@ -275,7 +275,7 @@ class CompositionUI(unittest.TestCase):
     def test_place_image_as_layer(self):
         from PySide6.QtGui import QColor, QImage
 
-        with tempfile.TemporaryDirectory(prefix="alphapix-") as folder:
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-") as folder:
             path = str(Path(folder) / "gerada.png")
             image = QImage(6, 4, QImage.Format.Format_RGBA8888)
             image.fill(QColor(0, 180, 0))
@@ -294,9 +294,9 @@ class CompositionUI(unittest.TestCase):
             self.assertEqual(len(self.doc()["layers"]), layers + 1)
 
     def test_save_copy_revert_recent_and_close_all(self):
-        with tempfile.TemporaryDirectory(prefix="alphapix-") as folder:
-            project = str(Path(folder) / "obra.apx")
-            copy = str(Path(folder) / "obra cópia.apx")
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-") as folder:
+            project = str(Path(folder) / "obra.opx")
+            copy = str(Path(folder) / "obra cópia.opx")
             with patch.object(QFileDialog, "getSaveFileName", return_value=(project, "")):
                 self.assertTrue(self.window.save_document())
             self.assertEqual(self.window.recent_files[0], str(Path(project)))
@@ -306,7 +306,7 @@ class CompositionUI(unittest.TestCase):
                 self.window.actions["file.save_copy"].trigger()
             session = self.engine.state()["sessions"][0]
             self.assertTrue(Path(copy).exists())
-            self.assertTrue(session["dirty"] and session["path"].endswith("obra.apx"))
+            self.assertTrue(session["dirty"] and session["path"].endswith("obra.opx"))
             self.assertTrue(self.window.actions["file.revert"].isEnabled())
             with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Yes):
                 self.window.actions["file.revert"].trigger()
@@ -336,8 +336,8 @@ class ProjectV4Boundary(unittest.TestCase):
             self.assertTrue(engine.call("guide", native.GUIDE_ADD, -1, 0, 7.5))
             engine.call("command", CMD["SELECT_ALL"])
             self.assertTrue(engine.call("channel", native.CHANNEL_SAVE, -1, native.SEL_REPLACE, 0, "Tudo"))
-            with tempfile.TemporaryDirectory(prefix="alphapix-") as folder:
-                path = str(Path(folder) / "v4.apx")
+            with tempfile.TemporaryDirectory(prefix="openpixstudio-") as folder:
+                path = str(Path(folder) / "v4.opx")
                 self.assertTrue(engine.call("save", path, 0))
                 self.assertEqual(Path(path).read_bytes()[4], 4)
                 self.assertTrue(engine.call("open", path))

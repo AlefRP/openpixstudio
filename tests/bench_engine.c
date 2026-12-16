@@ -21,7 +21,7 @@
  * stdout (tools/bench.ps1 grava em artifacts/bench/). Não é teste: não roda no
  * ctest e não falha; o número só vale comparado com outro da mesma máquina.
  *
- *   alphapix_bench [lado ...] [--reps N]
+ *   openpixstudio_bench [lado ...] [--reps N]
  */
 #include <stdio.h>
 #include <stdlib.h>

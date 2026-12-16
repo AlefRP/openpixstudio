@@ -2,9 +2,9 @@
  * test_smart.c — objetos inteligentes (especificacao/32): converter, transformar várias
  * vezes sem perda acumulada (comparando com uma camada comum), máscara junto, operações do
  * documento (reamostrar, girar, espelhar, cortar), substituir conteúdo, rasterizar,
- * recusas (texto, bloqueio, pintura), histórico e o formato .apx (versão 9).
+ * recusas (texto, bloqueio, pintura), histórico e o formato .opx (versão 9).
  *
- * `ctest -R alphapix_smart_tests`.
+ * `ctest -R openpixstudio_smart_tests`.
  */
 #include "test.h"
 
@@ -19,7 +19,7 @@
 #include "editor/edit_smart.h"
 #include "editor/edit_transform.h"
 #include "editor/editor.h"
-#include "io/px_apx.h"
+#include "io/px_opx.h"
 
 int g_checks = 0;
 int g_failures = 0;
@@ -340,10 +340,10 @@ static void test_apx(void) {
     CHECK(edit_layer_transform(&ed, &(PxTransform){0.75, 0.5, 12.5}, 1, 2));
     uint8_t *data = NULL;
     size_t size = 0;
-    CHECK(px_apx_encode(s->doc, &data, &size));
+    CHECK(px_opx_encode(s->doc, &data, &size));
     CHECK(data && size > 8 && data[4] == 9); /* versão 9: objeto inteligente */
     char err[256] = "";
-    PxDocument *back = px_apx_decode(data, size, err, sizeof err);
+    PxDocument *back = px_opx_decode(data, size, err, sizeof err);
     CHECK(back != NULL);
     if (back) {
         const PxLayer *a = &s->doc->layers[0], *b = &back->layers[0];
@@ -354,11 +354,11 @@ static void test_apx(void) {
         px_doc_free(back);
     }
     /* truncado no meio do original: arquivo inválido, sem vazar nada */
-    CHECK(px_apx_decode(data, size - 40, err, sizeof err) == NULL);
+    CHECK(px_opx_decode(data, size - 40, err, sizeof err) == NULL);
     free(data);
     /* sem objeto inteligente o projeto continua na versão antiga */
     CHECK(edit_layer_rasterize(&ed));
-    CHECK(px_apx_encode(editor_session(&ed)->doc, &data, &size));
+    CHECK(px_opx_encode(editor_session(&ed)->doc, &data, &size));
     CHECK(data && data[4] < 9);
     free(data);
     editor_free(&ed);
@@ -371,7 +371,7 @@ int main(void) {
     run_test("smart: escala, rotação, perspectiva, máscara e prévia", test_transform_paths);
     run_test("smart: reamostrar, girar, espelhar, cortar e rasterizar", test_document_operations);
     run_test("smart: duplicar e substituir conteúdo", test_duplicate_and_replace);
-    run_test("smart: projeto .apx versão 9", test_apx);
+    run_test("smart: projeto .opx versão 9", test_apx);
     printf("\n%d verificações, %d falhas\n", g_checks, g_failures);
     return g_failures ? 1 : 0;
 }

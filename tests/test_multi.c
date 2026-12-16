@@ -1,9 +1,9 @@
 /* Várias camadas (especificacao/21): escolha, vínculo, alinhar, distribuir, Mover, setas,
- * excluir juntas e o vínculo no .apx versão 5. */
+ * excluir juntas e o vínculo no .opx versão 5. */
 #include "test.h"
 #include "editor/edit_multi.h"
 #include "editor/edit_ops.h"
-#include "io/px_apx.h"
+#include "io/px_opx.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -184,14 +184,14 @@ static void test_project_link(void) {
     px_doc_push_layer(d, px_raster_new_filled(2, 2, px_rgba(1, 2, 3, 255)), 3, 3, "L2");
     uint8_t *data = NULL;
     size_t size = 0;
-    CHECK(px_apx_encode(d, &data, &size));
+    CHECK(px_opx_encode(d, &data, &size));
     CHECK(size > 8 && data[4] < 5); /* sem vínculo: versão antiga */
     free(data);
     d->layers[1].link = d->layers[2].link = 7;
-    CHECK(px_apx_encode(d, &data, &size));
+    CHECK(px_opx_encode(d, &data, &size));
     CHECK(data[4] == 5);
     char err[128] = "";
-    PxDocument *back = px_apx_decode(data, size, err, sizeof err);
+    PxDocument *back = px_opx_decode(data, size, err, sizeof err);
     CHECK(back && back->layers[1].link == 7 && back->layers[2].link == 7 && back->layers[0].link == 0);
     px_doc_free(back);
     free(data);

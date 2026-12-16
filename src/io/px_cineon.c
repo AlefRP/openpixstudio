@@ -470,8 +470,8 @@ bool px_cineon_encode(const PxRaster *flat, PxCineonVariant variant, uint8_t **o
         px_wr_u32be(file + 28, 384u);
         px_wr_u32be(file + 32, 0u); /* sem cabeçalho de usuário */
         memcpy(file + 136, dpx_time, 20u);
-        memcpy(file + 160, "Alpha Pix", 9u);
-        memcpy(file + 260, "Alpha Pix", 9u);
+        memcpy(file + 160, "OpenPix Studio", 9u);
+        memcpy(file + 260, "OpenPix Studio", 9u);
         px_wr_u32be(file + 660, 0xFFFFFFFFu); /* sem criptografia */
         px_wr_u16be(file + 768, 0u);          /* orientação: esquerda→direita, cima→baixo */
         px_wr_u16be(file + 770, 1u);          /* um elemento de imagem */
@@ -492,7 +492,7 @@ bool px_cineon_encode(const PxRaster *flat, PxCineonVariant variant, uint8_t **o
         px_wr_u32be(file + e + 28u, CIN_HEADER_SIZE);
         px_wr_u32be(file + e + 32u, 0u); /* end-of-line padding */
         px_wr_u32be(file + e + 36u, 0u); /* end-of-image padding */
-        memcpy(file + e + 40u, "Alpha Pix", 9u);
+        memcpy(file + e + 40u, "OpenPix Studio", 9u);
         memset(file + e + 72u, 0xFF, 7u * 72u); /* elementos 2 a 8: indefinidos */
         px_wr_u32be(file + 1628u, 1u);          /* proporção de pixel 1:1 */
         px_wr_u32be(file + 1632u, 1u);
@@ -531,7 +531,7 @@ bool px_cineon_encode(const PxRaster *flat, PxCineonVariant variant, uint8_t **o
         cin_wr_f32be(file + 440u, 0.60f);
         cin_wr_f32be(file + 444u, 0.15f);
         cin_wr_f32be(file + 448u, 0.06f);
-        memcpy(file + 452u, "Alpha Pix", 9u); /* rótulo/título neutro */
+        memcpy(file + 452u, "OpenPix Studio", 9u); /* rótulo/título neutro */
         file[680] = 0u;                     /* interleave: pixel a pixel (RGBRGB...) */
         file[681] = 0u;                     /* packing: 0 para 16 bits [A] */
         file[682] = 0u;                     /* sign: sem sinal */
@@ -540,7 +540,7 @@ bool px_cineon_encode(const PxRaster *flat, PxCineonVariant variant, uint8_t **o
         px_wr_u32be(file + 688u, 0u);       /* channel_pad */
         memcpy(file + 820u, cdate, 11u);
         memcpy(file + 832u, ctime, 8u);
-        memcpy(file + 844u, "Alpha Pix", 9u); /* origem: dispositivo */
+        memcpy(file + 844u, "OpenPix Studio", 9u); /* origem: dispositivo */
         cin_wr_f32be(file + 980u, 1.0f);      /* gama */
     }
 

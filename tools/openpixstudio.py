@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Condutor do Alpha Pix: preparar, compilar, executar, verificar, empacotar e documentar.
+"""Condutor do OpenPix Studio: preparar, compilar, executar, verificar, empacotar e documentar.
 
 Um só caminho para os três sistemas. Os envoltórios (`tools/*.ps1`, `tools/*.sh` e os
-scripts da raiz, como `alpha-pix.cmd` e `./alpha-pix.sh`) apenas localizam o
+scripts da raiz, como `open-pix-studio.cmd` e `./open-pix-studio.sh`) apenas localizam o
 Python e chamam este arquivo;
 nada de lógica repetida em três dialetos de script.
 
 Roda no Python do sistema, sem dependência nenhuma: é ele quem cria o ambiente
 virtual. As pastas geradas ficam fora da árvore do projeto, no mesmo lugar que
-`ui/paths.py` calcula (`ALPHAPIX_WORK_DIR` troca o caminho).
+`ui/paths.py` calcula (`OPENPIXSTUDIO_WORK_DIR` troca o caminho).
 
-    python tools/alphapix.py --help
+    python tools/openpixstudio.py --help
 """
 
 import argparse
@@ -34,17 +34,17 @@ LINUX = not WINDOWS and not MACOS
 
 # O nome do arquivo tem de bater com ui/paths.py (o CMake tira o prefixo "lib").
 LIBRARY_NAME = (
-    "alphapix_native.dll" if WINDOWS
-    else "alphapix_native.dylib" if MACOS
-    else "alphapix_native.so"
+    "openpixstudio_native.dll" if WINDOWS
+    else "openpixstudio_native.dylib" if MACOS
+    else "openpixstudio_native.so"
 )
 SYSTEM_NAME = "windows" if WINDOWS else "macos" if MACOS else "linux"
 # A DLL carregada por uma janela aberta não pode ser sobrescrita; só no Windows.
-LIBRARY_BUSY = re.compile(r"alphapix_native\.dll.*(Permission denied|Access is denied)", re.IGNORECASE)
+LIBRARY_BUSY = re.compile(r"openpixstudio_native\.dll.*(Permission denied|Access is denied)", re.IGNORECASE)
 
 
 def fail(message):
-    print(f"Alpha Pix: {message}", file=sys.stderr)
+    print(f"OpenPix Studio: {message}", file=sys.stderr)
     raise SystemExit(1)
 
 
@@ -58,11 +58,11 @@ def step(name):
 
 
 def _work_directory():
-    override = os.environ.get("ALPHAPIX_WORK_DIR")
+    override = os.environ.get("OPENPIXSTUDIO_WORK_DIR")
     if override:
         directory = Path(override).expanduser()
         if not directory.is_absolute():
-            fail("ALPHAPIX_WORK_DIR precisa ser um caminho absoluto.")
+            fail("OPENPIXSTUDIO_WORK_DIR precisa ser um caminho absoluto.")
     else:
         identity = str(PROJECT).replace("\\", "/").lower()
         key = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:12]
@@ -72,7 +72,7 @@ def _work_directory():
             base = Path.home() / "Library/Caches"
         else:
             base = Path(os.environ.get("XDG_CACHE_HOME", Path.home() / ".cache"))
-        directory = base / "AlphaPix/workspaces" / key
+        directory = base / "OpenPixStudio/workspaces" / key
     directory = directory.resolve()
     if directory.is_relative_to(PROJECT):
         fail("os arquivos gerados têm de ficar fora da árvore do projeto.")
@@ -94,7 +94,7 @@ class Workspace:
         # Janela sem console: no Windows é outro executável; nos demais o mesmo.
         self.pythonw = binaries / "pythonw.exe" if WINDOWS else self.python
         self.library = self.build / "src/bridge" / LIBRARY_NAME
-        os.environ["ALPHAPIX_WORK_DIR"] = str(self.work)
+        os.environ["OPENPIXSTUDIO_WORK_DIR"] = str(self.work)
         os.environ["PYTHONDONTWRITEBYTECODE"] = "1"
 
     def ready(self):
@@ -180,8 +180,8 @@ def install_requirements(ws, name):
 
 def configure(build, *, build_type="Release", werror=False, quiet=True):
     arguments = ["cmake", "-S", PROJECT, "-B", build, *cmake_generator(build),
-                 f"-DCMAKE_BUILD_TYPE={build_type}", "-DALPHAPIX_BUILD_BRIDGE=ON",
-                 "-DALPHAPIX_BUILD_TESTS=ON", f"-DALPHAPIX_WERROR={'ON' if werror else 'OFF'}"]
+                 f"-DCMAKE_BUILD_TYPE={build_type}", "-DOPENPIXSTUDIO_BUILD_BRIDGE=ON",
+                 "-DOPENPIXSTUDIO_BUILD_TESTS=ON", f"-DOPENPIXSTUDIO_WERROR={'ON' if werror else 'OFF'}"]
     run(arguments, quiet=quiet)
 
 
@@ -198,11 +198,11 @@ def update_engine(ws):
     Uma janela aberta prende a DLL no Windows: nesse caso avisa e segue com a
     última versão compilada. Qualquer outro erro interrompe.
     """
-    code, log = build_targets(ws.build, ["alphapix_native"], check=False)
+    code, log = build_targets(ws.build, ["openpixstudio_native"], check=False)
     if code == 0:
         return
     if WINDOWS and LIBRARY_BUSY.search(log or ""):
-        print("Alpha Pix: o motor está em uso por outra janela; abrindo com a última versão "
+        print("OpenPix Studio: o motor está em uso por outra janela; abrindo com a última versão "
               "compilada. Feche as janelas antigas para atualizá-lo.", file=sys.stderr)
         return
     print("\n".join((log or "").splitlines()[-30:]), file=sys.stderr)
@@ -217,7 +217,7 @@ def setup(ws, *, quiet=False):
     if not quiet:
         step("Motor nativo")
     configure(ws.build)
-    build_targets(ws.build, ["alphapix_native"])
+    build_targets(ws.build, ["openpixstudio_native"])
     return ws
 
 
@@ -236,7 +236,7 @@ def ensure_ready(ws):
 
 def command_setup(ws, args):
     setup(ws)
-    print(f"Alpha Pix: ambiente em {ws.work}")
+    print(f"OpenPix Studio: ambiente em {ws.work}")
     return 0
 
 
@@ -286,7 +286,7 @@ def command_check(ws, args):
     environment = {**os.environ, "QT_QPA_PLATFORM": "offscreen"}
     run([ws.python, "-B", "-m", "unittest", "discover", "-s", PROJECT / "tests", "-p", "test_*.py"],
         env=environment)
-    print("Alpha Pix: todas as verificações passaram.")
+    print("OpenPix Studio: todas as verificações passaram.")
     return 0
 
 
@@ -295,8 +295,8 @@ def command_bench(ws, args):
     if not (ws.build / "CMakeCache.txt").exists():
         setup(ws, quiet=True)
     configure(ws.build)
-    build_targets(ws.build, ["alphapix_bench"])
-    name = "alphapix_bench.exe" if WINDOWS else "alphapix_bench"
+    build_targets(ws.build, ["openpixstudio_bench"])
+    name = "openpixstudio_bench.exe" if WINDOWS else "openpixstudio_bench"
     found = next((p for p in ws.build.rglob(name) if p.is_file()), None)
     if not found:
         fail(f"{name} não foi encontrado no build.")
@@ -316,17 +316,17 @@ def command_paths(ws, args):
     if args.format == "powershell":
         quote = lambda value: str(value).replace("'", "''")  # noqa: E731
         for name, value in variables.items():
-            print(f"$AlphaPix{name} = '{quote(value)}'")
-        print(f"$env:ALPHAPIX_WORK_DIR = '{quote(ws.work)}'")
+            print(f"$OpenPixStudio{name} = '{quote(value)}'")
+        print(f"$env:OPENPIXSTUDIO_WORK_DIR = '{quote(ws.work)}'")
         print("$env:PYTHONDONTWRITEBYTECODE = '1'")
     elif args.format == "sh":
         for name, value in variables.items():
-            key = "ALPHAPIX_" + re.sub(r"(?<!^)(?=[A-Z])", "_", name).upper()
+            key = "OPENPIXSTUDIO_" + re.sub(r"(?<!^)(?=[A-Z])", "_", name).upper()
             print("{0}='{1}'; export {0}".format(key, str(value).replace("'", "'\\''")))
         print("PYTHONDONTWRITEBYTECODE=1; export PYTHONDONTWRITEBYTECODE")
     elif args.format == "env":
         for name, value in variables.items():
-            print("ALPHAPIX_" + re.sub(r"(?<!^)(?=[A-Z])", "_", name).upper() + f"={value}")
+            print("OPENPIXSTUDIO_" + re.sub(r"(?<!^)(?=[A-Z])", "_", name).upper() + f"={value}")
     elif args.format == "json":
         print(json.dumps({name: str(value) for name, value in variables.items()}, indent=2))
     else:
@@ -354,58 +354,58 @@ def build_icons(ws):
     # Desenha a marca sem precisar de tela (o Qt só serve para rasterizar o SVG).
     run([ws.python, "-B", TOOLS / "gen_app_icon.py", "--output-dir", icons],
         env={**os.environ, "QT_QPA_PLATFORM": "offscreen"}, quiet=True)
-    name = "alpha-pix.ico" if WINDOWS else "alpha-pix.icns" if MACOS else "alpha-pix.png"
+    name = "open-pix-studio.ico" if WINDOWS else "open-pix-studio.icns" if MACOS else "open-pix-studio.png"
     return icons, icons / name
 
 
 DESKTOP_ENTRY = """\
 [Desktop Entry]
 Type=Application
-Name=Alpha Pix
+Name=OpenPix Studio
 GenericName=Editor de imagens
 Comment=Editor de imagens com motor C11 e interface Qt 6
 Exec={exec} %F
-Icon=alphapix
+Icon=openpixstudio
 Terminal=false
 Categories=Graphics;2DGraphics;RasterGraphics;
-MimeType=application/x-alphapix;image/png;image/jpeg;image/tiff;image/bmp;
-StartupWMClass=AlphaPix
+MimeType=application/x-openpixstudio;image/png;image/jpeg;image/tiff;image/bmp;
+StartupWMClass=OpenPixStudio
 """
 
 INSTALL_SH = """\
 #!/bin/sh
-# Instala o Alpha Pix para o usuário atual (nada de root, nada fora de ~/.local).
-# Desinstalar: apague ~/.local/share/alphapix, ~/.local/bin/alphapix,
-# ~/.local/share/applications/alphapix.desktop e o ícone em ~/.local/share/icons.
+# Instala o OpenPix Studio para o usuário atual (nada de root, nada fora de ~/.local).
+# Desinstalar: apague ~/.local/share/openpixstudio, ~/.local/bin/openpixstudio,
+# ~/.local/share/applications/openpixstudio.desktop e o ícone em ~/.local/share/icons.
 set -e
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 prefix="${XDG_DATA_HOME:-$HOME/.local/share}"
-mkdir -p "$prefix/alphapix" "$HOME/.local/bin" "$prefix/applications" \\
+mkdir -p "$prefix/openpixstudio" "$HOME/.local/bin" "$prefix/applications" \\
          "$prefix/icons/hicolor/256x256/apps"
-cp -a "$here/." "$prefix/alphapix/"
-ln -sf "$prefix/alphapix/AlphaPix" "$HOME/.local/bin/alphapix"
-ln -sf "$prefix/alphapix/alphapix-cli" "$HOME/.local/bin/alphapix-cli"
-cp "$here/alphapix.png" "$prefix/icons/hicolor/256x256/apps/alphapix.png"
-sed "s|^Exec=.*|Exec=$prefix/alphapix/AlphaPix %F|" "$here/alphapix.desktop" \\
-    > "$prefix/applications/alphapix.desktop"
+cp -a "$here/." "$prefix/openpixstudio/"
+ln -sf "$prefix/openpixstudio/OpenPixStudio" "$HOME/.local/bin/openpixstudio"
+ln -sf "$prefix/openpixstudio/openpixstudio-cli" "$HOME/.local/bin/openpixstudio-cli"
+cp "$here/openpixstudio.png" "$prefix/icons/hicolor/256x256/apps/openpixstudio.png"
+sed "s|^Exec=.*|Exec=$prefix/openpixstudio/OpenPixStudio %F|" "$here/openpixstudio.desktop" \\
+    > "$prefix/applications/openpixstudio.desktop"
 command -v update-desktop-database >/dev/null 2>&1 && \\
     update-desktop-database "$prefix/applications" || true
-echo "Alpha Pix instalado em $prefix/alphapix (atalho: ~/.local/bin/alphapix)."
+echo "OpenPix Studio instalado em $prefix/openpixstudio (atalho: ~/.local/bin/openpixstudio)."
 """
 
 
 def package_linux(ws, application, icons, version):
     """Pasta pronta com atalho .desktop e ícone, compactada em .tar.gz."""
-    (application / "alphapix.desktop").write_text(
-        DESKTOP_ENTRY.format(exec="AlphaPix"), encoding="utf-8", newline="\n")
-    shutil.copy2(icons / "alpha-pix.png", application / "alphapix.png")
+    (application / "openpixstudio.desktop").write_text(
+        DESKTOP_ENTRY.format(exec="OpenPixStudio"), encoding="utf-8", newline="\n")
+    shutil.copy2(icons / "open-pix-studio.png", application / "openpixstudio.png")
     installer = application / "instalar.sh"
     installer.write_text(INSTALL_SH, encoding="utf-8", newline="\n")
     installer.chmod(0o755)
     ws.artifacts.mkdir(parents=True, exist_ok=True)
-    archive = ws.artifacts / f"AlphaPix-{version}-linux-{platform.machine()}.tar.gz"
+    archive = ws.artifacts / f"OpenPixStudio-{version}-linux-{platform.machine()}.tar.gz"
     with tarfile.open(archive, "w:gz") as tar:
-        tar.add(application, arcname="AlphaPix")
+        tar.add(application, arcname="OpenPixStudio")
     return archive
 
 
@@ -417,9 +417,9 @@ def package_macos(ws, bundle, version):
     shutil.copytree(bundle, staging / bundle.name, symlinks=True)
     os.symlink("/Applications", staging / "Applications")
     ws.artifacts.mkdir(parents=True, exist_ok=True)
-    image = ws.artifacts / f"AlphaPix-{version}-macos-{platform.machine()}.dmg"
+    image = ws.artifacts / f"OpenPixStudio-{version}-macos-{platform.machine()}.dmg"
     image.unlink(missing_ok=True)
-    run(["hdiutil", "create", "-volname", "Alpha Pix", "-srcfolder", staging,
+    run(["hdiutil", "create", "-volname", "OpenPix Studio", "-srcfolder", staging,
          "-ov", "-format", "UDZO", image], quiet=True)
     return image
 
@@ -427,7 +427,7 @@ def package_macos(ws, bundle, version):
 def package_windows(ws, application, version):
     """Pasta pronta compactada: o instalador (tools/package-installer.ps1) é outro caminho."""
     ws.artifacts.mkdir(parents=True, exist_ok=True)
-    base = ws.artifacts / f"AlphaPix-{version}-windows-{platform.machine().lower()}"
+    base = ws.artifacts / f"OpenPixStudio-{version}-windows-{platform.machine().lower()}"
     return Path(shutil.make_archive(str(base), "zip", root_dir=application.parent,
                                     base_dir=application.name))
 
@@ -439,34 +439,34 @@ def command_package(ws, args):
     step("Ícone do aplicativo")
     icons, icon = build_icons(ws)
     step("Pacote do aplicativo")
-    environment = {**os.environ, "ALPHAPIX_PROJECT_DIR": str(PROJECT),
-                   "ALPHAPIX_BUILD_DIR": str(ws.build), "ALPHAPIX_ICON": str(icon)}
+    environment = {**os.environ, "OPENPIXSTUDIO_PROJECT_DIR": str(PROJECT),
+                   "OPENPIXSTUDIO_BUILD_DIR": str(ws.build), "OPENPIXSTUDIO_ICON": str(icon)}
     run([ws.python, "-B", "-m", "PyInstaller", "--noconfirm", "--distpath", ws.desktop,
-         "--workpath", ws.work / "package", TOOLS / "alphapix.spec"], env=environment)
+         "--workpath", ws.work / "package", TOOLS / "openpixstudio.spec"], env=environment)
     version = app_version()
-    application = ws.desktop / "AlphaPix"
+    application = ws.desktop / "OpenPixStudio"
     if MACOS:
-        bundle = ws.desktop / "AlphaPix.app"
+        bundle = ws.desktop / "OpenPixStudio.app"
         if not bundle.is_dir():
-            fail("o PyInstaller não gerou AlphaPix.app.")
+            fail("o PyInstaller não gerou OpenPixStudio.app.")
         print(f"Aplicativo: {bundle}")
         if not args.no_archive:
             print(f"Imagem de disco: {package_macos(ws, bundle, version)}")
     elif LINUX:
-        print(f"Aplicativo: {application / 'AlphaPix'}")
-        print(f"Linha de comando: {application / 'alphapix-cli'}")
+        print(f"Aplicativo: {application / 'OpenPixStudio'}")
+        print(f"Linha de comando: {application / 'openpixstudio-cli'}")
         if not args.no_archive:
             print(f"Pacote: {package_linux(ws, application, icons, version)}")
     else:
-        print(f"Aplicativo: {application / 'AlphaPix.exe'}")
-        print(f"Linha de comando: {application / 'alphapix-cli.exe'}")
+        print(f"Aplicativo: {application / 'OpenPixStudio.exe'}")
+        print(f"Linha de comando: {application / 'openpixstudio-cli.exe'}")
         if not args.no_archive:
             print(f"Pacote: {package_windows(ws, application, version)}")
     return 0
 
 
 def command_installer(ws, args):
-    """Instalador do Windows (registro, menu Iniciar e associação de .apx).
+    """Instalador do Windows (registro, menu Iniciar e associação de .opx).
 
     Os outros sistemas usam o pacote nativo deles: `package` gera .dmg no macOS e
     .tar.gz com atalho .desktop no Linux.
@@ -521,7 +521,7 @@ def command_docs(ws, args):
 COMMANDS = {
     "setup": (command_setup, "prepara o ambiente Python e compila o motor nativo"),
     "build": (command_build, "compila o motor (alvos do CMake)"),
-    "run": (command_run, "abre o Alpha Pix a partir das fontes"),
+    "run": (command_run, "abre o OpenPix Studio a partir das fontes"),
     "cli": (command_cli, "roda a linha de comando (ui.cli) a partir das fontes"),
     "check": (command_check, "fronteiras, build com avisos como erro e todos os testes"),
     "bench": (command_bench, "banco de medição do motor"),
@@ -533,7 +533,7 @@ COMMANDS = {
 
 
 def parser():
-    root = argparse.ArgumentParser(prog="alphapix", description=__doc__,
+    root = argparse.ArgumentParser(prog="openpixstudio", description=__doc__,
                                    formatter_class=argparse.RawDescriptionHelpFormatter)
     subparsers = root.add_subparsers(dest="command", required=True)
     for name, (_, help_text) in COMMANDS.items():
@@ -568,7 +568,7 @@ def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] in PASSTHROUGH:
         # Tudo depois do comando é do programa chamado: `cli --help` é a ajuda da
-        # linha de comando do Alpha Pix, não a deste condutor (`alphapix --help`).
+        # linha de comando do OpenPix Studio, não a deste condutor (`openpixstudio --help`).
         command, rest = argv[0], argv[1:]
         wait = command == "run" and rest[:1] == ["--wait"]
         args = argparse.Namespace(command=command, wait=wait, arguments=rest[1:] if wait else rest)

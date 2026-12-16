@@ -1,4 +1,4 @@
-#include "io/px_apx.h"
+#include "io/px_opx.h"
 #include "io/px_file.h"
 #include "io/px_image.h"
 #include "core/px_effect.h"
@@ -10,9 +10,10 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define APX_MAGIC "APX1"
-/* Assinatura gravada antes da mudança de nome (PhotoX → Alpha Pix); só leitura. */
-#define APX_LEGACY_MAGIC "PHX1"
+#define OPX_MAGIC "OPX1"
+/* Assinaturas gravadas antes das mudanças de nome (PhotoX → Alpha Pix → OpenPix
+ * Studio); só leitura: um projeto antigo abre e é gravado de volta como .opx. */
+static const char *const OPX_LEGACY_MAGIC[] = {"APX1", "PHX1"};
 /*
  * Versões do formato (especificacao/09 e 15):
  *   1 — camadas de pixels e seleção;
@@ -28,29 +29,29 @@
  * A gravação usa a versão mais antiga capaz de representar o documento, para
  * que projetos simples continuem abrindo em versões anteriores do programa.
  */
-#define APX_VERSION_BASE 1u
-#define APX_VERSION_LAYER_EXTRAS 2u
-#define APX_VERSION_STRUCTURE 3u
-#define APX_VERSION_COMPOSITION 4u
-#define APX_VERSION_FILL_EXTRAS 5u
-#define APX_VERSION_WIDE_PARAMS 6u
-#define APX_VERSION_STYLES 7u
-#define APX_VERSION_SHAPES 8u /* caminho das camadas de forma (especificacao/26) */
-#define APX_VERSION_SMART 9u  /* objeto inteligente (especificacao/32) */
-#define APX_VERSION_LATEST APX_VERSION_SMART
-#define APX_MAX_STYLE_VALUES 4096u /* versões futuras podem acrescentar valores; estes leem os conhecidos */
-#define APX_LEGACY_PARAMS 8 /* versões 3–5: sempre 8 valores por ajuste */
-#define APX_FLAG_SELECTION 1u
-#define APX_LAYER_CLIPPED 1u /* byte de opções de camada da versão 4 */
-#define APX_LAYER_LINKED 2u  /* versão 5: segue o número do vínculo (u32, especificacao/21) */
-#define APX_MAX_LAYERS 10000u
-#define APX_MAX_NAME 1024u
-#define APX_MAX_SOURCE (4u * 1024u * 1024u)
+#define OPX_VERSION_BASE 1u
+#define OPX_VERSION_LAYER_EXTRAS 2u
+#define OPX_VERSION_STRUCTURE 3u
+#define OPX_VERSION_COMPOSITION 4u
+#define OPX_VERSION_FILL_EXTRAS 5u
+#define OPX_VERSION_WIDE_PARAMS 6u
+#define OPX_VERSION_STYLES 7u
+#define OPX_VERSION_SHAPES 8u /* caminho das camadas de forma (especificacao/26) */
+#define OPX_VERSION_SMART 9u  /* objeto inteligente (especificacao/32) */
+#define OPX_VERSION_LATEST OPX_VERSION_SMART
+#define OPX_MAX_STYLE_VALUES 4096u /* versões futuras podem acrescentar valores; estes leem os conhecidos */
+#define OPX_LEGACY_PARAMS 8 /* versões 3–5: sempre 8 valores por ajuste */
+#define OPX_FLAG_SELECTION 1u
+#define OPX_LAYER_CLIPPED 1u /* byte de opções de camada da versão 4 */
+#define OPX_LAYER_LINKED 2u  /* versão 5: segue o número do vínculo (u32, especificacao/21) */
+#define OPX_MAX_LAYERS 10000u
+#define OPX_MAX_NAME 1024u
+#define OPX_MAX_SOURCE (4u * 1024u * 1024u)
 
 /* Bits do byte de extras de cada camada (versão 2). */
-#define APX_LAYER_HAS_MASK 1u
-#define APX_LAYER_MASK_ENABLED 2u
-#define APX_LAYER_HAS_SOURCE 4u
+#define OPX_LAYER_HAS_MASK 1u
+#define OPX_LAYER_MASK_ENABLED 2u
+#define OPX_LAYER_HAS_SOURCE 4u
 
 /* ---------------------------------------------------------------------------
  * Escrita: buffer que cresce, inteiros em little-endian
@@ -118,7 +119,7 @@ static bool put_fill(Writer *w, const PxFillSpec *f, uint32_t version) {
     for (int i = 0; i < 4; ++i) put_f32(w, f->color2[i]);
     put_f32(w, f->angle);
     put_f32(w, f->scale);
-    if (version < APX_VERSION_FILL_EXTRAS) return true;
+    if (version < OPX_VERSION_FILL_EXTRAS) return true;
     put_u8(w, (uint8_t)f->stops.count);
     for (int i = 0; i < f->stops.count; ++i) {
         put_f32(w, f->stops.stops[i].position);
@@ -133,38 +134,38 @@ static bool needs_fill_extras(const PxLayer *l) {
     return l->kind == PX_LAYER_FILL && l->fill && (l->fill->stops.count || l->fill->kind == PX_FILL_PATTERN);
 }
 
-bool px_apx_encode(const PxDocument *d, uint8_t **data, size_t *size) {
+bool px_opx_encode(const PxDocument *d, uint8_t **data, size_t *size) {
     if (!data || !size) return false;
     *data = NULL;
     *size = 0;
     if (!d || !px_doc_validate_structure(d)) return false;
-    uint32_t version = APX_VERSION_BASE;
+    uint32_t version = OPX_VERSION_BASE;
     for (int i = 0; i < d->layer_count; ++i) {
         const PxLayer *l = &d->layers[i];
-        uint32_t needed = APX_VERSION_BASE;
-        if (l->mask || l->source) needed = APX_VERSION_LAYER_EXTRAS;
-        if (l->kind != PX_LAYER_RASTER || l->parent_id) needed = APX_VERSION_STRUCTURE;
-        if (l->kind == PX_LAYER_FILL || l->clipped) needed = APX_VERSION_COMPOSITION;
-        if (needs_fill_extras(l) || l->link) needed = APX_VERSION_FILL_EXTRAS;
-        if (l->adjustment && px_effect_info(l->adjustment->kind)->param_count > APX_LEGACY_PARAMS)
-            needed = APX_VERSION_WIDE_PARAMS;
-        if (px_style_active(l->style)) needed = APX_VERSION_STYLES;
-        if (l->path) needed = APX_VERSION_SHAPES;
-        if (l->smart) needed = APX_VERSION_SMART;
+        uint32_t needed = OPX_VERSION_BASE;
+        if (l->mask || l->source) needed = OPX_VERSION_LAYER_EXTRAS;
+        if (l->kind != PX_LAYER_RASTER || l->parent_id) needed = OPX_VERSION_STRUCTURE;
+        if (l->kind == PX_LAYER_FILL || l->clipped) needed = OPX_VERSION_COMPOSITION;
+        if (needs_fill_extras(l) || l->link) needed = OPX_VERSION_FILL_EXTRAS;
+        if (l->adjustment && px_effect_info(l->adjustment->kind)->param_count > OPX_LEGACY_PARAMS)
+            needed = OPX_VERSION_WIDE_PARAMS;
+        if (px_style_active(l->style)) needed = OPX_VERSION_STYLES;
+        if (l->path) needed = OPX_VERSION_SHAPES;
+        if (l->smart) needed = OPX_VERSION_SMART;
         if (needed > version) version = needed;
-        if (l->source && l->source->size > APX_MAX_SOURCE) return false;
+        if (l->source && l->source->size > OPX_MAX_SOURCE) return false;
     }
-    if ((d->guide_count || d->channel_count) && version < APX_VERSION_COMPOSITION) version = APX_VERSION_COMPOSITION;
+    if ((d->guide_count || d->channel_count) && version < OPX_VERSION_COMPOSITION) version = OPX_VERSION_COMPOSITION;
     Writer w = {0};
     bool ok = true;
-    put(&w, APX_MAGIC, 4);
+    put(&w, OPX_MAGIC, 4);
     put_u32(&w, version);
     put_u32(&w, (uint32_t)d->width);
     put_u32(&w, (uint32_t)d->height);
     put_f32(&w, d->ppi);
     put_u32(&w, (uint32_t)d->layer_count);
     put_u32(&w, (uint32_t)d->active);
-    put_u32(&w, d->selection ? APX_FLAG_SELECTION : 0u);
+    put_u32(&w, d->selection ? OPX_FLAG_SELECTION : 0u);
     for (int i = 0; i < d->layer_count && ok; ++i) {
         const PxLayer *l = &d->layers[i];
         put_str(&w, l->name);
@@ -177,18 +178,18 @@ bool px_apx_encode(const PxDocument *d, uint8_t **data, size_t *size) {
         put_u32(&w, (uint32_t)l->pixels->width);
         put_u32(&w, (uint32_t)l->pixels->height);
         ok = put_png(&w, l->pixels->data, l->pixels->width, l->pixels->height, 4);
-        if (!ok || version < APX_VERSION_LAYER_EXTRAS) continue;
+        if (!ok || version < OPX_VERSION_LAYER_EXTRAS) continue;
         uint8_t extras = 0;
-        if (l->mask) extras |= APX_LAYER_HAS_MASK;
-        if (l->mask_enabled) extras |= APX_LAYER_MASK_ENABLED;
-        if (l->source) extras |= APX_LAYER_HAS_SOURCE;
+        if (l->mask) extras |= OPX_LAYER_HAS_MASK;
+        if (l->mask_enabled) extras |= OPX_LAYER_MASK_ENABLED;
+        if (l->source) extras |= OPX_LAYER_HAS_SOURCE;
         put_u8(&w, extras);
         if (l->mask) { /* a máscara tem sempre o tamanho do raster da camada */
             put_u8(&w, l->mask_default);
             ok = put_png(&w, l->mask->data, l->mask->width, l->mask->height, 1);
         }
         if (l->source) put_blob(&w, l->source->text, l->source->size);
-        if (version >= APX_VERSION_STRUCTURE) {
+        if (version >= OPX_VERSION_STRUCTURE) {
             put_u32(&w, l->id);
             put_u32(&w, l->parent_id);
             put_u8(&w, (uint8_t)l->kind);
@@ -196,8 +197,8 @@ bool px_apx_encode(const PxDocument *d, uint8_t **data, size_t *size) {
                 const PxEffect *fx = l->adjustment;
                 const PxEffectInfo *info = px_effect_info(fx->kind);
                 put_str(&w, info->id);
-                int values = APX_LEGACY_PARAMS;
-                if (version >= APX_VERSION_WIDE_PARAMS) {
+                int values = OPX_LEGACY_PARAMS;
+                if (version >= OPX_VERSION_WIDE_PARAMS) {
                     values = info->param_count;
                     put_u32(&w, (uint32_t)values);
                 }
@@ -214,13 +215,13 @@ bool px_apx_encode(const PxDocument *d, uint8_t **data, size_t *size) {
                 put(&w, &fx->bg, 4);
             }
         }
-        if (version >= APX_VERSION_COMPOSITION) {
-            bool linked = l->link && version >= APX_VERSION_FILL_EXTRAS;
-            put_u8(&w, (uint8_t)((l->clipped ? APX_LAYER_CLIPPED : 0u) | (linked ? APX_LAYER_LINKED : 0u)));
+        if (version >= OPX_VERSION_COMPOSITION) {
+            bool linked = l->link && version >= OPX_VERSION_FILL_EXTRAS;
+            put_u8(&w, (uint8_t)((l->clipped ? OPX_LAYER_CLIPPED : 0u) | (linked ? OPX_LAYER_LINKED : 0u)));
             if (linked) put_u32(&w, l->link);
             if (l->kind == PX_LAYER_FILL && ok) ok = put_fill(&w, l->fill, version);
         }
-        if (version >= APX_VERSION_STYLES) {
+        if (version >= OPX_VERSION_STYLES) {
             const bool styled = px_style_active(l->style);
             put_u8(&w, styled ? 1 : 0);
             if (styled) {
@@ -230,7 +231,7 @@ bool px_apx_encode(const PxDocument *d, uint8_t **data, size_t *size) {
                 for (int j = 0; j < PX_STYLE_VALUES; ++j) put_f32(&w, values[j]);
             }
         }
-        if (version >= APX_VERSION_SHAPES && l->kind == PX_LAYER_FILL) {
+        if (version >= OPX_VERSION_SHAPES && l->kind == PX_LAYER_FILL) {
             put_u8(&w, l->path ? 1 : 0);
             if (l->path) {
                 const size_t n = px_path_encoded_size(l->path);
@@ -241,7 +242,7 @@ bool px_apx_encode(const PxDocument *d, uint8_t **data, size_t *size) {
                 free(values);
             }
         }
-        if (version >= APX_VERSION_SMART && ok) {
+        if (version >= OPX_VERSION_SMART && ok) {
             put_u8(&w, l->smart ? 1 : 0);
             if (l->smart) {
                 const PxRaster *o = l->smart->original;
@@ -253,7 +254,7 @@ bool px_apx_encode(const PxDocument *d, uint8_t **data, size_t *size) {
         }
     }
     if (ok && d->selection) ok = put_png(&w, d->selection->data, d->selection->width, d->selection->height, 1);
-    if (ok && version >= APX_VERSION_COMPOSITION) {
+    if (ok && version >= OPX_VERSION_COMPOSITION) {
         put_u32(&w, (uint32_t)d->guide_count);
         for (int i = 0; i < d->guide_count; ++i) {
             put_u8(&w, d->guides[i].vertical ? 1 : 0);
@@ -329,10 +330,10 @@ static const uint8_t *get_blob(Reader *r, size_t *len, size_t max_len) {
 
 static void get_str(Reader *r, char *out, size_t out_size) {
     size_t n = 0;
-    const uint8_t *p = get_blob(r, &n, APX_MAX_NAME);
+    const uint8_t *p = get_blob(r, &n, OPX_MAX_NAME);
     out[0] = '\0';
     if (!p) return;
-    char tmp[APX_MAX_NAME + 1];
+    char tmp[OPX_MAX_NAME + 1];
     memcpy(tmp, p, n);
     tmp[n] = '\0';
     px_strlcpy(out, tmp, out_size);
@@ -343,8 +344,8 @@ static void get_str(Reader *r, char *out, size_t out_size) {
 static bool read_layer_extras(Reader *r, PxLayer *l, size_t *total) {
     uint8_t extras = get_u8(r);
     if (!r->ok) return false;
-    l->mask_enabled = (extras & APX_LAYER_MASK_ENABLED) != 0;
-    if (extras & APX_LAYER_HAS_MASK) {
+    l->mask_enabled = (extras & OPX_LAYER_MASK_ENABLED) != 0;
+    if (extras & OPX_LAYER_HAS_MASK) {
         uint8_t mask_default = get_u8(r);
         size_t png_len = 0;
         const uint8_t *png = get_blob(r, &png_len, r->size);
@@ -363,9 +364,9 @@ static bool read_layer_extras(Reader *r, PxLayer *l, size_t *total) {
         free(gray);
         l->mask_default = mask_default ? 255 : 0;
     }
-    if (extras & APX_LAYER_HAS_SOURCE) {
+    if (extras & OPX_LAYER_HAS_SOURCE) {
         size_t n = 0;
-        const uint8_t *text = get_blob(r, &n, APX_MAX_SOURCE);
+        const uint8_t *text = get_blob(r, &n, OPX_MAX_SOURCE);
         if (!text || memchr(text, '\0', n) != NULL) return false; /* texto não tem byte zero no meio */
         char *copy = px_malloc(n + 1);
         memcpy(copy, text, n);
@@ -392,7 +393,7 @@ static bool read_fill(Reader *r, PxLayer *l, uint32_t version) {
     f.scale = get_f32(r);
     f.reverse = reverse != 0;
     if (!r->ok || reverse > 1) return false;
-    if (version >= APX_VERSION_FILL_EXTRAS) {
+    if (version >= OPX_VERSION_FILL_EXTRAS) {
         uint8_t count = get_u8(r);
         if (!r->ok || count == 1 || count > PX_GRADIENT_MAX_STOPS) return false;
         f.stops.count = count;
@@ -424,10 +425,10 @@ static bool read_fill(Reader *r, PxLayer *l, uint32_t version) {
 /* Byte de opções e, nas camadas de preenchimento, a especificação (versão 4). */
 static bool read_composition(Reader *r, PxLayer *l, uint32_t version) {
     uint8_t options = get_u8(r);
-    unsigned known = APX_LAYER_CLIPPED | (version >= APX_VERSION_FILL_EXTRAS ? APX_LAYER_LINKED : 0u);
+    unsigned known = OPX_LAYER_CLIPPED | (version >= OPX_VERSION_FILL_EXTRAS ? OPX_LAYER_LINKED : 0u);
     if (!r->ok || (options & ~known)) return false;
-    l->clipped = (options & APX_LAYER_CLIPPED) != 0;
-    if (options & APX_LAYER_LINKED) {
+    l->clipped = (options & OPX_LAYER_CLIPPED) != 0;
+    if (options & OPX_LAYER_LINKED) {
         l->link = get_u32(r);
         if (!r->ok || !l->link) return false;
     }
@@ -438,9 +439,9 @@ static bool read_structure(Reader *r, PxLayer *l, uint32_t version) {
     l->id = get_u32(r);
     l->parent_id = get_u32(r);
     l->kind = (PxLayerKind)get_u8(r);
-    unsigned last_kind = version >= APX_VERSION_COMPOSITION ? PX_LAYER_KIND_LAST : PX_LAYER_ADJUSTMENT;
+    unsigned last_kind = version >= OPX_VERSION_COMPOSITION ? PX_LAYER_KIND_LAST : PX_LAYER_ADJUSTMENT;
     if (!r->ok || (unsigned)l->kind > last_kind) return false;
-    if (l->kind != PX_LAYER_ADJUSTMENT) return version < APX_VERSION_COMPOSITION || read_composition(r, l, version);
+    if (l->kind != PX_LAYER_ADJUSTMENT) return version < OPX_VERSION_COMPOSITION || read_composition(r, l, version);
     char id[64];
     get_str(r, id, sizeof id);
     PxEffectKind kind = px_effect_from_id(id);
@@ -449,8 +450,8 @@ static bool read_structure(Reader *r, PxLayer *l, uint32_t version) {
     PxEffect *fx = l->adjustment;
     px_effect_init(fx, kind);
     const PxEffectInfo *info = px_effect_info(kind);
-    uint32_t values = APX_LEGACY_PARAMS;
-    if (version >= APX_VERSION_WIDE_PARAMS) values = get_u32(r);
+    uint32_t values = OPX_LEGACY_PARAMS;
+    if (version >= OPX_VERSION_WIDE_PARAMS) values = get_u32(r);
     if (!r->ok || values > PX_FX_MAX_PARAMS) return false;
     for (int i = 0; i < (int)values; i++) {
         float value = get_f32(r);
@@ -474,7 +475,7 @@ static bool read_structure(Reader *r, PxLayer *l, uint32_t version) {
     if (!colors) return false;
     memcpy(&fx->fg, colors, 4);
     memcpy(&fx->bg, colors + 4, 4);
-    return r->ok && (version < APX_VERSION_COMPOSITION || read_composition(r, l, version));
+    return r->ok && (version < OPX_VERSION_COMPOSITION || read_composition(r, l, version));
 }
 
 /* Versão 7: estilo de camada; os números passam pela mesma validação da ABI. */
@@ -483,7 +484,7 @@ static bool read_style(Reader *r, PxLayer *l) {
     if (!r->ok || styled > 1) return false;
     if (!styled) return true;
     uint32_t count = get_u32(r);
-    if (!r->ok || count < PX_STYLE_VALUES || count > APX_MAX_STYLE_VALUES) return false;
+    if (!r->ok || count < PX_STYLE_VALUES || count > OPX_MAX_STYLE_VALUES) return false;
     float *values = px_malloc((size_t)count * sizeof(float));
     for (uint32_t i = 0; i < count; ++i) values[i] = get_f32(r);
     PxLayerStyle style;
@@ -572,11 +573,11 @@ static bool read_layer(Reader *r, PxDocument *d, uint32_t version, size_t *total
     l->blend = px_blend_from_id(blend);
     if (!isfinite(opacity)) return false;
     l->opacity = px_clamp01(opacity);
-    if (version >= APX_VERSION_LAYER_EXTRAS && !read_layer_extras(r, l, total)) return false;
-    if (version >= APX_VERSION_STRUCTURE && !read_structure(r, l, version)) return false;
-    if (version >= APX_VERSION_STYLES && !read_style(r, l)) return false;
-    if (version >= APX_VERSION_SHAPES && l->kind == PX_LAYER_FILL && !read_shape(r, l)) return false;
-    return version < APX_VERSION_SMART || read_smart(r, l, total);
+    if (version >= OPX_VERSION_LAYER_EXTRAS && !read_layer_extras(r, l, total)) return false;
+    if (version >= OPX_VERSION_STRUCTURE && !read_structure(r, l, version)) return false;
+    if (version >= OPX_VERSION_STYLES && !read_style(r, l)) return false;
+    if (version >= OPX_VERSION_SHAPES && l->kind == PX_LAYER_FILL && !read_shape(r, l)) return false;
+    return version < OPX_VERSION_SMART || read_smart(r, l, total);
 }
 
 static bool read_selection(Reader *r, PxDocument *d, size_t *total) {
@@ -632,23 +633,27 @@ static bool read_guides_and_channels(Reader *r, PxDocument *d, size_t *total) {
     return true;
 }
 
-PxDocument *px_apx_decode(const uint8_t *data, size_t size, char *err, size_t err_size) {
+PxDocument *px_opx_decode(const uint8_t *data, size_t size, char *err, size_t err_size) {
     Reader r = {data, size, 0, true};
     size_t total = 0; /* bytes de rasters e máscaras já alocados na leitura */
     const uint8_t *magic = take(&r, 4);
-    if (!magic || (memcmp(magic, APX_MAGIC, 4) != 0 && memcmp(magic, APX_LEGACY_MAGIC, 4) != 0)) {
+    bool known = magic && memcmp(magic, OPX_MAGIC, 4) == 0;
+    for (size_t i = 0; magic && !known && i < sizeof OPX_LEGACY_MAGIC / sizeof *OPX_LEGACY_MAGIC; ++i) {
+        known = memcmp(magic, OPX_LEGACY_MAGIC[i], 4) == 0;
+    }
+    if (!known) {
         px_set_error(err, err_size, "O arquivo não é um projeto " PX_APP_NAME " compatível.");
         return NULL;
     }
     uint32_t version = get_u32(&r);
-    if (!r.ok || version < APX_VERSION_BASE || version > APX_VERSION_LATEST) {
+    if (!r.ok || version < OPX_VERSION_BASE || version > OPX_VERSION_LATEST) {
         px_set_error(err, err_size, "Este projeto foi gravado por uma versão mais nova do " PX_APP_NAME ".");
         return NULL;
     }
     uint32_t w = get_u32(&r), h = get_u32(&r);
     float ppi = get_f32(&r);
     uint32_t count = get_u32(&r), active = get_u32(&r), flags = get_u32(&r);
-    if (!r.ok || w < 1 || h < 1 || w > PX_MAX_DIM || h > PX_MAX_DIM || count < 1 || count > APX_MAX_LAYERS) {
+    if (!r.ok || w < 1 || h < 1 || w > PX_MAX_DIM || h > PX_MAX_DIM || count < 1 || count > OPX_MAX_LAYERS) {
         px_set_error(err, err_size, "Cabeçalho do projeto inválido.");
         return NULL;
     }
@@ -657,8 +662,8 @@ PxDocument *px_apx_decode(const uint8_t *data, size_t size, char *err, size_t er
     bool ok = true;
     for (uint32_t i = 0; i < count && ok; ++i) ok = read_layer(&r, d, version, &total);
     if (ok) ok = px_doc_validate_structure(d);
-    if (ok && (flags & APX_FLAG_SELECTION)) ok = read_selection(&r, d, &total);
-    if (ok && version >= APX_VERSION_COMPOSITION) ok = read_guides_and_channels(&r, d, &total);
+    if (ok && (flags & OPX_FLAG_SELECTION)) ok = read_selection(&r, d, &total);
+    if (ok && version >= OPX_VERSION_COMPOSITION) ok = read_guides_and_channels(&r, d, &total);
     if (ok) px_doc_refresh_fills(d); /* os pixels de preenchimento vêm da especificação, não do PNG */
     if (!ok) {
         px_doc_free(d);
@@ -671,22 +676,22 @@ PxDocument *px_apx_decode(const uint8_t *data, size_t size, char *err, size_t er
     return d;
 }
 
-PxDocument *px_apx_load(const char *path, char *err, size_t err_size) {
+PxDocument *px_opx_load(const char *path, char *err, size_t err_size) {
     size_t size = 0;
     uint8_t *data = px_read_file(path, &size);
     if (!data) {
         px_set_error(err, err_size, "Não foi possível ler o arquivo.");
         return NULL;
     }
-    PxDocument *d = px_apx_decode(data, size, err, err_size);
+    PxDocument *d = px_opx_decode(data, size, err, err_size);
     free(data);
     return d;
 }
 
-bool px_apx_save(const PxDocument *d, const char *path, char *err, size_t err_size) {
+bool px_opx_save(const PxDocument *d, const char *path, char *err, size_t err_size) {
     uint8_t *data;
     size_t size;
-    if (!px_apx_encode(d, &data, &size)) {
+    if (!px_opx_encode(d, &data, &size)) {
         px_set_error(err, err_size, "Falha ao codificar o projeto.");
         return false;
     }

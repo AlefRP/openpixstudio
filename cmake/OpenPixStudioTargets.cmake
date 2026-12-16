@@ -1,8 +1,8 @@
-# Funções comuns aos alvos do Alpha Pix.
+# Funções comuns aos alvos do OpenPix Studio.
 
 # Avisos rígidos só no código do projeto. Bibliotecas de terceiros entram como
 # SYSTEM (third_party/CMakeLists.txt), então os avisos delas não aparecem.
-function(alphapix_target target)
+function(openpixstudio_target target)
     target_compile_features(${target} PUBLIC c_std_11)
     if(MSVC)
         target_compile_options(${target} PRIVATE /W4 /utf-8 /D_CRT_SECURE_NO_WARNINGS)
@@ -10,14 +10,14 @@ function(alphapix_target target)
         target_compile_options(${target} PRIVATE
             -Wall -Wextra -Wshadow -Wpointer-arith -Wstrict-prototypes -Wmissing-prototypes
             -Wno-unused-parameter)
-        if(ALPHAPIX_WERROR)
+        if(OPENPIXSTUDIO_WERROR)
             target_compile_options(${target} PRIVATE -Werror)
         endif()
     endif()
 endfunction()
 
 # Fonte de terceiros compilada dentro de um alvo nosso (ex.: implementação do stb).
-function(alphapix_quiet_source source)
+function(openpixstudio_quiet_source source)
     if(MSVC)
         set_source_files_properties(${source} PROPERTIES COMPILE_OPTIONS "/w")
     else()
@@ -26,15 +26,15 @@ function(alphapix_quiet_source source)
 endfunction()
 
 # Executável autossuficiente no MinGW (sem DLLs do compilador ao lado).
-function(alphapix_static_runtime target)
+function(openpixstudio_static_runtime target)
     if(MINGW)
         target_link_options(${target} PRIVATE -static)
     endif()
 endfunction()
 
 # OpenMP nos laços de pixels.
-function(alphapix_openmp target)
-    if(NOT ALPHAPIX_OPENMP)
+function(openpixstudio_openmp target)
+    if(NOT OPENPIXSTUDIO_OPENMP)
         return()
     endif()
     if(MINGW)
@@ -47,9 +47,9 @@ function(alphapix_openmp target)
         # encontrada pela dica abaixo. Sem ela o motor roda numa thread só.
         if(APPLE AND NOT DEFINED OpenMP_ROOT)
             execute_process(COMMAND brew --prefix libomp
-                OUTPUT_VARIABLE alphapix_libomp OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
-            if(alphapix_libomp AND EXISTS "${alphapix_libomp}")
-                set(OpenMP_ROOT "${alphapix_libomp}")
+                OUTPUT_VARIABLE openpixstudio_libomp OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
+            if(openpixstudio_libomp AND EXISTS "${openpixstudio_libomp}")
+                set(OpenMP_ROOT "${openpixstudio_libomp}")
             endif()
         endif()
         find_package(OpenMP)

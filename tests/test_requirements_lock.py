@@ -79,12 +79,12 @@ class Lock(unittest.TestCase):
                     self.assertRegex(digest, r"^[0-9a-f]{64}$", f"{name}: {package}")
 
     def test_only_the_conductor_installs_dependencies(self):
-        """Um caminho só instala dependências (tools/alphapix.py) e sempre confere o hash.
+        """Um caminho só instala dependências (tools/openpixstudio.py) e sempre confere o hash.
 
         Os envoltórios dos três sistemas apenas chamam o condutor: se algum
         instalasse por conta própria, escaparia da lista travada aqui.
         """
-        conductor = (ROOT / "tools/alphapix.py").read_text(encoding="utf-8")
+        conductor = (ROOT / "tools/openpixstudio.py").read_text(encoding="utf-8")
         self.assertEqual(conductor.count('"pip", "install"'), 1)
         self.assertIn('"--require-hashes"', conductor)
         wrappers = [*(ROOT / "tools").glob("*.ps1"), *(ROOT / "tools").glob("*.sh"),

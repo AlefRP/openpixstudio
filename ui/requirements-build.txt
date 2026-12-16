@@ -1,7 +1,7 @@
 # GERADO por tools/lock_requirements.py: não edite à mão (mude PINS lá e rode de novo).
 # Versões exatas com o SHA-256 de cada arquivo publicado: o pip recusa o que não bater.
 -r requirements.txt
-# empacotamento (tools/alphapix.py package)
+# empacotamento (tools/openpixstudio.py package)
 pyinstaller==6.20.0 \
     --hash=sha256:03696bb6350177c6bc23bcaf78e71a33c4a89b6754dd90d1be2f318e978c918b \
     --hash=sha256:0ab39c690abad26ba148e8f664f0478acc82a733997f4f22e757774832802da9 \

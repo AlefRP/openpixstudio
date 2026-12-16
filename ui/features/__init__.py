@@ -52,7 +52,7 @@ def install_features(window):
     _install_gradients(window)  # editor de degradê da ferramenta
     _install_brush_presets(window)  # predefinições de pincel
     _install_swatch_files(window)  # amostras .aco/.ase
-    _install_control(window)  # janela aberta para alphapix-cli --bridge; antes das preferências
+    _install_control(window)  # janela aberta para openpixstudio-cli --bridge; antes das preferências
     _install_recovery(window)  # cópias para recuperação; antes das preferências, que ajustam o intervalo
     _install_preferences(window)  # depois de guias e recentes: reusa as ações de encaixe
     _install_command_palette(window)  # por último: a paleta lista as ações dos outros fluxos

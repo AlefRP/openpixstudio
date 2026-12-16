@@ -1,9 +1,9 @@
-# Alpha Pix documentation
+# OpenPix Studio documentation
 
 This index gathers the technical documentation, the functional specifications and the
 project's research. The main split is:
 
-- [`specs/`](../specs/README.md): **what** Alpha Pix is meant to do — contracts, formulas,
+- [`specs/`](../specs/README.md): **what** OpenPix Studio is meant to do — contracts, formulas,
   formats, interface and roadmap (written in Portuguese);
 - `docs/`: **how** the project is built and assessed — architecture, decisions, reviews,
   research and comparisons.
@@ -22,7 +22,7 @@ English, Portuguese and Spanish.
 
 The [specification sheets](../specs/README.md) are part of the project's documentation, even
 though they stay in their own `specs/` directory. They are the reference for implementation
-and they record public provenance, Alpha Pix's own decisions and interoperability facts. There
+and they record public provenance, OpenPix Studio's own decisions and interoperability facts. There
 is no need to duplicate those contracts in `docs/`.
 
 ## Engineering and verification
@@ -44,4 +44,4 @@ the package.
 
 `knowledge-base/` is local reference material kept in isolation, outside the code, the tests
 and the distribution. It is not a dependency of this documentation, of the build or of running
-Alpha Pix.
+OpenPix Studio.

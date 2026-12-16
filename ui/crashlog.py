@@ -17,7 +17,7 @@ import traceback
 
 from ui.paths import log_dir
 
-MAX_LOG_BYTES = 1 << 20  # por arquivo; passou disso, o dia continua em alphapix-AAAAMMDD-1.log...
+MAX_LOG_BYTES = 1 << 20  # por arquivo; passou disso, o dia continua em openpixstudio-AAAAMMDD-1.log...
 MAX_FILES_PER_DAY = 8
 NOTIFY_INTERVAL = 30.0  # segundos entre dois avisos à interface
 
@@ -27,7 +27,7 @@ _state = {"version": "", "notify": None, "last_notice": float("-inf")}
 def _log_path(now):
     directory = log_dir()
     directory.mkdir(parents=True, exist_ok=True)
-    stem = f"alphapix-{now:%Y%m%d}"
+    stem = f"openpixstudio-{now:%Y%m%d}"
     for n in range(MAX_FILES_PER_DAY):
         path = directory / (f"{stem}.log" if n == 0 else f"{stem}-{n}.log")
         if not path.exists() or path.stat().st_size < MAX_LOG_BYTES:
@@ -38,7 +38,7 @@ def _log_path(now):
 def report(exc_type, exc, tb, where="principal"):
     """Texto do registro de uma exceção, com versão, sistema e linha de execução."""
     now = datetime.datetime.now()
-    header = (f"=== {now:%Y-%m-%d %H:%M:%S} · Alpha Pix {_state['version']} · "
+    header = (f"=== {now:%Y-%m-%d %H:%M:%S} · OpenPix Studio {_state['version']} · "
               f"{platform.platform()} · Python {platform.python_version()} · thread {where}\n")
     return header + "".join(traceback.format_exception(exc_type, exc, tb)) + "\n"
 

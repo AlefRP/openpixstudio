@@ -1,4 +1,4 @@
-"""Coordenador do aplicativo (Alpha Pix).
+"""Coordenador do aplicativo (OpenPix Studio).
 
 Presentation lives in components. Window translates their intent signals into
 native editor operations and owns desktop dialogs and application lifecycle.
@@ -468,7 +468,7 @@ class Window(QMainWindow):
                 self,
                 "Abrir imagem",
                 "",
-                "Imagens e projetos (*.apx *.phx *.png *.jpg *.jpeg *.bmp *.tga *.gif *.psd *.psb *.hdr *.tif *.tiff "
+                "Imagens e projetos (*.opx *.apx *.phx *.png *.jpg *.jpeg *.bmp *.tga *.gif *.psd *.psb *.hdr *.tif *.tiff "
                 "*.pcx *.wbmp *.pbm *.pgm *.ppm *.pnm *.pam *.pfm *.pic *.pxr *.cin *.dpx);;Todos os arquivos (*)",
             )
         for path in paths:
@@ -504,12 +504,12 @@ class Window(QMainWindow):
         path = ses["path"]
         if not path or save_as:
             path, _ = QFileDialog.getSaveFileName(
-                self, "Salvar projeto", str(Path(ses["name"]).with_suffix(".apx")), f"Projeto {APP_NAME} (*.apx)"
+                self, "Salvar projeto", str(Path(ses["name"]).with_suffix(".opx")), f"Projeto {APP_NAME} (*.opx)"
             )
             if not path:
                 return False
             if not Path(path).suffix:
-                path += ".apx"
+                path += ".opx"
         ok = bool(self.engine.call("save", path, 0))
         if ok:
             self.fileSaved.emit(path)

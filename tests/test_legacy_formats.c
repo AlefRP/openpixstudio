@@ -4,7 +4,7 @@
  * externas), ida e volta pelo disco e recusas de arquivos truncados ou
  * malformados.
  *
- * `ctest -R alphapix_legacy_formats_tests`.
+ * `ctest -R openpixstudio_legacy_formats_tests`.
  */
 #include "test.h"
 
@@ -29,9 +29,9 @@ void run_test(const char *name, TestFn fn) {
     printf("%s %s\n", g_failures == before ? "[ok]   " : "[FALHA]", name);
 }
 
-/* Arquivos de teste ficam na pasta atual (a de build, pelo CTest) ou em ALPHAPIX_TEST_DIR. */
+/* Arquivos de teste ficam na pasta atual (a de build, pelo CTest) ou em OPENPIXSTUDIO_TEST_DIR. */
 static void temp_path(char *out, size_t size, const char *name) {
-    const char *dir = getenv("ALPHAPIX_TEST_DIR");
+    const char *dir = getenv("OPENPIXSTUDIO_TEST_DIR");
     snprintf(out, size, "%s/%s", dir ? dir : ".", name);
 }
 

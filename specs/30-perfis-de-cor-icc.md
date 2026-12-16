@@ -1,7 +1,7 @@
 # 30 — Perfis de cor ICC na abertura
 
 Leva 6, parte C, do mapa de lacunas. Uma foto em Adobe RGB, Display P3 ou ProPhoto guarda
-números que, lidos como sRGB, ficam desbotados ou com a cor errada. O Alpha Pix trabalha em
+números que, lidos como sRGB, ficam desbotados ou com a cor errada. O OpenPix Studio trabalha em
 sRGB (pixels RGBA8, ver `AGENTS.md`); esta ficha converte para sRGB, na abertura, as imagens
 que trazem um perfil ICC embutido. Leitor e conversão próprios (`src/core/px_icc.c`), escritos
 a partir da especificação pública ICC.1 (International Color Consortium, versões 2 e 4) e
@@ -83,7 +83,7 @@ matriz sem inversa) é ignorado com aviso; a imagem abre como está.
 - Conferência independente com o LittleCMS 2 (Pillow 13, ambiente à parte, fora do projeto):
   grade de 4096 cores com perfis Adobe RGB, Display P3 (versão 4, curva paramétrica), ProPhoto,
   curva em tabela e cinza, gravada em PNG, TIFF e JPEG pelo Pillow; PNG e TIFF convertidos pelo
-  Alpha Pix diferem do LittleCMS em até 1 nível (a conversão muda até 170 níveis). No JPEG, com a
+  OpenPix Studio diferem do LittleCMS em até 1 nível (a conversão muda até 170 níveis). No JPEG, com a
   mesma decodificação dos dois lados, também até 1 nível (os decodificadores JPEG diferem entre
   si). PSD gravado pelo psd-tools com o recurso 1039: até 1 nível. Perfil sRGB: imagem idêntica.
 
@@ -92,6 +92,6 @@ matriz sem inversa) é ignorado com aviso; a imagem abre como está.
 - Perfis de tabela (`A2B0`/`B2A0`, comuns em CMYK e em perfis de impressora) não são aplicados;
   o espaço de trabalho é só sRGB (sem Adobe RGB ou P3 como espaço do documento) e as cores fora
   do sRGB são cortadas.
-- O perfil do monitor não é usado na tela: o Alpha Pix mostra sRGB como está.
+- O perfil do monitor não é usado na tela: o OpenPix Studio mostra sRGB como está.
 - WebP, HEIF e AVIF não são lidos (sem decodificador embutido); GIF, BMP e TGA não têm perfil.
 - 16 bits por canal continuam reduzidos a 8 antes da conversão.

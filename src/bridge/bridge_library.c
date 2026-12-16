@@ -160,7 +160,7 @@ QX_API(int, qx_swatches_read,
     }
     free(list);
     if (count) editor_status(&b->ed, "%d amostras lidas de \"%s\".", count, px_path_basename(path));
-    else editor_status(&b->ed, "\"%s\" não tem cores que o Alpha Pix converta.", px_path_basename(path));
+    else editor_status(&b->ed, "\"%s\" não tem cores que o OpenPix Studio converta.", px_path_basename(path));
     return n;
 }
 

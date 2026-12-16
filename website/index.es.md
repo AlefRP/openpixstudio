@@ -1,18 +1,18 @@
-# Alpha Pix
+# OpenPix Studio
 
-Alpha Pix es un editor de imágenes de escritorio. El procesamiento de píxeles vive en un
+OpenPix Studio es un editor de imágenes de escritorio. El procesamiento de píxeles vive en un
 **motor C11** y la interfaz es **Qt 6 (PySide6)**. El espacio de trabajo reúne herramientas,
 opciones contextuales, documentos en pestañas, colores, capas e historial, en los temas
 **grafito** y **blanco** — el mismo esquema de colores, invertido.
 
-![Ventana de Alpha Pix: barra de título integrada, caja de herramientas, lienzo con cuadros de
+![Ventana de OpenPix Studio: barra de título integrada, caja de herramientas, lienzo con cuadros de
 transparencia y panel Estudio](img/app-dark.png#only-dark)
-![Ventana de Alpha Pix: barra de título integrada, caja de herramientas, lienzo con cuadros de
+![Ventana de OpenPix Studio: barra de título integrada, caja de herramientas, lienzo con cuadros de
 transparencia y panel Estudio](img/app-light.png#only-light)
 
-En el código el nombre es `alphapix` (biblioteca `alphapix_native`, objetivos de CMake,
-variables `ALPHAPIX_*`) y los proyectos usan la extensión `.apx`. Los proyectos `.phx`
-antiguos siguen abriéndose y se guardan como `.apx`.
+En el código el nombre es `openpixstudio` (biblioteca `openpixstudio_native`, objetivos de CMake,
+variables `OPENPIXSTUDIO_*`) y los proyectos usan la extensión `.opx`. Los proyectos `.phx`
+antiguos siguen abriéndose y se guardan como `.opx`.
 
 ## Qué hace
 
@@ -38,7 +38,7 @@ antiguos siguen abriéndose y se guardan como `.apx`.
 - **81 ajustes y filtros** (24 ajustes y 57 filtros) con vista previa en vivo.
 - **Capas de relleno**, **guías** con ajuste magnético, **canales alfa** y transformar la
   selección.
-- **Archivos** — proyectos `.apx` escritos de forma atómica; importa y exporta una larga lista
+- **Archivos** — proyectos `.opx` escritos de forma atómica; importa y exporta una larga lista
   de [formatos](formats.md).
 - **Acciones y lotes** — grabar una secuencia de operaciones y repetirla sobre varios archivos.
 - **Línea de comandos** — editar y exportar sin ventana, o dirigir la ventana abierta

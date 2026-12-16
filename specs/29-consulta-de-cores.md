@@ -35,7 +35,7 @@ acima do orçamento (`px_budget_allows`).
 | Histórico | um estado, “Consulta de cores”; desfazer volta os pixels exatos |
 | Estado pendente | arraste, prévia de efeito ou Liquefazer aberto recusam com “Conclua a operação atual…” |
 
-A consulta é destrutiva: o `.apx` não guarda a tabela. Uma camada de ajuste “Consulta de
+A consulta é destrutiva: o `.opx` não guarda a tabela. Uma camada de ajuste “Consulta de
 cores” editável depois exigiria guardar a tabela no projeto e um tipo de ajuste novo no
 registro de efeitos, que hoje só tem parâmetros numéricos; ficou para depois.
 

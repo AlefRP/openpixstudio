@@ -1,4 +1,4 @@
-# Alpha Pix desktop — components
+# OpenPix Studio desktop — components
 
 The application uses Qt 6 / PySide6 Essentials 6.12.0 and Shiboken 6.12.0, unmodified, loaded
 as shared libraries. Licence chosen: LGPLv3. The LGPLv3 and GPLv3 texts are in this folder.
@@ -14,4 +14,4 @@ versions.
 Python is distributed under the PSF License, included in PYTHON.txt. Packaging uses
 PyInstaller (GPL with an exception for the executables it produces). Lucide icons: ISC/MIT
 licence, in assets/icons/LICENSE. The PX brand is an original drawing of this project. The C
-engine's dependencies are documented in third_party/README.md in the Alpha Pix source.
+engine's dependencies are documented in third_party/README.md in the OpenPix Studio source.

@@ -2,13 +2,13 @@
 
 ## Projects
 
-Alpha Pix projects use the `.apx` extension and are written **atomically**: a failure while
+OpenPix Studio projects use the `.opx` extension and are written **atomically**: a failure while
 saving never destroys the previous file. The format is versioned — version 2 added masks and
 text, 3 groups and adjustments, 4 clipping, fill layers, guides and channels, 5 libraries and
 gradients, 6 adjustments with more than eight parameters, 7 layer styles, 8 shape paths and 9
 smart objects.
 
-Older `.phx` projects still open, and are saved as `.apx`.
+Older `.phx` projects still open, and are saved as `.opx`.
 
 ## Import
 
@@ -38,7 +38,7 @@ carry the editable source. Layer styles are baked into a copy of the pixels, whi
 open document untouched. Adjustment layers are left out, since the composite already shows
 their effect.
 
-Saving to PSD is **exporting**: the `.apx` project stays the complete format, and the document
+Saving to PSD is **exporting**: the `.opx` project stays the complete format, and the document
 does not start pointing at the `.psd`.
 
 ## Colour

@@ -1,13 +1,13 @@
 ---
-name: alphapix-ui-design
-description: Projeta, implementa e verifica visualmente a interface Qt do Alpha Pix (barra de título integrada, painéis, temas grafite e branco no tom do VS Code, marca Alpha Pix). Use para trabalho em ui/ do Alpha Pix.
+name: openpixstudio-ui-design
+description: Projeta, implementa e verifica visualmente a interface Qt do OpenPix Studio (barra de título integrada, painéis, temas grafite e branco no tom do VS Code, marca OpenPix Studio). Use para trabalho em ui/ do OpenPix Studio.
 ---
 
-# Interface e qualidade visual do Alpha Pix
+# Interface e qualidade visual do OpenPix Studio
 
 Leia `AGENTS.md`, `docs/architecture.md` e `especificacao/11-refinamento-visual.md`.
 Organização familiar a editores de imagem (o PhotoCraft guia os fluxos),
-identidade própria: tons do VS Code Dark Modern/Light Modern, marca Alpha Pix.
+identidade própria: tons do VS Code Dark Modern/Light Modern, marca OpenPix Studio.
 
 - Apresentação em `ui/components` (sinais de intenção), fluxos em `ui/features`
   (`window.add_action(menu, chave, rótulo, callback, shortcut=, enabled=)`),
@@ -20,7 +20,7 @@ identidade própria: tons do VS Code Dark Modern/Light Modern, marca Alpha Pix.
   diálogos por efeito; descreva os parâmetros no C.
 - Abas de painel: rótulo em caixa alta, a ativa em cor forte, sem sublinhado (design system). Abas de documento:
   linha superior (editor do VS Code). Painéis densos, sem cartões grandes.
-- `assets/brand.svg` e `assets/brand-small.svg` (até 32 px) são a fonte da marca Alpha Pix; nome exibido em `ui/brand.py`. Confira 16, 24 e 32 px. PNG/ICO são
+- `assets/brand.svg` e `assets/brand-small.svg` (até 32 px) são a fonte da marca OpenPix Studio; nome exibido em `ui/brand.py`. Confira 16, 24 e 32 px. PNG/ICO são
   gerados por `tools/gen_app_icon.py` fora da árvore.
 
 ## Verificação
@@ -28,7 +28,7 @@ identidade própria: tons do VS Code Dark Modern/Light Modern, marca Alpha Pix.
 Testes Qt (`tests/test_qt_ui.py`, com `timeout` — um diálogo modal preso trava o
 processo) e capturas reais: os dois temas, documento aberto, janela pequena
 (640×480, 800×500) e diálogo. Gere as capturas com `QT_QPA_PLATFORM=offscreen` em
-`$AlphaPixArtifactsDir`. Olhe as imagens: geometria certa não prova aparência boa.
+`$OpenPixStudioArtifactsDir`. Olhe as imagens: geometria certa não prova aparência boa.
 
 ## Fluxos com estado temporário
 

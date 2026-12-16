@@ -31,7 +31,7 @@ handful of boundary gaps that today's audit exposed and that are being fixed.
 | Specifications and provenance | A | Sheets with [P]/[A]/[E] markers, a recorded clean-room process, documentation consistent with the code (verified). |
 | Tests and correctness | A− | 137 test functions in C (12 suites), 150 Python methods, a composition oracle, an ABI contract, hostile inputs, an installer with a fake Windows integration. Gaps: 11 ABI wrappers with no direct reference; `edit_ops.c` with 15 of 41 public symbols referenced. |
 | Memory and concurrency | A− | Reference counting with copy on write, 69 OpenMP sites inspected with no refcount touched, a validate→mutate→commit pattern with rollback. The invariants are conventions, not enforced; some NULL tests are dead after `px_malloc`. |
-| File boundary and safety | B+ | The `.apx` reader hardened against a hostile file, refusal from the header before decoding, atomic writes, a memory budget. Gaps found today: TIFF without a budget, a path whose header cannot be read, a fixed `.tmp` temporary. |
+| File boundary and safety | B+ | The `.opx` reader hardened against a hostile file, refusal from the header before decoding, atomic writes, a memory budget. Gaps found today: TIFF without a budget, a path whose header cannot be read, a fixed `.tmp` temporary. |
 | Interactive performance | C+ | Region-based composition with a halo and a cache per dirty region (delivered today). Five hot spots identified by reading, none measured; brush dab stamping is serial; the canvas copies the whole frame. |
 | Observability and resilience | C | No `sys.excepthook` and no crash log; a missing DLL turns into a raw traceback in the packaged application; narrow exception filters bring the automation servers down. |
 | Build, CI and reproducibility | B− | CMake with `-Werror`, generated products outside the tree, C third parties pinned by SHA-256, a new CI workflow. Python with no hashes or lockfile, packaging outside CI, no Linux job, the POSIX branch not exercised. |
@@ -91,7 +91,7 @@ its own with the test that proves it.
 | P0-1 | TIFF loads without checking the budget; the NULL test after `px_malloc` is unreachable | `src/io/px_tiff.c:422-428`; the policy in `src/core/px_base.h:96` | Check `px_budget_allows(strip + rgba)` before allocating and fail with a clean error | S |
 | P0-2 | A format whose header `stbi_info` cannot read passes the budget check with `w=h=0` and allocates without a bound | `src/io/px_image.c:16-36` | Check the budget after `stbi_load` as well, before creating the raster | S |
 | P0-3 | A fixed `<path>.tmp` temporary in the atomic write: two concurrent saves collide and a user's `.tmp` is overwritten | `src/io/px_file.c:75-85` | A unique name per process and call (`<path>-<pid>-<n>.tmp`), keeping the suffix and the `.gitignore` entry | S |
-| P0-4 | The policy has no table test | `px_apx.c`, `px_image.c`, `px_tiff.c`, `px_file.c` | A test that walks every file entry point with `px_memory_budget_set(1)` and demands a clean refusal | M |
+| P0-4 | The policy has no table test | `px_opx.c`, `px_image.c`, `px_tiff.c`, `px_file.c` | A test that walks every file entry point with `px_memory_budget_set(1)` and demands a clean refusal | M |
 
 Delivered beyond those items: `px_zlib_inflate` with an expected size now uses a fixed buffer
 (a stream that decompresses beyond what was expected fails instead of allocating without a
@@ -133,7 +133,7 @@ resolved).
 | P3-2 | Compacted style in `src/editor/preview.c` and `tests/test_structure.c`; repeated magic numbers (the zoom epsilon, the overlay radius, `CLOSE_DISTANCE`); `SeedStack` and Sobel duplicated | `src/editor/preview.c:14-15,28-30,70-73,94-113`, `src/editor/view.c:25,31`, `src/core/px_fill.c:17-22`, `src/core/px_select.c:44-49` | Reformat in a commit of its own; name the constants; consider a shared helper | S |
 | P3-3 | Dead NULL tests after `px_malloc` | `src/editor/edit_selection.c:175-178`, `src/io/px_tiff.c:423-428` | Remove them, or comment them as defensive | S |
 | P3-4 | 11 ABI wrappers with no direct reference in the tests; `edit_ops.c` with 15 of 41 public symbols referenced | `ui/native.py` (the signature table) × `tests/` | Contract tests for the wrappers and for the `edit_ops` operations | M |
-| P3-5 | Unsigned executables with no version metadata; licence notices to review; no Linux job in CI | `tools/alphapix.spec`, `docs/architecture.md:265-266`, `.github/workflows/ci.yml` | Code signing, a version in the EXEs, an LGPL/PySide6 compliance review, a Linux job for the POSIX branch | L |
+| P3-5 | Unsigned executables with no version metadata; licence notices to review; no Linux job in CI | `tools/openpixstudio.spec`, `docs/architecture.md:265-266`, `.github/workflows/ci.yml` | Code signing, a version in the EXEs, an LGPL/PySide6 compliance review, a Linux job for the POSIX branch | L |
 | P3-6 | No `CHANGELOG`, no release tags, no pull-request review and no branch protection | — | Adopt all three; releases with a tag and notes | S |
 
 ## Suggested cadence

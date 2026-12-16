@@ -1,6 +1,6 @@
 /* Acelerador GPU opcional da ponte (OpenCL carregado em tempo de execução). */
-#ifndef ALPHAPIX_BRIDGE_GPU_H
-#define ALPHAPIX_BRIDGE_GPU_H
+#ifndef OPENPIXSTUDIO_BRIDGE_GPU_H
+#define OPENPIXSTUDIO_BRIDGE_GPU_H
 
 #include "core/px_effect.h"
 

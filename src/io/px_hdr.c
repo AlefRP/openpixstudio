@@ -395,7 +395,7 @@ bool px_hdr_encode(const PxRaster *flat, uint8_t **out, size_t *out_size, char *
         return false;
     }
 
-    static const char HEAD[] = "#?RADIANCE\n# Alpha Pix\nFORMAT=32-bit_rle_rgbe\n\n";
+    static const char HEAD[] = "#?RADIANCE\n# OpenPix Studio\nFORMAT=32-bit_rle_rgbe\n\n";
     PxBytes buffer = {0};
     px_bytes_put(&buffer, HEAD, sizeof HEAD - 1u);
     char resolution[64];

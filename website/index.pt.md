@@ -1,18 +1,18 @@
-# Alpha Pix
+# OpenPix Studio
 
-O Alpha Pix é um editor de imagens de mesa. O processamento de pixels vive num **motor C11**
+O OpenPix Studio é um editor de imagens de mesa. O processamento de pixels vive num **motor C11**
 e a interface é **Qt 6 (PySide6)**. O espaço de trabalho reúne ferramentas, opções
 contextuais, documentos em abas, cores, camadas e histórico, nos temas **grafite** e
 **branco** — o mesmo esquema de cores, invertido.
 
-![Janela do Alpha Pix: barra de título integrada, caixa de ferramentas, tela com xadrez de
+![Janela do OpenPix Studio: barra de título integrada, caixa de ferramentas, tela com xadrez de
 transparência e painel Estúdio](img/app-dark.png#only-dark)
-![Janela do Alpha Pix: barra de título integrada, caixa de ferramentas, tela com xadrez de
+![Janela do OpenPix Studio: barra de título integrada, caixa de ferramentas, tela com xadrez de
 transparência e painel Estúdio](img/app-light.png#only-light)
 
-No código o nome é `alphapix` (biblioteca `alphapix_native`, alvos CMake, variáveis
-`ALPHAPIX_*`) e os projetos usam a extensão `.apx`. Projetos `.phx` antigos ainda abrem e são
-salvos como `.apx`.
+No código o nome é `openpixstudio` (biblioteca `openpixstudio_native`, alvos CMake, variáveis
+`OPENPIXSTUDIO_*`) e os projetos usam a extensão `.opx`. Projetos `.phx` antigos ainda abrem e são
+salvos como `.opx`.
 
 ## O que ele faz
 
@@ -37,7 +37,7 @@ salvos como `.apx`.
   recorte, máscara rápida e pintura na máscara.
 - **81 ajustes e filtros** (24 ajustes e 57 filtros) com prévia ao vivo.
 - **Camadas de preenchimento**, **guias** com encaixe, **canais alfa** e transformar seleção.
-- **Arquivos** — projetos `.apx` gravados de forma atômica; importa e exporta uma lista longa
+- **Arquivos** — projetos `.opx` gravados de forma atômica; importa e exporta uma lista longa
   de [formatos](formats.md).
 - **Ações e lote** — gravar uma sequência de operações e repeti-la sobre vários arquivos.
 - **Linha de comando** — editar e exportar sem abrir janela, ou dirigir a janela aberta

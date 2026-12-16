@@ -1,7 +1,7 @@
 """Ações e lote (especificacao/31).
 
 Uma ação é uma lista de passos `{"id", "params"}` do catálogo de automação — o mesmo
-formato dos roteiros de `alphapix-cli run --script` e `batch --script`. Aqui ficam a
+formato dos roteiros de `openpixstudio-cli run --script` e `batch --script`. Aqui ficam a
 gravação (os comandos e efeitos confirmados na janela viram passos), a janela Ações
 (criar, gravar, editar, executar, importar e exportar) e o Lote (a ação em cada imagem de
 uma pasta, num motor à parte, um arquivo por volta do laço de eventos).
@@ -49,7 +49,7 @@ NAME_MAX = 60
 FORMAT_LABELS = {"png": "PNG", "jpg": "JPEG", "tif": "TIFF", "bmp": "BMP", "tga": "TGA", "psd": "PSD (camadas)",
                  "pcx": "PCX", "wbmp": "WBMP", "pbm": "PBM", "pgm": "PGM", "ppm": "PPM", "pnm": "PNM", "pam": "PAM",
                  "pfm": "PFM", "hdr": "Radiance HDR", "pic": "Radiance HDR", "pxr": "Pixar", "cin": "Cineon",
-                 "dpx": "DPX", "apx": "Projeto .apx"}
+                 "dpx": "DPX", "apx": "Projeto .opx"}
 
 
 def clean_steps(data):
@@ -574,7 +574,7 @@ def edit_steps_dialog(parent, session, name, steps):
     d.resize(560, 420)
     layout = QVBoxLayout(d)
     help_text = QLabel("Um passo por objeto: {\"id\": comando, \"params\": {...}}. Os comandos são os de "
-                       "alphapix-cli commands.")
+                       "openpixstudio-cli commands.")
     help_text.setObjectName("settingHelp")
     help_text.setWordWrap(True)
     layout.addWidget(help_text)

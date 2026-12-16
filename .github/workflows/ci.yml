@@ -1,6 +1,6 @@
-# CI do Alpha Pix: o gate e o mesmo `check` local (fronteiras, build com -Werror,
+# CI do OpenPix Studio: o gate e o mesmo `check` local (fronteiras, build com -Werror,
 # testes nativos em Release e Debug, testes Qt), nos tres sistemas. O workflow apenas
-# provisiona o toolchain e chama o condutor (tools/alphapix.py), para que o CI nunca
+# provisiona o toolchain e chama o condutor (tools/openpixstudio.py), para que o CI nunca
 # tenha regras proprias que divirjam do check local. Depois empacota e publica o
 # pacote nativo de cada sistema como artefato.
 #
@@ -11,7 +11,7 @@
 # ela o motor roda numa thread so.
 #
 # Primeira execucao em um repo GitHub valida o workflow; avisos novos de um compilador
-# mais recente que o de desenvolvimento podem aparecer como erro (ALPHAPIX_WERROR) e
+# mais recente que o de desenvolvimento podem aparecer como erro (OPENPIXSTUDIO_WERROR) e
 # devem ser corrigidos no codigo, nao relaxados no CI.
 
 name: ci
@@ -66,13 +66,13 @@ jobs:
         run: powershell.exe -ExecutionPolicy Bypass -File tools/package-ui.ps1
 
       - name: Caminhos da area externa
-        run: python -B tools/alphapix.py paths --format env >> "$GITHUB_ENV"
+        run: python -B tools/openpixstudio.py paths --format env >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: alphapix-windows
+          name: openpixstudio-windows
           if-no-files-found: error
-          path: ${{ env.ALPHAPIX_ARTIFACTS_DIR }}/AlphaPix-*
+          path: ${{ env.OPENPIXSTUDIO_ARTIFACTS_DIR }}/OpenPixStudio-*
 
   unix:
     name: ${{ matrix.sistema }}
@@ -96,22 +96,22 @@ jobs:
             ui/requirements-build.txt
 
       # Sem OpenMP o AppleClang compila e passa nos testes, so numa thread. A libomp
-      # e o que o cmake/AlphaPixTargets.cmake procura pelo `brew --prefix libomp`.
+      # e o que o cmake/OpenPixStudioTargets.cmake procura pelo `brew --prefix libomp`.
       - name: libomp (macOS)
         if: matrix.sistema == 'macos'
         run: brew install libomp
 
       - name: Verificacao completa (setup + check)
-        run: tools/alphapix.sh check
+        run: tools/openpixstudio.sh check
 
       - name: Empacotar
-        run: tools/alphapix.sh package
+        run: tools/openpixstudio.sh package
 
       - name: Caminhos da area externa
-        run: python3 -B tools/alphapix.py paths --format env >> "$GITHUB_ENV"
+        run: python3 -B tools/openpixstudio.py paths --format env >> "$GITHUB_ENV"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: alphapix-${{ matrix.sistema }}
+          name: openpixstudio-${{ matrix.sistema }}
           if-no-files-found: error
-          path: ${{ env.ALPHAPIX_ARTIFACTS_DIR }}/AlphaPix-*
+          path: ${{ env.OPENPIXSTUDIO_ARTIFACTS_DIR }}/OpenPixStudio-*

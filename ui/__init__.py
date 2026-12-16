@@ -1,1 +1,1 @@
-"""Interface desktop do Alpha Pix. O motor de pixels permanece em C."""
+"""Interface desktop do OpenPix Studio. O motor de pixels permanece em C."""

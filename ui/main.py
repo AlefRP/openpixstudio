@@ -31,7 +31,7 @@ class FailureNotice(QObject):
     def _show(self, summary, path):
         where = f"\n\nDetalhes gravados em:\n{path}" if path else ""
         self.box = QMessageBox(QMessageBox.Icon.Warning, APP_NAME,
-                               "Ocorreu um erro interno. O Alpha Pix continua aberto; "
+                               "Ocorreu um erro interno. O OpenPix Studio continua aberto; "
                                f"salve seu trabalho com outro nome por segurança.{where}",
                                QMessageBox.StandardButton.Ok, self.parent_widget)
         self.box.setDetailedText(summary)
@@ -58,12 +58,12 @@ def main():
     parser.add_argument("--light", action="store_true")
     parser.add_argument("--fresh", action="store_true")
     parser.add_argument("--control", action="store_true",
-                        help="aceita alphapix-cli --bridge nesta execução (Preferências › Automação)")
+                        help="aceita openpixstudio-cli --bridge nesta execução (Preferências › Automação)")
     args = parser.parse_args()
     # QWidget::grab corrompe QOpenGLWidget com QPainter no Qt 6.12; a captura de
     # widgets usa o canvas CPU, salvo se o usuário escolheu outro modo.
-    if args.capture and not os.environ.get("ALPHAPIX_CANVAS"):
-        os.environ["ALPHAPIX_CANVAS"] = "software"
+    if args.capture and not os.environ.get("OPENPIXSTUDIO_CANVAS"):
+        os.environ["OPENPIXSTUDIO_CANVAS"] = "software"
     if sys.platform == "win32":
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_ID)
     app = QApplication.instance() or QApplication(sys.argv[:1])  # testes já têm uma

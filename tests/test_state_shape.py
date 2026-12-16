@@ -7,7 +7,7 @@ devolve None). Este teste monta um documento com todos os tipos de camada e de d
 canais, prévia de efeito, área de transferência, duas sessões) e compara a forma — o
 caminho de cada campo e o tipo dele — com `tests/golden/state-shape.txt`.
 
-Mudança intencional na forma: regere o arquivo com ALPHAPIX_UPDATE_GOLDEN=1, confira o
+Mudança intencional na forma: regere o arquivo com OPENPIXSTUDIO_UPDATE_GOLDEN=1, confira o
 diff e atualize quem lê o campo (ui/, ui/automation, especificacao/20).
 """
 
@@ -151,7 +151,7 @@ class StateShape(unittest.TestCase):
     def test_shape_matches_golden(self):
         lines = render(self.state, "state") + render(self.catalog, "catalog")
         text = "\n".join(lines) + "\n"
-        if os.environ.get("ALPHAPIX_UPDATE_GOLDEN") == "1":
+        if os.environ.get("OPENPIXSTUDIO_UPDATE_GOLDEN") == "1":
             GOLDEN.parent.mkdir(exist_ok=True)
             GOLDEN.write_text(text, encoding="utf-8", newline="\n")
         expected = GOLDEN.read_text(encoding="utf-8").splitlines()
@@ -159,7 +159,7 @@ class StateShape(unittest.TestCase):
         extra = sorted(set(lines) - set(expected))
         self.assertFalse(
             missing or extra,
-            "A forma do JSON mudou (ALPHAPIX_UPDATE_GOLDEN=1 regera, depois de atualizar quem lê):\n"
+            "A forma do JSON mudou (OPENPIXSTUDIO_UPDATE_GOLDEN=1 regera, depois de atualizar quem lê):\n"
             + "\n".join([f"  - {line}" for line in missing] + [f"  + {line}" for line in extra]))
 
     def test_detects_renamed_and_retyped_fields(self):

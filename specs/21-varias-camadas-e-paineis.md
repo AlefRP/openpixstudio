@@ -2,7 +2,7 @@
 
 Resto da leva 2 do mapa de lacunas: escolher várias camadas no painel Camadas, vincular camadas,
 mover/alinhar/distribuir/excluir juntas, e os painéis Navegador (com as leituras do Info) e
-Canais. A escolha é da sessão, não do documento; o vínculo é do documento e vai para o `.apx`.
+Canais. A escolha é da sessão, não do documento; o vínculo é do documento e vai para o `.opx`.
 
 **Procedência.** Conhecimento público **[P]** do comportamento comum de editores de imagem
 (Ctrl+clique e Shift+clique para escolher várias camadas, camadas vinculadas, alinhar e
@@ -34,7 +34,7 @@ foram de material aberto e de fichas derivadas para a automação). Nenhum códi
   (maior existente + 1); **Desvincular camadas** zera as escolhidas. Vínculo que fica com uma
   camada só é desfeito. Um estado ("Vincular camadas"/"Desvincular camadas"); pedido que não muda
   nada (já vinculadas, nenhuma vinculada) não entra no histórico.
-- `.apx`: bit de opção `APX_LAYER_LINKED` (2) seguido do número em `u32`. O arquivo só sobe para a
+- `.opx`: bit de opção `OPX_LAYER_LINKED` (2) seguido do número em `u32`. O arquivo só sobe para a
   versão 5 se alguma camada usar o recurso (como os extras de preenchimento da ficha 19); o bit é
   recusado em versões anteriores.
 
@@ -104,7 +104,7 @@ O estado ganhou `picked` e `link` por camada e `view.viewport_w/h`. Comandos nov
   Mover com vínculo e bloqueio; setas e arrasto do Mover num estado; arrasto interrompido devolvendo
   todas; alinhar à esquerda/direita/
   centro vertical, distribuir centros, recusa com menos camadas e com bloqueio; excluir escolhidas
-  com bloqueada e sem zerar o documento; `.apx` v5 com vínculo, ida e volta.
+  com bloqueada e sem zerar o documento; `.opx` v5 com vínculo, ida e volta.
 - Janela (`tests/test_multi_layers_ui.py`): Ctrl/Shift+clique e clique simples no painel; menus de
   vincular, alinhar, distribuir e desvincular; setas levando as vinculadas; excluir escolhidas e
   desfazer; menu de contexto mantendo a escolha; Navegador (zoom, centro, clique na miniatura, fora

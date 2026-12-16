@@ -1,4 +1,4 @@
-"""Sessão de automação: o motor do Alpha Pix sem janela, comandado por id.
+"""Sessão de automação: o motor do OpenPix Studio sem janela, comandado por id.
 
 Cada comando tem id estável (`doc.open`, `layer.new`, `effect.gaussian_blur`,
 `tool.stroke`…), rótulo em português, parâmetros descritos e conferidos e o estado
@@ -347,7 +347,7 @@ class AutomationSession:
             return
         if sys.platform not in ("win32", "darwin") and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")):
             os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-        self._gui = QGuiApplication(["alphapix-cli"])
+        self._gui = QGuiApplication(["openpixstudio-cli"])
         if not QFontDatabase.families() and sys.platform == "win32":  # offscreen no Windows não acha as fontes
             fonts = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
             for face in ("segoeui.ttf", "segoeuib.ttf", "segoeuii.ttf", "segoeuiz.ttf", "arial.ttf", "consola.ttf"):

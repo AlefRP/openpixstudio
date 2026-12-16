@@ -1,8 +1,8 @@
 /*
  * px_image.h — formatos de imagem: leitores e gravadores próprios (PCX, WBMP,
  * PNM/PAM/PFM, Radiance HDR, Pixar, Cineon/DPX, TIFF e PSD), os formatos do
- * stb_image / stb_image_write (PNG, JPEG, BMP, TGA e GIF) e o projeto .apx.
- * É o único módulo do Alpha Pix que conhece o stb.
+ * stb_image / stb_image_write (PNG, JPEG, BMP, TGA e GIF) e o projeto .opx.
+ * É o único módulo do OpenPix Studio que conhece o stb.
  */
 #ifndef PX_IMAGE_H
 #define PX_IMAGE_H
@@ -83,7 +83,7 @@ bool px_image_estimate(const PxDocument *d, const PxExportOptions *o, double *by
 bool px_image_export(const PxDocument *d, const char *path, int jpeg_quality, char *err, size_t err_size);
 bool px_image_is_export_path(const char *path);
 
-/* PNG em memória (usado pelo formato .apx). comp = 1 (cinza) ou 4 (RGBA).
+/* PNG em memória (usado pelo formato .opx). comp = 1 (cinza) ou 4 (RGBA).
  * A leitura devolve NULL para dados inválidos ou lados maiores que PX_MAX_DIM. */
 bool px_png_encode(const uint8_t *pixels, int w, int h, int comp, uint8_t **out, size_t *out_size);
 /* Devolve pixels com `comp` canais (libere com free()), ou NULL. */

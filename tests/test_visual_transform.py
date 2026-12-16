@@ -119,9 +119,9 @@ class VisualTransform(unittest.TestCase):
             self.assertFalse(self.window.save_document())
         self.assertTrue(self.transform.active)
         with tempfile.TemporaryDirectory(prefix="alpha-transform-") as directory:
-            path = str(Path(directory) / "transform.apx")
+            path = str(Path(directory) / "transform.opx")
             with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Apply), \
-                 patch.object(QFileDialog, "getSaveFileName", return_value=(path, "Projeto (*.apx)")):
+                 patch.object(QFileDialog, "getSaveFileName", return_value=(path, "Projeto (*.opx)")):
                 self.assertTrue(self.window.save_document())
             self.assertFalse(self.transform.active)
             self.assertEqual(self.pixels(), preview)

@@ -1,21 +1,21 @@
 # Línea de comandos
 
-Alpha Pix tiene una línea de comandos sin ventana, para guiones, canalizaciones y agentes de
+OpenPix Studio tiene una línea de comandos sin ventana, para guiones, canalizaciones y agentes de
 IA.
 
 === "Windows"
 
     ```powershell
-    .\alpha-pix-cli.cmd --help
+    .\open-pix-studio-cli.cmd --help
     ```
 
 === "Linux y macOS"
 
     ```sh
-    ./alpha-pix-cli.sh --help
+    ./open-pix-studio-cli.sh --help
     ```
 
-Desde las fuentes es `python -m ui.cli`; dentro del paquete, `alphapix-cli`.
+Desde las fuentes es `python -m ui.cli`; dentro del paquete, `openpixstudio-cli`.
 
 ## Subcomandos
 
@@ -35,25 +35,25 @@ Desde las fuentes es `python -m ui.cli`; dentro del paquete, `alphapix-cli`.
 Leer la estructura de un archivo:
 
 ```sh
-./alpha-pix-cli.sh info foto.apx
+./open-pix-studio-cli.sh info foto.opx
 ```
 
 Convertir entre formatos:
 
 ```sh
-./alpha-pix-cli.sh convert foto.psd --out foto.png
+./open-pix-studio-cli.sh convert foto.psd --out foto.png
 ```
 
 Ejecutar una secuencia grabada y guardar el resultado:
 
 ```sh
-./alpha-pix-cli.sh run foto.apx --script pasos.json --out export.png
+./open-pix-studio-cli.sh run foto.opx --script pasos.json --out export.png
 ```
 
 Aplicar los mismos pasos a una carpeta:
 
 ```sh
-./alpha-pix-cli.sh batch ./fotos --script pasos.json --format psd
+./open-pix-studio-cli.sh batch ./fotos --script pasos.json --format psd
 ```
 
 El formato del guion es el mismo JSON que escribe el panel **Acciones**: puede grabar la
@@ -63,7 +63,7 @@ secuencia en la ventana y repetirla desde una terminal.
 
 Con `--bridge`, los subcomandos `run`, `serve` y `mcp` editan la ventana que ya está abierta
 en lugar de crear un documento sin ventana. La ventana tiene que permitirlo antes: active
-*Preferencias › Automatización* o inicie la aplicación con `AlphaPix --control`.
+*Preferencias › Automatización* o inicie la aplicación con `OpenPixStudio --control`.
 
 ## Para agentes de IA
 

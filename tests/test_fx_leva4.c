@@ -1,9 +1,9 @@
 /*
  * test_fx_leva4.c — ajustes e filtros da leva 4 (especificacao/22): alcance
  * declarado, valores neutros, comportamento de cada família, efeito que lê a
- * seleção e o projeto .apx versão 6.
+ * seleção e o projeto .opx versão 6.
  *
- * `ctest -R alphapix_fx_leva4_tests`.
+ * `ctest -R openpixstudio_fx_leva4_tests`.
  */
 #include "test.h"
 
@@ -12,7 +12,7 @@
 
 #include "core/px_document.h"
 #include "core/px_effect.h"
-#include "io/px_apx.h"
+#include "io/px_opx.h"
 
 int g_checks = 0;
 int g_failures = 0;
@@ -398,7 +398,7 @@ static void test_stylize_and_other_filters(void) {
 }
 
 /* ---------------------------------------------------------------------------
- * Projeto .apx versão 6
+ * Projeto .opx versão 6
  * ------------------------------------------------------------------------- */
 
 static void test_apx_wide_adjustment(void) {
@@ -408,7 +408,7 @@ static void test_apx_wide_adjustment(void) {
     CHECK(px_doc_add_adjustment(d, &fx) >= 0);
     uint8_t *data = NULL;
     size_t size = 0;
-    CHECK(px_apx_encode(d, &data, &size) && data[4] == 3);
+    CHECK(px_opx_encode(d, &data, &size) && data[4] == 3);
     free(data);
 
     px_effect_init(&fx, PX_FX_CHANNEL_MIXER);
@@ -416,9 +416,9 @@ static void test_apx_wide_adjustment(void) {
     px_effect_set(&fx, "monochrome", 1);
     int index = px_doc_add_adjustment(d, &fx);
     CHECK(index >= 0);
-    CHECK(px_apx_encode(d, &data, &size) && data[4] == 6);
+    CHECK(px_opx_encode(d, &data, &size) && data[4] == 6);
     char err[256] = "";
-    PxDocument *r = px_apx_decode(data, size, err, sizeof err);
+    PxDocument *r = px_opx_decode(data, size, err, sizeof err);
     CHECK(r != NULL);
     if (r) {
         CHECK(r->layers[index].adjustment && px_effect_equal(r->layers[index].adjustment, d->layers[index].adjustment));
@@ -426,12 +426,12 @@ static void test_apx_wide_adjustment(void) {
         px_doc_free(r);
     }
     for (size_t cut = 0; cut < size; cut += 7) { /* truncado em qualquer ponto: recusa sem travar */
-        PxDocument *bad = px_apx_decode(data, cut, err, sizeof err);
+        PxDocument *bad = px_opx_decode(data, cut, err, sizeof err);
         CHECK(bad == NULL);
         if (bad) px_doc_free(bad);
     }
     data[4] = 7; /* versão mais nova que a do programa */
-    CHECK(px_apx_decode(data, size, err, sizeof err) == NULL);
+    CHECK(px_opx_decode(data, size, err, sizeof err) == NULL);
     free(data);
     px_doc_free(d);
 }
@@ -444,7 +444,7 @@ int main(void) {
     run_test("leva 4: Média usa a seleção", test_average_uses_selection);
     run_test("leva 4: ruído e desfoque", test_noise_and_blur_filters);
     run_test("leva 4: estilização, outros e vídeo", test_stylize_and_other_filters);
-    run_test("leva 4: .apx versão 6", test_apx_wide_adjustment);
+    run_test("leva 4: .opx versão 6", test_apx_wide_adjustment);
     printf("\n%d verificações, %d falhas\n", g_checks, g_failures);
     return g_failures ? 1 : 0;
 }

@@ -5,7 +5,7 @@
 ```text
 src/             motor C, E/S, operaciones del editor y la ABI
 ui/              paquete Qt: components/, dialogs/, features/ y coordinación
-assets/          marca Alpha Pix, iconos vectoriales de origen e imágenes del README
+assets/          marca OpenPix Studio, iconos vectoriales de origen e imágenes del README
 tests/           pruebas nativas y de integración con Qt
 tools/           preparación, compilación, ejecución, paquete y generación de recursos
 cmake/           funciones de compilación
@@ -16,7 +16,7 @@ website/         las páginas de este sitio
 
 ## Arquitectura modular
 
-Alpha Pix es un monolito modular: cada módulo solo depende de los que están por debajo, y
+OpenPix Studio es un monolito modular: cada módulo solo depende de los que están por debajo, y
 `tools/check_architecture.py` falla si un include o un import sube de nivel.
 
 ```text
@@ -46,7 +46,7 @@ Un solo comando lo verifica todo, igual en los tres sistemas:
 === "Linux y macOS"
 
     ```sh
-    tools/alphapix.sh check
+    tools/openpixstudio.sh check
     ```
 
 Cubre las fronteras entre módulos, una compilación con las advertencias como errores, las
@@ -68,11 +68,11 @@ Para ejecutar las partes por separado, cargue antes las rutas generadas:
     ```
 
 ```powershell
-ctest --test-dir $AlphaPixBuildDir --output-on-failure
+ctest --test-dir $OpenPixStudioBuildDir --output-on-failure
 ```
 
 ```powershell
-& $AlphaPixPython -B -m unittest discover -s tests -p "test_*.py"
+& $OpenPixStudioPython -B -m unittest discover -s tests -p "test_*.py"
 ```
 
 Un cambio debe verificar los casos que afecta: píxeles, transparencia, selección, bloqueo,
@@ -87,7 +87,7 @@ defecto), `install.pt.md` el portugués e `install.es.md` el español. Genérela
 vista previa con el conductor:
 
 ```sh
-python tools/alphapix.py docs --serve
+python tools/openpixstudio.py docs --serve
 ```
 
 La compilación ocurre fuera del árbol de fuentes, como todo archivo generado. Un push a `main`

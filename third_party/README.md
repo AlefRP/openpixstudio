@@ -10,7 +10,7 @@ versão e o SHA-256 aqui.
 | Lucide | 2026-11 (ícones) | github.com/lucide-icons/lucide | ISC (alguns ícones MIT/Feather) | ícones vetoriais das ferramentas e da interface |
 
 Os SVGs utilizados pelo Qt ficam em `assets/icons/`, junto à licença completa.
-A marca Alpha Pix é mantida em `assets/brand.svg` e `assets/brand-small.svg`.
+A marca OpenPix Studio é mantida em `assets/brand.svg` e `assets/brand-small.svg`.
 GLFW, Nuklear e o atlas de ícones do frontend C antigo foram retirados.
 
 O stb foi fixado num commit de setembro de 2026, anterior a uma série de mudanças em novembro
@@ -24,4 +24,4 @@ cbd5f0ad7a9cf4468affb36354a1d2338034f2c12473cf1a8e32053cb6914a05  stb/stb_image_
 ```
 
 No CMake, os includes destas bibliotecas entram como `SYSTEM` ([`CMakeLists.txt`](CMakeLists.txt)):
-os avisos rígidos do projeto valem só para o código do Alpha Pix.
+os avisos rígidos do projeto valem só para o código do OpenPix Studio.

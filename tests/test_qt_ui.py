@@ -97,8 +97,8 @@ class EditorIntegration(unittest.TestCase):
         self.engine.call("layer", 1, 1, 1, None)
         self.engine.call("layer", 1, 3, 0.6, None)
         expected = self.pixels()
-        with tempfile.TemporaryDirectory(prefix="alphapix-") as directory:
-            path = str(Path(directory) / "edição.apx")
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-") as directory:
+            path = str(Path(directory) / "edição.opx")
             self.assertEqual(self.engine.call("save", path, 0), 1)
             self.assertFalse(self.engine.state()["sessions"][0]["dirty"])
             self.engine.call("close", 0, 1)
@@ -716,20 +716,20 @@ class EditorIntegration(unittest.TestCase):
     def test_text_layer_is_editable_and_saved(self):
         from ui.features.text import put_text
 
-        spec = {"kind": "text", "text": "Alpha Pix", "family": "Segoe UI", "size": 24,
+        spec = {"kind": "text", "text": "OpenPix Studio", "family": "Segoe UI", "size": 24,
                 "bold": True, "italic": False, "color": "#ff0000", "align": 0}
         self.assertTrue(put_text(self.window, spec))
         doc = self.engine.state()["doc"]
         layer = doc["layers"][doc["active"]]
         self.assertTrue(layer["generated"])
-        self.assertEqual(self.engine.layer_source(doc["active"])["text"], "Alpha Pix")
+        self.assertEqual(self.engine.layer_source(doc["active"])["text"], "OpenPix Studio")
         spec["text"] = "Editado"
         self.assertTrue(put_text(self.window, spec, doc["active"], (layer["x"], layer["y"])))
         self.assertEqual(self.engine.layer_source(doc["active"])["text"], "Editado")
         history = self.engine.state()["doc"]["history"]
         self.assertEqual(history[-2:], ["Inserir texto", "Editar texto"])
-        with tempfile.TemporaryDirectory(prefix="alphapix-") as directory:
-            path = str(Path(directory) / "texto.apx")
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-") as directory:
+            path = str(Path(directory) / "texto.opx")
             self.assertEqual(self.engine.call("save", path, 0), 1)
             self.engine.call("close", 0, 1)
             self.assertEqual(self.engine.call("open", path), 1)
@@ -784,16 +784,16 @@ class EditorIntegration(unittest.TestCase):
         self.assertFalse(self.window.dock.isHidden())
 
     def test_native_image_export_then_project_save_keeps_source(self):
-        with tempfile.TemporaryDirectory(prefix="alphapix-") as directory:
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-") as directory:
             source = str(Path(directory) / "original.png")
             self.assertEqual(self.engine.call("save", source, 1), 1)
             original = Path(source).read_bytes()
             self.window.open_files([source])
-            project = str(Path(directory) / "projeto.apx")
+            project = str(Path(directory) / "projeto.opx")
             with patch.object(
                 QFileDialog,
                 "getSaveFileName",
-                return_value=(project, "Projeto Alpha Pix (*.apx)"),
+                return_value=(project, "Projeto OpenPix Studio (*.opx)"),
             ):
                 self.assertTrue(self.window.save_document())
             self.assertEqual(original, Path(source).read_bytes())
@@ -917,7 +917,7 @@ class EditorIntegration(unittest.TestCase):
         self.assertEqual(dialog.height_field.value(), 75)
         self.assertEqual(dialog.scale.currentText(), "Personalizada")
         options = dialog.options()
-        with tempfile.TemporaryDirectory(prefix="alphapix-") as directory:
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-") as directory:
             target = str(Path(directory) / "saída")
             with patch("ui.window.export_dialog", return_value=options), \
                     patch.object(QFileDialog, "getSaveFileName", return_value=(target, "JPG (*.jpg *.jpeg)")):
@@ -950,7 +950,7 @@ class EditorIntegration(unittest.TestCase):
         dialog._estimate()
         self.assertGreater(dialog.estimated, 0)
         dialog.deleteLater()
-        with tempfile.TemporaryDirectory(prefix="alphapix-") as directory:
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-") as directory:
             target = str(Path(directory) / "camadas")
             with patch("ui.window.export_dialog", return_value=options), \
                     patch.object(QFileDialog, "getSaveFileName", return_value=(target, "PSD (*.psd)")):
@@ -996,7 +996,7 @@ class EditorIntegration(unittest.TestCase):
         options = dialog.options()
         dialog.deleteLater()
         reference = self.pixels()
-        with tempfile.TemporaryDirectory(prefix="alphapix-") as directory:
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-") as directory:
             target = str(Path(directory) / "dezesseis")
             with patch("ui.window.export_dialog", return_value=options), \
                     patch.object(QFileDialog, "getSaveFileName", return_value=(target, "PNG (*.png)")):
@@ -1020,7 +1020,7 @@ class EditorIntegration(unittest.TestCase):
             image.setPixelColor(x, 0, QColor(*c))
         image.setColorSpace(QColorSpace(QColorSpace.NamedColorSpace.AdobeRgb))
         reference = image.convertedToColorSpace(QColorSpace(QColorSpace.NamedColorSpace.SRgb))
-        with tempfile.TemporaryDirectory(prefix="alphapix-") as directory:
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-") as directory:
             path = Path(directory) / "adobe.png"
             self.assertTrue(image.save(str(path)))
             self.window.open_files([str(path)])
@@ -1100,7 +1100,7 @@ class EditorIntegration(unittest.TestCase):
         with self.assertRaises(ValueError):
             clean_steps([{"id": "x", "extra": 1}])
 
-        with tempfile.TemporaryDirectory(prefix="alphapix-") as directory:
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-") as directory:
             exported = Path(directory) / "acao.json"
             dialog.export_path(index, exported)
             again = dialog.import_path(exported)
@@ -1125,7 +1125,7 @@ class EditorIntegration(unittest.TestCase):
         store = self.window.action_store
         index = store.add("Inverter", [{"id": "effect.invert", "params": {}}])
         history = list(self.engine.state()["doc"]["history"])
-        with tempfile.TemporaryDirectory(prefix="alphapix-") as directory:
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-") as directory:
             source, target = Path(directory) / "entrada", Path(directory) / "saída"
             source.mkdir()
             for name in ("a.png", "b.png"):
@@ -1209,7 +1209,7 @@ class EditorIntegration(unittest.TestCase):
         self.window.refresh()
         self.assertEqual(region(), before)
 
-        with tempfile.TemporaryDirectory(prefix="alphapix-") as directory:
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-") as directory:
             image = QImage(16, 12, QImage.Format.Format_RGBA8888)
             image.fill(QColor(0, 128, 255))
             source = Path(directory) / "novo.png"
@@ -1241,7 +1241,7 @@ class EditorIntegration(unittest.TestCase):
         invert = "TITLE \"Inverter\"\nLUT_3D_SIZE 2\n1 1 1\n0 1 1\n1 0 1\n0 0 1\n1 1 0\n0 1 0\n1 0 0\n0 0 0\n"
         action = self.window.registry.actions["image.color_lookup"]
         self.assertTrue(action.isEnabled())
-        with tempfile.TemporaryDirectory(prefix="alphapix-") as directory:
+        with tempfile.TemporaryDirectory(prefix="openpixstudio-") as directory:
             path = Path(directory) / "inverter.cube"
             path.write_text(invert, encoding="utf-8")
             before = self.pixels()

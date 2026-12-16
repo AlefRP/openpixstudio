@@ -2,7 +2,7 @@
 
 Contrato da leva 2 do mapa de lacunas, conferido em 17/11/2026. **[P]** indica
 comportamento público documentado de editores de imagem; **[A]** indica uma decisão
-própria do Alpha Pix. Implementação independente em C11/Qt; material de análise não
+própria do OpenPix Studio. Implementação independente em C11/Qt; material de análise não
 participa de build, testes ou distribuição.
 
 ## Máscara de recorte
@@ -91,7 +91,7 @@ participa de build, testes ou distribuição.
 
 ## Arquivo
 
-- **[A]** Recorte, preenchimento, guias e canais exigem o `.apx` versão 4
+- **[A]** Recorte, preenchimento, guias e canais exigem o `.opx` versão 4
   ([ficha 09](09-formatos-de-arquivo.md)). Documentos sem eles continuam gravados na menor
   versão capaz de representá-los.
 - **[A]** Arquivo → Abrir recentes (10 últimos, nas preferências), Salvar uma cópia…

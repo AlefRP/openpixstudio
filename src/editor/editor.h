@@ -235,7 +235,7 @@ bool editor_export_with(Editor *ed, const char *path, const PxExportOptions *opt
 bool editor_export_estimate(const Editor *ed, const PxExportOptions *options, double *bytes);
 /* Grava o projeto em outro arquivo sem trocar o caminho nem o estado "modificado" do documento. */
 bool editor_save_copy_path(Editor *ed, const char *path);
-/* Recuperação (especificacao/19): cópia .apx da sessão `index` sem mensagens nem mudança
+/* Recuperação (especificacao/19): cópia .opx da sessão `index` sem mensagens nem mudança
  * de caminho; false durante um gesto ou uma prévia, ou se a gravação falhar. */
 bool editor_save_recovery(Editor *ed, int index, const char *path);
 /* Abre a cópia de recuperação como documento alterado, com o caminho original (NULL ou

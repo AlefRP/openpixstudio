@@ -22,7 +22,7 @@ typedef struct Session {
     uint32_t id; /* único durante a execução (caches da interface usam como chave) */
     PxDocument *doc;
     PxHistory history;
-    char path[SESSION_PATH_MAX]; /* projeto .apx; vazio = ainda não salvo como projeto */
+    char path[SESSION_PATH_MAX]; /* projeto .opx; vazio = ainda não salvo como projeto */
     char name[SESSION_NAME_MAX];
     uint32_t saved_serial; /* estado do histórico na última gravação */
     View view;

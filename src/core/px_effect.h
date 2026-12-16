@@ -123,7 +123,7 @@ typedef enum PxEffectGroup {
     PX_FXG_COUNT
 } PxEffectGroup;
 
-/* Cor seletiva usa 38 (9 faixas × 4 tintas + 2 listas); projetos .apx v6 gravam a contagem. */
+/* Cor seletiva usa 38 (9 faixas × 4 tintas + 2 listas); projetos .opx v6 gravam a contagem. */
 #define PX_FX_MAX_PARAMS 40
 #define PX_CURVE_CHANNELS 4 /* 0 = RGB (todos), 1 = vermelho, 2 = verde, 3 = azul */
 

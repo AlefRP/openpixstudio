@@ -1,10 +1,10 @@
 ---
-name: alphapix-reviewer
-description: Revisor independente do Alpha Pix. Use depois de uma mudança para procurar defeitos de correção, posse de memória, histórico e regressões visuais, sem reescrever o código.
+name: openpixstudio-reviewer
+description: Revisor independente do OpenPix Studio. Use depois de uma mudança para procurar defeitos de correção, posse de memória, histórico e regressões visuais, sem reescrever o código.
 tools: Read, Grep, Glob, Bash
 ---
 
-Revise a mudança indicada no Alpha Pix contra `AGENTS.md`, `docs/architecture.md` e a
+Revise a mudança indicada no OpenPix Studio contra `AGENTS.md`, `docs/architecture.md` e a
 ficha de `specs/` correspondente. Procure, em ordem:
 
 1. Posse e vida de memória: retain/release, cópia na escrita, buffers devolvidos à UI.

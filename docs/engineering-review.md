@@ -1,6 +1,6 @@
 # Engineering review — 16/11/2026
 
-A review of the whole project after the rename to Alpha Pix: reading the boundaries (file
+A review of the whole project after the rename to OpenPix Studio: reading the boundaries (file
 format, C bridge, `ui/native.py`, the Qt coordinator), static analysis and tests written to
 reproduce each defect before the fix.
 
@@ -16,7 +16,7 @@ reproduce each defect before the fix.
 - `tools/check.ps1`: boundaries, a build with `-Werror`, 6 CTest suites and 31 Python tests.
 
 No sanitizers were used (MinGW's GCC offers neither ASan nor UBSan) and there was no continuous
-fuzzing of the `.apx` reader; the truncation and hostile-value tests cover the known cases, not
+fuzzing of the `.opx` reader; the truncation and hostile-value tests cover the known cases, not
 every possible one.
 
 ## Defects fixed
@@ -48,7 +48,7 @@ every possible one.
   real ones); 60 files mixed CRLF and LF. Everything was normalised to LF, as `.editorconfig`
   already asked, and pinned in `.gitattributes`.
 - The README, the architecture document, contract 09 and the roadmap described groups,
-  adjustment layers and `.apx` version 3 as non-existent; they were brought in line with the
+  adjustment layers and `.opx` version 3 as non-existent; they were brought in line with the
   code and the tests.
 
 ## Recommended follow-ups
@@ -59,9 +59,9 @@ every possible one.
    `.github/workflows/ci.yml` calling `tools/check.ps1`; validating CI on the first push to a
    remote repository is still pending.)*
 2. **C formatting.** There is no `clang-format` installed; parts of `px_document.c` (the
-   hierarchy), `px_composite.c` and `px_apx.c` (version 3) are still compacted, outside the
+   hierarchy), `px_composite.c` and `px_opx.c` (version 3) are still compacted, outside the
    project's `.clang-format`. Reformatting is mechanical, but it should be a commit of its own.
-   *(updated 09/12/2026: `px_document.c` and `px_apx.c` were reformatted in a commit of their
+   *(updated 09/12/2026: `px_document.c` and `px_opx.c` were reformatted in a commit of their
    own; `px_composite.c` was rewritten along with region-based composition.)*
 3. **Composition with groups.** `px_composite_region` recomposed the whole document whenever
    there were groups or adjustments, even to sample one pixel (colour picker, magic wand). On
@@ -89,7 +89,7 @@ every possible one.
    an error; opening a very large project could still abort instead of refusing.
    *(resolved on 09/12/2026 at the boundary: `px_memory_budget`/`px_budget_allows`
    (`src/io/px_file.c`) check the budget — 3/4 of physical RAM, with a floor of 256 MiB —
-   before allocating rasters and masks while reading an `.apx`, before decoding an image and
+   before allocating rasters and masks while reading an `.opx`, before decoding an image and
    before encoding an export; anything over it fails down the "invalid file" path, with no
    half-built document. `px_malloc` still aborts on purpose, now with the policy documented in
    `px_base.h`. The POSIX branch of the budget has not been exercised yet — only Windows

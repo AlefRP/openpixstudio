@@ -55,7 +55,7 @@ uma região é igual ao recorte da composição do documento inteiro (teste com 
 | Mesclar | mesclar abaixo e mesclar visíveis rasterizam os estilos envolvidos antes; o resultado é o que se via (teste com folga 1) |
 | Estrutura | um estilo ativo faz o documento “ter estrutura” (`px_doc_has_structure`): a tela recompõe pelo motor, com o halo do estilo, em vez do atalho de camada única |
 
-## Arquivo `.apx` v7
+## Arquivo `.opx` v7
 
 | Item | Regra |
 | --- | --- |

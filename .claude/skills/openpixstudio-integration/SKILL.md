@@ -1,9 +1,9 @@
 ---
-name: alphapix-integration
-description: Integra mudanças entre motor C, ABI, interface Qt e projeto .apx do Alpha Pix; verifica build, compatibilidade, empacotamento e fronteiras modulares. Use para alterações que atravessam essas camadas.
+name: openpixstudio-integration
+description: Integra mudanças entre motor C, ABI, interface Qt e projeto .opx do OpenPix Studio; verifica build, compatibilidade, empacotamento e fronteiras modulares. Use para alterações que atravessam essas camadas.
 ---
 
-# Integração do Alpha Pix
+# Integração do OpenPix Studio
 
 Leia `AGENTS.md` e `docs/architecture.md` do checkout ativo. Não presuma um caminho
 fixo nem copie um pacote antigo para validar fontes novas.

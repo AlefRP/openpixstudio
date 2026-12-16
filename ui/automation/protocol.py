@@ -124,7 +124,7 @@ def parse_request(raw):
 
 def respond(session, raw):
     """Uma linha de pedido do `serve` → (resposta, fim?). Também usado pela janela aberta
-    (ui/features/control.py), que fala o mesmo protocolo com `alphapix-cli --bridge`."""
+    (ui/features/control.py), que fala o mesmo protocolo com `openpixstudio-cli --bridge`."""
     request_id = None
     try:
         request_id, method, params = parse_request(raw)
@@ -145,7 +145,7 @@ def internal_error(where):
     exc_type, exc, tb = sys.exc_info()
     path = crashlog.record(exc_type, exc, tb, where)
     where_logged = f"; detalhes em {path}" if path else ""
-    return f"erro interno do Alpha Pix ({exc_type.__name__}: {exc}){where_logged}"
+    return f"erro interno do OpenPix Studio ({exc_type.__name__}: {exc}){where_logged}"
 
 
 def serve(session, source, sink):
@@ -264,7 +264,7 @@ def _mcp_result(session, method, params):
         asked = params.get("protocolVersion")
         version = asked if asked in MCP_VERSIONS else MCP_VERSIONS[0]
         return {"protocolVersion": version, "capabilities": {"tools": {"listChanged": False}},
-                "serverInfo": {"name": "alphapix", "title": APP_NAME, "version": APP_VERSION},
+                "serverInfo": {"name": "openpixstudio", "title": APP_NAME, "version": APP_VERSION},
                 "instructions": INSTRUCTIONS}
     if method == "ping":
         return {}

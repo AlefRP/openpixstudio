@@ -2,13 +2,13 @@
 
 ## Proyectos
 
-Los proyectos de Alpha Pix usan la extensión `.apx` y se escriben de forma **atómica**: un
+Los proyectos de OpenPix Studio usan la extensión `.opx` y se escriben de forma **atómica**: un
 fallo al guardar nunca destruye el archivo anterior. El formato tiene versiones — la 2 añadió
 máscaras y texto, la 3 grupos y ajustes, la 4 recorte, capas de relleno, guías y canales, la 5
 bibliotecas y degradados, la 6 ajustes con más de ocho parámetros, la 7 estilos de capa, la 8
 trazados de forma y la 9 objetos inteligentes.
 
-Los proyectos `.phx` antiguos siguen abriéndose y se guardan como `.apx`.
+Los proyectos `.phx` antiguos siguen abriéndose y se guardan como `.opx`.
 
 ## Importar
 
@@ -39,7 +39,7 @@ píxeles — el archivo no lleva el origen editable. Los estilos de capa se inte
 de los píxeles, lo que deja intacto el documento abierto. Las capas de ajuste quedan fuera, ya
 que la composición ya muestra su efecto.
 
-Guardar en PSD es **exportar**: el proyecto `.apx` sigue siendo el formato completo y el
+Guardar en PSD es **exportar**: el proyecto `.opx` sigue siendo el formato completo y el
 documento no pasa a apuntar al `.psd`.
 
 ## Color

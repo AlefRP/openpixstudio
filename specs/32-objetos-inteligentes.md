@@ -2,7 +2,7 @@
 
 Leva 7, parte B, do mapa de lacunas. Escalar, girar e distorcer uma camada várias vezes sem
 perder qualidade, porque cada transformação parte do conteúdo original. Decisão própria
-**[A]**, sobre a transformação por quatro cantos (ficha 17) e o formato `.apx` (ficha 09).
+**[A]**, sobre a transformação por quatro cantos (ficha 17) e o formato `.opx` (ficha 09).
 
 ## Modelo **[A]**
 
@@ -55,7 +55,7 @@ versão: `qx_layer_to_smart`, `qx_smart_replace(path)`, `qx_smart_export(path)`.
 
 ## Arquivo
 
-`.apx` versão 9 ([ficha 09](09-formatos-de-arquivo.md)): depois dos campos da versão 8, um
+`.opx` versão 9 ([ficha 09](09-formatos-de-arquivo.md)): depois dos campos da versão 8, um
 `u8` por camada diz se há objeto inteligente; se houver, os 8 cantos em `f64`, largura e altura
 do original (`u32`) e o original em PNG. A leitura confere cantos finitos dentro da faixa,
 dimensões até 20000, orçamento de memória e que a camada seja de pixels sem texto. Projetos sem
@@ -70,7 +70,7 @@ inteligente vai como camada de pixels (contado no relatório).
 | `src/core/px_document.c` | cópia/liberação, impressão digital, cortar, tamanho da imagem, girar, espelhar, estrutura válida |
 | `src/editor/edit_transform.c` | ramo do objeto inteligente na transformação por diálogo e por cantos (e na prévia) |
 | `src/editor/edit_smart.*`, `editor_files.c` | converter, substituir (do arquivo) e exportar; recusas e histórico |
-| `src/io/px_apx.c`, `src/io/px_psd.c` | versão 9; relatório do PSD |
+| `src/io/px_opx.c`, `src/io/px_psd.c` | versão 9; relatório do PSD |
 | `src/bridge/bridge_document.c`, `bridge_state.c` | ABI e estado |
 | `ui/features/smart_objects.py` | menus, diálogos de arquivo e gravação nas ações |
 
@@ -81,7 +81,7 @@ inteligente vai como camada de pixels (contado no relatório).
   rotação com lados e ângulo conferidos, perspectiva com máscara, quadrilátero cruzado e
   bloqueio sem mudança, prévia sem mudar o documento (e com a máscara na identidade), tamanho da imagem 50 % e de volta
   idêntico, giro e espelho iguais à geração, cortar sem perder conteúdo, rasterizar, duplicar
-  compartilhando, substituir centrado, `.apx` v9 ida e volta exata (cantos em `f64`) e arquivo
+  compartilhando, substituir centrado, `.opx` v9 ida e volta exata (cantos em `f64`) e arquivo
   truncado recusado.
 - `tests/test_qt_ui.py::test_smart_object_convert_transform_replace_export`: menu, selo,
   ações habilitadas, um quarto e volta pelos cantos com a região idêntica, substituir

@@ -40,7 +40,7 @@ UI_LEVELS = {
     "ui.features": 4,
     "ui.window": 5,
     "ui.main": 6,
-    "ui.cli": 6,  # entrada da linha de comando (alphapix-cli)
+    "ui.cli": 6,  # entrada da linha de comando (openpixstudio-cli)
     "ui.installer": 6,  # programa à parte: reaproveita marca, tema e barra de título
     "ui.__main__": 6,
 }

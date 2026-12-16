@@ -3,7 +3,7 @@
  * palavras desconhecidas, erros com a linha), consulta trilinear, aplicação na camada com
  * intensidade, seleção e bloqueio, e a operação do editor com um estado no histórico.
  *
- * `ctest -R alphapix_lut_tests`.
+ * `ctest -R openpixstudio_lut_tests`.
  */
 #include "test.h"
 

@@ -1,7 +1,7 @@
 # Install
 
-Alpha Pix runs on **Windows**, **Linux** and **macOS**. The logic to prepare, build, run and
-package is the same on all three (`tools/alphapix.py`); each system only has the wrapper that
+OpenPix Studio runs on **Windows**, **Linux** and **macOS**. The logic to prepare, build, run and
+package is the same on all three (`tools/openpixstudio.py`); each system only has the wrapper that
 finds Python and forwards the arguments.
 
 ## Packages
@@ -10,17 +10,17 @@ Each system gets its own format:
 
 | System | What you get |
 | --- | --- |
-| Windows | `AlphaPix.exe` plus an `_internal` folder (Python and Qt), and a `.zip`. There is also an installer: `AlphaPix-Setup-<version>.exe` |
-| Linux | The same folder with `alphapix.desktop`, an icon and `instalar.sh`, packed as `.tar.gz` |
-| macOS | `AlphaPix.app` inside a `.dmg` with a shortcut to `/Applications` |
+| Windows | `OpenPixStudio.exe` plus an `_internal` folder (Python and Qt), and a `.zip`. There is also an installer: `OpenPixStudio-Setup-<version>.exe` |
+| Linux | The same folder with `openpixstudio.desktop`, an icon and `instalar.sh`, packed as `.tar.gz` |
+| macOS | `OpenPixStudio.app` inside a `.dmg` with a shortcut to `/Applications` |
 
 The executable has to stay next to its `_internal` folder.
 
 ### The Windows installer
 
-The installer writes to `C:\Program Files\Alpha Pix` for every user (it asks for
-administrator rights) or to `%LOCALAPPDATA%\Programs\Alpha Pix` for you alone (no
-administrator). It creates shortcuts, associates `.apx` and shows up under *Installed apps*.
+The installer writes to `C:\Program Files\OpenPix Studio` for every user (it asks for
+administrator rights) or to `%LOCALAPPDATA%\Programs\OpenPix Studio` for you alone (no
+administrator). It creates shortcuts, associates `.opx` and shows up under *Installed apps*.
 Opened again, it offers **Update** or **Uninstall**. It also accepts `--silent`,
 `--target <folder>` and `--all-users`.
 
@@ -41,25 +41,25 @@ are vendored in `third_party`.
     ```
 
     ```powershell
-    .\alpha-pix.cmd
+    .\open-pix-studio.cmd
     ```
 
 === "Linux and macOS"
 
     ```sh
-    tools/alphapix.sh setup
+    tools/openpixstudio.sh setup
     ```
 
     ```sh
-    ./alpha-pix.sh
+    ./open-pix-studio.sh
     ```
 
-`alpha-pix.cmd` and `./alpha-pix.sh` are the development launcher: they rebuild the engine and
+`open-pix-studio.cmd` and `./open-pix-studio.sh` are the development launcher: they rebuild the engine and
 run from the sources, so you never open a stale package after a code change. Every script in
-the repository root comes in a pair — `alpha-pix-cli.cmd` and `./alpha-pix-cli.sh` for the
+the repository root comes in a pair — `open-pix-studio-cli.cmd` and `./open-pix-studio-cli.sh` for the
 command line, `build-installer.cmd` and `./build-package.sh` for what you install. General
-commands go through the conductor: `tools/alphapix.ps1 <command>` on Windows,
-`tools/alphapix.sh <command>` elsewhere; `--help` lists them all.
+commands go through the conductor: `tools/openpixstudio.ps1 <command>` on Windows,
+`tools/openpixstudio.sh <command>` elsewhere; `--help` lists them all.
 
 ### Build the packages yourself
 
@@ -76,12 +76,12 @@ commands go through the conductor: `tools/alphapix.ps1 <command>` on Windows,
     ```
 
 The Windows installer is built with `.\build-installer.cmd`, which writes
-`dist\AlphaPix-Setup-<version>.exe`.
+`dist\OpenPixStudio-Setup-<version>.exe`.
 
 !!! note "Where generated files go"
 
     Builds, the Python environment, packages, rasterised icons and screenshots are created
-    under `%LOCALAPPDATA%/AlphaPix/workspaces/<project-id>` on Windows,
-    `~/Library/Caches/AlphaPix/...` on macOS and `$XDG_CACHE_HOME/AlphaPix/...` on Linux —
+    under `%LOCALAPPDATA%/OpenPixStudio/workspaces/<project-id>` on Windows,
+    `~/Library/Caches/OpenPixStudio/...` on macOS and `$XDG_CACHE_HOME/OpenPixStudio/...` on Linux —
     always **outside the source tree**. The only exception is the final installer, in
-    `dist/`. `ALPHAPIX_WORK_DIR` picks another external area.
+    `dist/`. `OPENPIXSTUDIO_WORK_DIR` picks another external area.

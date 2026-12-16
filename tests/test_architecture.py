@@ -12,7 +12,7 @@ import check_architecture  # noqa: E402
 
 def tree(files):
     """Cria uma árvore mínima (src/ e ui/) com os arquivos dados e devolve as violações."""
-    with tempfile.TemporaryDirectory(prefix="alphapix-arch-") as directory:
+    with tempfile.TemporaryDirectory(prefix="openpixstudio-arch-") as directory:
         root = Path(directory)
         for layer in check_architecture.ALLOWED:
             (root / "src" / layer).mkdir(parents=True)

@@ -1,20 +1,20 @@
 # Linha de comando
 
-O Alpha Pix tem uma linha de comando sem janela, para scripts, pipelines e agentes de IA.
+O OpenPix Studio tem uma linha de comando sem janela, para scripts, pipelines e agentes de IA.
 
 === "Windows"
 
     ```powershell
-    .\alpha-pix-cli.cmd --help
+    .\open-pix-studio-cli.cmd --help
     ```
 
 === "Linux e macOS"
 
     ```sh
-    ./alpha-pix-cli.sh --help
+    ./open-pix-studio-cli.sh --help
     ```
 
-A partir das fontes é `python -m ui.cli`; dentro do pacote, `alphapix-cli`.
+A partir das fontes é `python -m ui.cli`; dentro do pacote, `openpixstudio-cli`.
 
 ## Subcomandos
 
@@ -34,25 +34,25 @@ A partir das fontes é `python -m ui.cli`; dentro do pacote, `alphapix-cli`.
 Ler a estrutura de um arquivo:
 
 ```sh
-./alpha-pix-cli.sh info foto.apx
+./open-pix-studio-cli.sh info foto.opx
 ```
 
 Converter entre formatos:
 
 ```sh
-./alpha-pix-cli.sh convert foto.psd --out foto.png
+./open-pix-studio-cli.sh convert foto.psd --out foto.png
 ```
 
 Executar uma sequência gravada e salvar o resultado:
 
 ```sh
-./alpha-pix-cli.sh run foto.apx --script passos.json --out export.png
+./open-pix-studio-cli.sh run foto.opx --script passos.json --out export.png
 ```
 
 Aplicar os mesmos passos a uma pasta:
 
 ```sh
-./alpha-pix-cli.sh batch ./fotos --script passos.json --format psd
+./open-pix-studio-cli.sh batch ./fotos --script passos.json --format psd
 ```
 
 O formato do roteiro é o mesmo JSON que o painel **Ações** grava: dá para gravar a sequência
@@ -62,7 +62,7 @@ na janela e repeti-la num terminal.
 
 Com `--bridge`, os subcomandos `run`, `serve` e `mcp` editam a janela que já está aberta em
 vez de criar um documento sem janela. A janela precisa permitir antes: ligue
-*Preferências › Automação* ou inicie o programa com `AlphaPix --control`.
+*Preferências › Automação* ou inicie o programa com `OpenPixStudio --control`.
 
 ## Para agentes de IA
 

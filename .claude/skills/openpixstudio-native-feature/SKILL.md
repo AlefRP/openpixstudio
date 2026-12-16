@@ -1,9 +1,9 @@
 ---
-name: alphapix-native-feature
-description: Implementa ou revisa recursos do motor C11 do Alpha Pix (pixels, efeitos, ferramentas, camadas, histórico, formato .apx) e a ABI usada pela interface Qt. Use para trabalho em src/core, src/editor, src/io ou src/bridge do Alpha Pix.
+name: openpixstudio-native-feature
+description: Implementa ou revisa recursos do motor C11 do OpenPix Studio (pixels, efeitos, ferramentas, camadas, histórico, formato .opx) e a ABI usada pela interface Qt. Use para trabalho em src/core, src/editor, src/io ou src/bridge do OpenPix Studio.
 ---
 
-# Recursos nativos do Alpha Pix
+# Recursos nativos do OpenPix Studio
 
 Leia `AGENTS.md`, `docs/architecture.md` e a ficha de `especificacao/` do assunto.
 
@@ -14,7 +14,7 @@ Leia `AGENTS.md`, `docs/architecture.md` e a ficha de `especificacao/` do assunt
 | Ajuste ou filtro | função + `PxEffectInfo` num `src/core/fx/fx_*.c`; valor em `PxEffectKind` (`px_effect.h`); linha na tabela de `px_effect.c`. Menus e diálogo saem do catálogo sozinhos. |
 | Operação de documento | algoritmo em `src/core`; validação + histórico em `src/editor/edit_*.c`; adaptador curto em `src/bridge/bridge_*.c`; assinatura em `ui/native.py`. |
 | Ferramenta de gesto | `src/editor/tools/tool_*.c` com `ToolOps`; linha em `tool_registry.c`; ID novo só no fim do enum. |
-| Dado persistente | `.apx` versionado em `src/io/px_apx.c` (grave a versão mais antiga que representa o documento) + teste de ida e volta e de truncamento. |
+| Dado persistente | `.opx` versionado em `src/io/px_opx.c` (grave a versão mais antiga que representa o documento) + teste de ida e volta e de truncamento. |
 
 ## Regras
 
@@ -37,7 +37,7 @@ Leia `AGENTS.md`, `docs/architecture.md` e a ficha de `especificacao/` do assunt
 
 Teste o comportamento: pixels/alfa exatos quando definidos, seleção, bloqueio,
 offsets, desfazer/refazer, cancelamento, falha sem efeito e arquivo.
-Núcleo puro: `tests/test_core_fx.c`; editor e `.apx`: `tests/test_layer_ops.c`.
+Núcleo puro: `tests/test_core_fx.c`; editor e `.opx`: `tests/test_layer_ops.c`.
 Para grupos/ajustes, cubra ordem, visibilidade, opacidade, máscara, ciclos de pais,
 cópia de subárvore e efeitos restritos ao grupo. Cache regional precisa considerar
 ajustes que dependem da imagem inteira; pixels corretos no core não bastam se o
@@ -45,7 +45,7 @@ cache da ponte ficar desatualizado. Consulte a ficha de camadas estruturadas.
 
 ```powershell
 . .\tools\workspace-paths.ps1
-cmake --build $AlphaPixBuildDir; ctest --test-dir $AlphaPixBuildDir --output-on-failure
+cmake --build $OpenPixStudioBuildDir; ctest --test-dir $OpenPixStudioBuildDir --output-on-failure
 ```
 
 `knowledge-base/` é pesquisa isolada: nunca é entrada de código, build ou teste.

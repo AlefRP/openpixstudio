@@ -1,6 +1,6 @@
 # Windows, Linux and macOS
 
-Alpha Pix is a desktop application for all three systems. The C11 engine has always been
+OpenPix Studio is a desktop application for all three systems. The C11 engine has always been
 portable (only `src/io/px_file.c` and `src/bridge/bridge_gpu.c` have per-system branches); what
 differed from one to the next was the shell: scripts, window and package. This document
 gathers what each system does, why, and **what was verified where**.
@@ -8,18 +8,18 @@ gathers what each system does, why, and **what was verified where**.
 ## One conductor, thin wrappers
 
 All the logic to prepare, build, run, check and package lives in
-[`tools/alphapix.py`](../tools/alphapix.py), which runs on the system Python and depends on
+[`tools/openpixstudio.py`](../tools/openpixstudio.py), which runs on the system Python and depends on
 nothing (it is the one that creates the virtual environment). Each system's scripts only find
 Python and forward the arguments:
 
 | System | Entry points | Wrappers |
 | --- | --- | --- |
-| Windows | `alpha-pix.cmd`, `alpha-pix-cli.cmd`, `build-installer.cmd` | `tools/alphapix.ps1` and the `tools/*-ui.ps1` |
-| Linux and macOS | `./alpha-pix.sh`, `./alpha-pix-cli.sh`, `./build-package.sh` | `tools/alphapix.sh` |
+| Windows | `open-pix-studio.cmd`, `open-pix-studio-cli.cmd`, `build-installer.cmd` | `tools/openpixstudio.ps1` and the `tools/*-ui.ps1` |
+| Linux and macOS | `./open-pix-studio.sh`, `./open-pix-studio-cli.sh`, `./build-package.sh` | `tools/openpixstudio.sh` |
 
 In the root, every task has the same pair on both sides — open, command line and build the
 package — and all of them call the conductor. The general commands (`setup`, `check`, `bench`,
-`paths`) go through `tools/alphapix.ps1 <command>` or `tools/alphapix.sh <command>`, with no
+`paths`) go through `tools/openpixstudio.ps1 <command>` or `tools/openpixstudio.sh <command>`, with no
 script of their own in the root. The counterpart of `build-installer.cmd` is
 `build-package.sh`: on Windows it produces an installation wizard, elsewhere the native
 package, which is how software is installed there.
@@ -33,17 +33,17 @@ failure.
 
 | What | Windows | Linux and macOS |
 | --- | --- | --- |
-| Prepare | `powershell -ExecutionPolicy Bypass -File tools/setup-ui.ps1` | `tools/alphapix.sh setup` |
-| Run | `.\alpha-pix.cmd` | `./alpha-pix.sh` |
-| Command line | `alpha-pix-cli.cmd --help` | `./alpha-pix-cli.sh --help` |
-| Check everything | `powershell -ExecutionPolicy Bypass -File tools/check.ps1` | `tools/alphapix.sh check` |
+| Prepare | `powershell -ExecutionPolicy Bypass -File tools/setup-ui.ps1` | `tools/openpixstudio.sh setup` |
+| Run | `.\open-pix-studio.cmd` | `./open-pix-studio.sh` |
+| Command line | `open-pix-studio-cli.cmd --help` | `./open-pix-studio-cli.sh --help` |
+| Check everything | `powershell -ExecutionPolicy Bypass -File tools/check.ps1` | `tools/openpixstudio.sh check` |
 | Package | `powershell -ExecutionPolicy Bypass -File tools/package-ui.ps1` | `./build-package.sh` |
-| Benchmark | `powershell -ExecutionPolicy Bypass -File tools/bench.ps1` | `tools/alphapix.sh bench` |
+| Benchmark | `powershell -ExecutionPolicy Bypass -File tools/bench.ps1` | `tools/openpixstudio.sh bench` |
 | Installer | `.\build-installer.cmd` | — (the native package is the installation) |
 | Generated paths | `. .\tools\workspace-paths.ps1` | `. tools/workspace-paths.sh` |
-| Documentation site | `python tools/alphapix.py docs` | `tools/alphapix.sh docs` |
+| Documentation site | `python tools/openpixstudio.py docs` | `tools/openpixstudio.sh docs` |
 
-`python tools/alphapix.py --help` lists everything; both sides call the same program.
+`python tools/openpixstudio.py --help` lists everything; both sides call the same program.
 
 ## The external area
 
@@ -52,17 +52,17 @@ tree**, in one folder per project (`ui/paths.py` and the conductor compute the s
 
 | System | Base |
 | --- | --- |
-| Windows | `%LOCALAPPDATA%/AlphaPix/workspaces/<key>` |
-| macOS | `~/Library/Caches/AlphaPix/workspaces/<key>` |
-| Linux | `$XDG_CACHE_HOME` (or `~/.cache`) `/AlphaPix/workspaces/<key>` |
+| Windows | `%LOCALAPPDATA%/OpenPixStudio/workspaces/<key>` |
+| macOS | `~/Library/Caches/OpenPixStudio/workspaces/<key>` |
+| Linux | `$XDG_CACHE_HOME` (or `~/.cache`) `/OpenPixStudio/workspaces/<key>` |
 
-`ALPHAPIX_WORK_DIR` changes the folder. Crash logs and the automation control file follow each
+`OPENPIXSTUDIO_WORK_DIR` changes the folder. Crash logs and the automation control file follow each
 system's own convention (`ui/paths.py`).
 
 ## Building the engine
 
 Ninja on every system: it is a single-configuration generator, and the library comes out at
-`build/src/bridge/alphapix_native.{dll,so,dylib}`, which is where `ui/paths.py` looks for it.
+`build/src/bridge/openpixstudio_native.{dll,so,dylib}`, which is where `ui/paths.py` looks for it.
 Without Ninja the conductor falls back to the default generator on Linux and macOS (Make, also
 single-configuration); on Windows it stops and asks for Ninja, because the Visual Studio
 generator would change that path.
@@ -106,17 +106,17 @@ whatever fontconfig chooses — pinning a family there would override the user's
 
 | System | Output |
 | --- | --- |
-| Windows | `desktop/AlphaPix/` (`AlphaPix.exe` + `alphapix-cli.exe` + `_internal`) and `artifacts/AlphaPix-<version>-windows-<arch>.zip` |
-| Linux | `desktop/AlphaPix/` with `alphapix.desktop`, an icon and `instalar.sh`, and `artifacts/AlphaPix-<version>-linux-<arch>.tar.gz` |
-| macOS | `desktop/AlphaPix.app` and `artifacts/AlphaPix-<version>-macos-<arch>.dmg` (with a shortcut to `/Applications`) |
+| Windows | `desktop/OpenPixStudio/` (`OpenPixStudio.exe` + `openpixstudio-cli.exe` + `_internal`) and `artifacts/OpenPixStudio-<version>-windows-<arch>.zip` |
+| Linux | `desktop/OpenPixStudio/` with `openpixstudio.desktop`, an icon and `instalar.sh`, and `artifacts/OpenPixStudio-<version>-linux-<arch>.tar.gz` |
+| macOS | `desktop/OpenPixStudio.app` and `artifacts/OpenPixStudio-<version>-macos-<arch>.dmg` (with a shortcut to `/Applications`) |
 
 The `.app` carries an `Info.plist` with the display name, the version, Retina support and the
-file types it opens (`.apx`/`.phx` as the owner, images as an alternative). Linux's
+file types it opens (`.opx`/`.phx` as the owner, images as an alternative). Linux's
 `instalar.sh` copies to `~/.local` and registers the shortcut — no root, nothing outside the
 user's folder.
 
 The **installation wizard is still Windows only**: `ui/installer/` touches the registry, the
-Start menu and the `.apx` association, which have no equivalent on the other systems. Linux and
+Start menu and the `.opx` association, which have no equivalent on the other systems. Linux and
 macOS use their own native package, which is how software is installed there.
 
 `tools/gen_app_icon.py` rasterises the vector brand into `.ico` (Windows), `.icns` (macOS,
@@ -139,7 +139,7 @@ Honesty before promises: the development machine is Windows.
 | 26 native tests (Release and Debug) | yes | yes | not verified |
 | 206 Qt and Python/C boundary tests | yes | yes | not verified |
 | Package | yes | yes (`.tar.gz`, 65 MB) | not verified |
-| The packaged application opening and editing | yes | yes (the window and `alphapix-cli` editing and exporting) | not verified |
+| The packaged application opening and editing | yes | yes (the window and `openpixstudio-cli` editing and exporting) | not verified |
 
 Linux was verified on Ubuntu 24.04 (WSL 2), with the window opened through the `xcb` plugin.
 **Nothing on macOS has been run**: what exists is the build, window and package path written
@@ -153,5 +153,5 @@ not run, and the macOS column stays without evidence.
 - OpenCL on Linux and macOS: `bridge_gpu.c` has only the Windows branch
   (`LoadLibraryA`/`GetProcAddress`/`SRWLOCK`); the POSIX equivalent is `dlopen`/`dlsym` and a
   mutex, with the same structure.
-- Signing and notarising the `.app`, and an AppImage or a `.deb`/`.rpm` package if Alpha Pix is
+- Signing and notarising the `.app`, and an AppImage or a `.deb`/`.rpm` package if OpenPix Studio is
   distributed through each system's stores.

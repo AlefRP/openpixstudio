@@ -6,7 +6,7 @@
  * O caminho é imutável depois de pronto e tem contagem de referências: estados
  * do histórico o compartilham; mudar a geometria cria outro.
  *
- * Forma serializada (ABI, .apx e automação), toda em float:
+ * Forma serializada (ABI, .opx e automação), toda em float:
  *   [regra, n_sub, (fechado, n_pontos, n_pontos × 6 valores)…]
  * regra 0 = não-zero, 1 = par-ímpar; ponto = x, y, entrada x, entrada y, saída x, saída y.
  */

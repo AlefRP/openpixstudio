@@ -2,30 +2,30 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/banner-dark.svg">
-  <img src="assets/readme/banner-light.svg" alt="Alpha Pix — image editor with a C11 engine and a Qt 6 interface" width="100%">
+  <img src="assets/readme/banner-light.svg" alt="OpenPix Studio — image editor with a C11 engine and a Qt 6 interface" width="100%">
 </picture>
 
-**[Features](#features)** · **[Install](#install-and-run)** · **[Architecture](#modular-architecture)** · **[Tests](#build-and-test)** · **[Contracts](specs/README.md)** · **[Documentation](https://example.github.io/alpha-pix/)**
+**[Features](#features)** · **[Install](#install-and-run)** · **[Architecture](#modular-architecture)** · **[Tests](#build-and-test)** · **[Contracts](specs/README.md)** · **[Documentation](https://example.github.io/open-pix-studio/)**
 
 </div>
 
-Alpha Pix is a desktop image editor: pixel processing lives in a **C11 engine** and the
+OpenPix Studio is a desktop image editor: pixel processing lives in a **C11 engine** and the
 interface is **Qt 6 (PySide6)**. The workspace brings together tools, contextual options,
 tabbed documents, colours, layers and history, in a **graphite** and a **white** theme — the
 same colour scheme, inverted.
 
-In the code the name is `alphapix` (the `alphapix_native` library, the CMake targets, the
-`ALPHAPIX_*` variables) and projects use the `.apx` extension; older `.phx` projects still
-open and are saved as `.apx`. The brand is the red alpha with a pixel trail on a transparent
+In the code the name is `openpixstudio` (the `openpixstudio_native` library, the CMake targets, the
+`OPENPIXSTUDIO_*` variables) and projects use the `.opx` extension; older `.phx` projects still
+open and are saved as `.opx`. The brand is the red alpha with a pixel trail on a transparent
 background (`assets/brand.svg`, with a simplified variant for 16–32 px).
 
 > The full documentation — in **English**, **Portuguese** and **Spanish** — is at
-> **<https://example.github.io/alpha-pix/>**. The pages live in [`website/`](website/) and are
+> **<https://example.github.io/open-pix-studio/>**. The pages live in [`website/`](website/) and are
 > published on every push to `main`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/app-dark.png">
-  <img src="assets/readme/app-light.png" alt="The Alpha Pix window: integrated title bar, toolbox, canvas with a transparency checkerboard and the Studio panel" width="100%">
+  <img src="assets/readme/app-light.png" alt="The OpenPix Studio window: integrated title bar, toolbox, canvas with a transparency checkerboard and the Studio panel" width="100%">
 </picture>
 
 ## Features
@@ -70,7 +70,7 @@ background (`assets/brand.svg`, with a simplified variant for 16–32 px).
   edges, **alpha channels** (save/load a selection) and selection transforms
   ([contract 17](specs/17-camadas-e-documento.md)).
 - **Image** — image and canvas size, crop, rotate, flip and merge visible.
-- **Files** — `.apx` projects written atomically (a failure while saving does not destroy the
+- **Files** — `.opx` projects written atomically (a failure while saving does not destroy the
   previous file; version 2 holds masks and text, 3 groups and adjustments, 4 clipping, fill
   layers, guides and channels, 5 libraries and gradients, 6 adjustments with more than eight
   parameters, 7 layer styles, 8 shape paths and 9 smart objects). Imports PNG, JPEG, BMP, TGA,
@@ -80,7 +80,7 @@ background (`assets/brand.svg`, with a simplified variant for 16–32 px).
   panels, an integrated title bar and swatches in grouped strips with "My colours"; the theme
   and the layout are saved between sessions.
 - **Actions and batch** — record a sequence of operations and replay it over many files.
-- **Command line** — `alpha-pix-cli.cmd --help` / `./alpha-pix-cli.sh --help` (or
+- **Command line** — `open-pix-studio-cli.cmd --help` / `./open-pix-studio-cli.sh --help` (or
   `python -m ui.cli`) edits and exports with no window; with `--bridge` it drives the window
   that is already open. Contract in
   [specs/20](specs/20-automacao-e-linha-de-comando.md).
@@ -96,7 +96,7 @@ non-local effects still recompose the whole layer at each step. See the
 ## Install and run
 
 Windows, Linux and macOS. The logic to prepare, build, run and package is the same on all
-three (`tools/alphapix.py`); each system only has the wrapper that calls Python.
+three (`tools/openpixstudio.py`); each system only has the wrapper that calls Python.
 
 **Windows**
 
@@ -105,24 +105,24 @@ powershell -ExecutionPolicy Bypass -File tools/setup-ui.ps1
 ```
 
 ```powershell
-.\alpha-pix.cmd
+.\open-pix-studio.cmd
 ```
 
 **Linux and macOS**
 
 ```sh
-tools/alphapix.sh setup
+tools/openpixstudio.sh setup
 ```
 
 ```sh
-./alpha-pix.sh
+./open-pix-studio.sh
 ```
 
-`alpha-pix.cmd` and `./alpha-pix.sh` are the development launcher: they rebuild the engine and
+`open-pix-studio.cmd` and `./open-pix-studio.sh` are the development launcher: they rebuild the engine and
 run from the sources, so you never open a stale package after a code change. Every script in
-the root comes in a pair — `alpha-pix-cli.cmd` and `./alpha-pix-cli.sh` for the command line,
+the root comes in a pair — `open-pix-studio-cli.cmd` and `./open-pix-studio-cli.sh` for the command line,
 `build-installer.cmd` and `./build-package.sh` to produce what you install. General commands go
-through the conductor: `tools/alphapix.ps1 <command>` on Windows, `tools/alphapix.sh <command>`
+through the conductor: `tools/openpixstudio.ps1 <command>` on Windows, `tools/openpixstudio.sh <command>`
 elsewhere; `--help` lists them all.
 
 To build from source you need **Python 3.10–3.15**, **CMake 3.20+**, **Ninja** and a **C11**
@@ -139,12 +139,12 @@ the next — window, package and what was verified where — is in
 ```
 
 It prepares the environment, builds the engine, packages the application and writes
-`dist\AlphaPix-Setup-<version>.exe` (`dist/` is ignored by git; the build and the intermediate
+`dist\OpenPixStudio-Setup-<version>.exe` (`dist/` is ignored by git; the build and the intermediate
 package stay in the external area). `-OutputDir <folder>` picks another destination.
 
-The installer writes to `C:\Program Files\Alpha Pix` for every user (asking for administrator
-rights) or to `%LOCALAPPDATA%\Programs\Alpha Pix` for you alone (no administrator), creates
-shortcuts, associates `.apx` and shows up under "Installed apps". Opened again, it offers
+The installer writes to `C:\Program Files\OpenPix Studio` for every user (asking for administrator
+rights) or to `%LOCALAPPDATA%\Programs\OpenPix Studio` for you alone (no administrator), creates
+shortcuts, associates `.opx` and shows up under "Installed apps". Opened again, it offers
 **Update** or **Uninstall**. It also accepts `--silent`, `--target <folder>` and `--all-users`;
 details in [docs/architecture.md](docs/architecture.md#installer).
 
@@ -158,9 +158,9 @@ powershell -ExecutionPolicy Bypass -File tools/package-ui.ps1
 ./build-package.sh
 ```
 
-Each system gets its own format: on **Windows**, `AlphaPix.exe` + `_internal` (with Python and
-Qt) and a `.zip`; on **Linux**, the same folder with `alphapix.desktop`, an icon and
-`instalar.sh`, packed as `.tar.gz`; on **macOS**, `AlphaPix.app` inside a `.dmg` with a
+Each system gets its own format: on **Windows**, `OpenPixStudio.exe` + `_internal` (with Python and
+Qt) and a `.zip`; on **Linux**, the same folder with `openpixstudio.desktop`, an icon and
+`instalar.sh`, packed as `.tar.gz`; on **macOS**, `OpenPixStudio.app` inside a `.dmg` with a
 shortcut to `/Applications`. The executable has to stay next to its `_internal` folder.
 
 The installer above is Windows only — on Linux and macOS installing is the native package
@@ -168,10 +168,10 @@ The installer above is Windows only — on Linux and macOS installing is the nat
 
 > [!NOTE]
 > Builds, the Python environment, packages, rasterised icons and screenshots are created under
-> `%LOCALAPPDATA%/AlphaPix/workspaces/<project-id>` on Windows,
-> `~/Library/Caches/AlphaPix/...` on macOS and `$XDG_CACHE_HOME/AlphaPix/...` on Linux, always
+> `%LOCALAPPDATA%/OpenPixStudio/workspaces/<project-id>` on Windows,
+> `~/Library/Caches/OpenPixStudio/...` on macOS and `$XDG_CACHE_HOME/OpenPixStudio/...` on Linux, always
 > **outside the source tree** — the exception is the final installer, in `dist/`.
-> `ALPHAPIX_WORK_DIR` picks another external area. `knowledge-base/` is kept as reference
+> `OPENPIXSTUDIO_WORK_DIR` picks another external area. `knowledge-base/` is kept as reference
 > material, excluded from the code, the tests and the distribution.
 
 ## Modular architecture
@@ -207,7 +207,7 @@ powershell -ExecutionPolicy Bypass -File tools/check.ps1
 ```
 
 ```sh
-tools/alphapix.sh check
+tools/openpixstudio.sh check
 ```
 
 It covers the module boundaries, a build with warnings as errors, the native tests in Release
@@ -219,19 +219,19 @@ helper centralises the paths; you do not have to create a `build` or a `.venv` i
 ```
 
 ```sh
-. tools/workspace-paths.sh   # sets ALPHAPIX_BUILD_DIR, ALPHAPIX_PYTHON and friends
+. tools/workspace-paths.sh   # sets OPENPIXSTUDIO_BUILD_DIR, OPENPIXSTUDIO_PYTHON and friends
 ```
 
 ```powershell
-cmake --build $AlphaPixBuildDir
+cmake --build $OpenPixStudioBuildDir
 ```
 
 ```powershell
-ctest --test-dir $AlphaPixBuildDir --output-on-failure
+ctest --test-dir $OpenPixStudioBuildDir --output-on-failure
 ```
 
 ```powershell
-& $AlphaPixPython -B -m unittest discover -s tests -p "test_*.py"
+& $OpenPixStudioPython -B -m unittest discover -s tests -p "test_*.py"
 ```
 
 The native tests cover the domain and the editor operations, including the clone stamp,
@@ -242,7 +242,7 @@ locking, undo/redo and failures that leave no partial edit.
 For a screenshot of the interface without taking over the desktop:
 
 ```powershell
-. .\tools\workspace-paths.ps1; $env:QT_QPA_PLATFORM = 'offscreen'; & $AlphaPixPython -B -m ui --capture "$AlphaPixArtifactsDir/visual-review/dark.png" --size 1440x900
+. .\tools\workspace-paths.ps1; $env:QT_QPA_PLATFORM = 'offscreen'; & $OpenPixStudioPython -B -m ui --capture "$OpenPixStudioArtifactsDir/visual-review/dark.png" --size 1440x900
 ```
 
 Use `--light` for the white theme and `QT_SCALE_FACTOR` for other scales. Visual checks should
@@ -257,7 +257,7 @@ The pages in [`website/`](website/) are Markdown in three languages — `install
 with the conductor:
 
 ```sh
-python tools/alphapix.py docs --serve
+python tools/openpixstudio.py docs --serve
 ```
 
 A push to `main` runs `.github/workflows/docs.yml`, which builds the same way and publishes to
@@ -268,7 +268,7 @@ GitHub Pages: updating the documentation in a commit updates the site.
 ```text
 src/             C engine, I/O, editor operations and the ABI
 ui/              the Qt package: components/, dialogs/, features/ and coordination
-assets/          the Alpha Pix brand, source vector icons and the README images
+assets/          the OpenPix Studio brand, source vector icons and the README images
 tests/           native tests and Qt integration tests
 tools/           prepare, build, run, package and asset generation
 cmake/           build functions

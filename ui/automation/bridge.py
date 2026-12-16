@@ -1,6 +1,6 @@
-"""Cliente da janela aberta: `alphapix-cli --bridge` (especificacao/20).
+"""Cliente da janela aberta: `openpixstudio-cli --bridge` (especificacao/20).
 
-A janela do Alpha Pix, com o controle ligado (Preferências › Automação ou `--control`),
+A janela do OpenPix Studio, com o controle ligado (Preferências › Automação ou `--control`),
 escuta só em 127.0.0.1 numa porta escolhida pelo sistema e grava porta, senha e
 processo em paths.control_file(). Este cliente lê esse arquivo, conecta, apresenta a
 senha e as pastas liberadas e depois fala o mesmo protocolo do `serve` (um JSON por
@@ -29,7 +29,7 @@ def read_control(path=None):
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
-        raise BridgeError("nenhuma janela do Alpha Pix aceita controle agora: abra o Alpha Pix e ligue "
+        raise BridgeError("nenhuma janela do OpenPix Studio aceita controle agora: abra o OpenPix Studio e ligue "
                           "Editar › Preferências › Automação (ou inicie com --control)") from None
     except (OSError, ValueError) as error:
         raise BridgeError(f"arquivo de controle ilegível ({path}): {error}") from None
@@ -49,12 +49,12 @@ class RemoteSession:
         try:
             self._socket = socket.create_connection(("127.0.0.1", control["port"]), timeout=CONNECT_TIMEOUT)
         except OSError as error:
-            raise BridgeError(f"a janela do Alpha Pix não respondeu na porta {control['port']} ({error}); "
+            raise BridgeError(f"a janela do OpenPix Studio não respondeu na porta {control['port']} ({error}); "
                               "ela foi fechada?") from None
         self._socket.settimeout(REPLY_TIMEOUT)
         self._stream = self._socket.makefile("rwb")
         self._next = 0
-        hello = {"token": control["token"], "client": "alphapix-cli"}
+        hello = {"token": control["token"], "client": "openpixstudio-cli"}
         if read_roots is not None:
             hello["read_roots"] = list(read_roots)
         if write_root is not None:
@@ -97,7 +97,7 @@ class RemoteSession:
         except OSError as error:
             raise BridgeError(f"a conexão com a janela caiu: {error}") from None
         if not raw:
-            raise BridgeError("a janela do Alpha Pix fechou a conexão")
+            raise BridgeError("a janela do OpenPix Studio fechou a conexão")
         if len(raw) > MAX_REPLY:
             raise BridgeError("resposta da janela grande demais")
         try:

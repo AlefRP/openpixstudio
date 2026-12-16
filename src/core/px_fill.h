@@ -107,7 +107,7 @@ typedef struct PxFillSpec {
     float angle; /* graus, anti-horário a partir da direita; 90 = de baixo para cima */
     float scale; /* PX_FILL_SCALE_MIN..MAX; 1 = o degradê atravessa a tela; no padrão, o tamanho do ladrilho */
     bool reverse;
-    /* especificacao/19 (.apx versão 5) */
+    /* especificacao/19 (.opx versão 5) */
     PxGradient stops; /* degradê: count 0 = de color a color2; senão, as paradas */
     PxRaster *pattern; /* padrão: retido pela especificação (px_fill_spec_copy/clear) */
 } PxFillSpec;

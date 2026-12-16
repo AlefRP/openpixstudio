@@ -29,7 +29,7 @@ from ui.automation.session import AutomationSession
 
 
 def cli(*argv):
-    """(código, stdout, stderr) de alphapix-cli no mesmo processo."""
+    """(código, stdout, stderr) de openpixstudio-cli no mesmo processo."""
     out, err = io.StringIO(), io.StringIO()
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         code = cli_main([str(a) for a in argv])
@@ -381,7 +381,7 @@ class CommandLine(unittest.TestCase):
                 parse_step(bad)
 
     def test_run_convert_info_and_exit_codes(self):
-        out_png, project = self.folder / "out.png", self.folder / "out.apx"
+        out_png, project = self.folder / "out.png", self.folder / "out.opx"
         code, stdout, _ = cli("run", "--new", "30x20:transparent", "--cmd", "color.set", "foreground=#3366cc",
                               "--cmd", "select.rect", "x=2", "y=2", "width=10", "height=8", "--cmd", "edit.fill",
                               "--out", out_png, "--save", project)
@@ -590,7 +590,7 @@ class RealProcess(unittest.TestCase):
         version = subprocess.run([sys.executable, "-B", "-m", "ui.cli", "--version"], capture_output=True,
                                  timeout=60, env=environment)
         self.assertEqual(version.returncode, 0)
-        self.assertIn(b"Alpha Pix", version.stdout)
+        self.assertIn(b"OpenPix Studio", version.stdout)
 
 
 if __name__ == "__main__":

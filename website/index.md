@@ -1,18 +1,18 @@
-# Alpha Pix
+# OpenPix Studio
 
-Alpha Pix is a desktop image editor. Pixel processing lives in a **C11 engine**; the
+OpenPix Studio is a desktop image editor. Pixel processing lives in a **C11 engine**; the
 interface is **Qt 6 (PySide6)**. The workspace brings together tools, contextual options,
 tabbed documents, colours, layers and history, in a **graphite** and a **white** theme — the
 same colour scheme, inverted.
 
-![The Alpha Pix window: integrated title bar, toolbox, canvas with a transparency
+![The OpenPix Studio window: integrated title bar, toolbox, canvas with a transparency
 checkerboard and the Studio panel](img/app-dark.png#only-dark)
-![The Alpha Pix window: integrated title bar, toolbox, canvas with a transparency
+![The OpenPix Studio window: integrated title bar, toolbox, canvas with a transparency
 checkerboard and the Studio panel](img/app-light.png#only-light)
 
-In the code the name is `alphapix` (the `alphapix_native` library, the CMake targets, the
-`ALPHAPIX_*` variables) and projects use the `.apx` extension. Older `.phx` projects still
-open and are saved as `.apx`.
+In the code the name is `openpixstudio` (the `openpixstudio_native` library, the CMake targets, the
+`OPENPIXSTUDIO_*` variables) and projects use the `.opx` extension. Older `.phx` projects still
+open and are saved as `.opx`.
 
 ## What it does
 
@@ -37,7 +37,7 @@ open and are saved as `.apx`.
   painting on the mask.
 - **81 adjustments and filters** (24 adjustments, 57 filters) with a live preview.
 - **Fill layers**, **guides** with snapping, **alpha channels** and selection transforms.
-- **Files** — `.apx` projects written atomically; imports and exports a long list of
+- **Files** — `.opx` projects written atomically; imports and exports a long list of
   [file formats](formats.md).
 - **Actions and batch** — record a sequence of operations and replay it over many files.
 - **Command line** — edit and export with no window, or drive an open window

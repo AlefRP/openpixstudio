@@ -237,11 +237,11 @@ static void test_save_paths(void) {
     edit_layer_new(&ed);
     CHECK(session_is_modified(s) && s->path[0] == '\0');
 
-    const char *dir = getenv("ALPHAPIX_TEST_DIR");
+    const char *dir = getenv("OPENPIXSTUDIO_TEST_DIR");
     char path[512], missing[512], legacy[512];
-    snprintf(path, sizeof path, "%s/alphapix_editor_salvar.apx", dir ? dir : ".");
-    snprintf(missing, sizeof missing, "%s/pasta_que_nao_existe/x.apx", dir ? dir : ".");
-    snprintf(legacy, sizeof legacy, "%s/alphapix_editor_antigo.phx", dir ? dir : ".");
+    snprintf(path, sizeof path, "%s/openpixstudio_editor_salvar.opx", dir ? dir : ".");
+    snprintf(missing, sizeof missing, "%s/pasta_que_nao_existe/x.opx", dir ? dir : ".");
+    snprintf(legacy, sizeof legacy, "%s/openpixstudio_editor_antigo.phx", dir ? dir : ".");
 
     int dialogs = host.dialogs;
     CHECK(!editor_save_path(&ed, missing));
@@ -255,11 +255,11 @@ static void test_save_paths(void) {
     CHECK(s->path[0] == '\0' && ed.session_count == 1);
 
     CHECK(editor_save_path(&ed, path));
-    CHECK(!session_is_modified(s) && strcmp(s->path, path) == 0 && strcmp(s->name, "alphapix_editor_salvar.apx") == 0);
+    CHECK(!session_is_modified(s) && strcmp(s->path, path) == 0 && strcmp(s->name, "openpixstudio_editor_salvar.opx") == 0);
     edit_layer_new(&ed);
     CHECK(session_is_modified(s) && editor_save(&ed, false) && !session_is_modified(s)); /* mesmo caminho, sem diálogo */
 
-    /* projeto com a extensão antiga: abre, mas sem caminho — salvar vai pedir um .apx novo */
+    /* projeto com a extensão antiga: abre, mas sem caminho — salvar vai pedir um .opx novo */
     size_t size = 0;
     uint8_t *bytes = px_read_file(path, &size);
     CHECK(bytes != NULL && px_write_file(legacy, bytes, size));

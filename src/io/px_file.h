@@ -23,7 +23,7 @@ bool px_write_file(const char *path, const void *data, size_t size);
  */
 bool px_write_file_atomic(const char *path, const void *data, size_t size);
 
-/* ext inclui o ponto (".apx"); comparação sem diferenciar maiúsculas. */
+/* ext inclui o ponto (".opx"); comparação sem diferenciar maiúsculas. */
 bool px_path_has_ext(const char *path, const char *ext);
 const char *px_path_basename(const char *path);
 

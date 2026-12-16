@@ -38,8 +38,8 @@ class Resilience(unittest.TestCase):
     def setUp(self):
         self.session = AutomationSession()
         self.session.run("doc.new", {"width": 8, "height": 8})
-        self.logs = tempfile.TemporaryDirectory(prefix="alphapix-log-")
-        self.env = mock.patch.dict(os.environ, {"ALPHAPIX_LOG_DIR": self.logs.name})
+        self.logs = tempfile.TemporaryDirectory(prefix="openpixstudio-log-")
+        self.env = mock.patch.dict(os.environ, {"OPENPIXSTUDIO_LOG_DIR": self.logs.name})
         self.env.start()
         self.stderr = mock.patch.object(sys, "stderr", io.StringIO())  # o eco do registro
         self.stderr.start()
@@ -71,7 +71,7 @@ class Resilience(unittest.TestCase):
         first, second = replies(sink)
         self.assertFalse(first["ok"])
         self.assertEqual(first["id"], 1)
-        self.assertIn("erro interno do Alpha Pix (TypeError: defeito de teste)", first["error"])
+        self.assertIn("erro interno do OpenPix Studio (TypeError: defeito de teste)", first["error"])
         self.assertTrue(second["ok"])  # mesma conexão, pedido seguinte atendido
         self.assertIn("TypeError: defeito de teste", self.logged())
 
