@@ -1,0 +1,46 @@
+{% set op_lang = config.theme.language[:2] %}
+{% set ui = config.extra.op_ui[op_lang] %}
+<header class="md-header op-docs-header" data-md-component="header">
+  <div class="op-docs-header__inner">
+    <a class="op-brand op-brand--docs" href="{{ nav.homepage.url | url }}" aria-label="{{ config.site_name }}">
+      <img src="{{ 'img/brand.svg' | url }}" width="24" height="24" alt="">
+      <span class="op-brand__name">OpenPix Studio</span>
+      <span class="op-brand__badge">{{ ui.docs_badge }}</span>
+    </a>
+
+    <label class="op-search-trigger" for="__search">
+      {% include ".icons/material/magnify.svg" %}
+      <span class="op-search-trigger__text">{{ ui.search }}</span>
+      <span class="op-search-trigger__kbd">{{ ui.search_shortcut }}</span>
+    </label>
+
+    <span class="op-docs-header__spacer"></span>
+
+    <div class="op-docs-header__tools">
+      {% include "partials/op-language.html" %}
+
+      {% if config.theme.palette and not config.theme.palette is mapping %}
+        {% include "partials/palette.html" %}
+        {% include "partials/javascripts/palette.html" %}
+      {% endif %}
+
+      <a class="op-header-github" href="{{ config.repo_url }}" rel="noopener">
+        {% include ".icons/fontawesome/brands/github.svg" %}
+        <span>{{ ui.github }}</span>
+      </a>
+
+      <details class="op-mobile-nav">
+        <summary>
+          {% include ".icons/material/menu.svg" %}
+          <span>{{ ui.menu }}</span>
+        </summary>
+        <nav aria-label="{{ ui.documentation }}">
+          {% for item in nav.items %}
+            <a href="{{ item.url | url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.title }}</a>
+          {% endfor %}
+        </nav>
+      </details>
+    </div>
+  </div>
+  {% include "partials/search.html" %}
+</header>

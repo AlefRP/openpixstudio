@@ -1,0 +1,38 @@
+{% set op_lang = config.theme.language[:2] %}
+{% set ui = config.extra.op_ui[op_lang] %}
+{% set op_docs_prefix = '' if op_lang == 'en' else op_lang ~ '/' %}
+{% set op_lang_name = namespace(value=op_lang) %}
+{% for alt in config.extra.alternate %}{% if alt.lang == op_lang %}{% set op_lang_name.value = alt.name %}{% endif %}{% endfor %}
+
+{% set op_is_home = page and (page.is_homepage or (page.file and page.file.src_uri in ['index.md', 'index.pt.md', 'index.es.md'])) %}
+{% if op_is_home %}
+<footer class="op-home-footer">
+  <div class="op-wrap op-home-footer__nav">
+    <a class="op-brand op-brand--footer" href="{{ nav.homepage.url | url }}">
+      <img src="{{ 'img/brand.svg' | url }}" width="20" height="20" alt="">
+      <span class="op-brand__name">OpenPix Studio</span>
+    </a>
+    {% for item in ui.docs %}
+      <a href="{{ (op_docs_prefix ~ item.href) | url }}">{{ item.name }}</a>
+    {% endfor %}
+    <a class="op-home-footer__github" href="{{ config.repo_url }}" rel="noopener">
+      {% include ".icons/fontawesome/brands/github.svg" %}
+      <span>{{ ui.github }}</span>
+    </a>
+    <span class="op-home-footer__spacer"></span>
+    <span class="op-mono op-home-footer__langs">EN · PT · ES</span>
+  </div>
+  <div class="op-wrap op-home-footer__legal">
+    <p>Copyright © 2026 <a href="{{ config.repo_url }}">{{ ui.footer_contributors }}</a>{{ ui.footer_license_before }}<a href="{{ config.repo_url }}/blob/main/LICENSE">{{ ui.footer_license }}</a>.</p>
+    <p>{{ ui.footer_free }} {{ ui.footer_qt_before }} <a href="{{ (op_docs_prefix ~ 'contributing/#' ~ ui.third_party_anchor) | url }}">{{ ui.footer_third_party }}</a>.</p>
+  </div>
+</footer>
+{% else %}
+<footer class="op-docs-footer">
+  <span class="op-docs-footer__status"><span class="op-docs-footer__dot" aria-hidden="true"></span>{{ ui.ready }}</span>
+  {% if page and page.file %}<span class="op-docs-footer__file">{{ page.file.src_uri }}</span>{% endif %}
+  <span class="op-docs-footer__lang">{{ op_lang_name.value }}</span>
+  <span class="op-docs-footer__spacer"></span>
+  <a class="op-docs-footer__top" href="#">{{ ui.back_to_top }} <span aria-hidden="true">↑</span></a>
+</footer>
+{% endif %}

@@ -62,7 +62,6 @@ theme:
         name: Dark theme
   features:
     - navigation.sections
-    - navigation.top
     - content.code.copy
     - search.highlight
     - toc.follow
@@ -72,6 +71,169 @@ extra_css:
 
 extra_javascript:
   - js/download.js
+  - js/site.js
+
+# Textos de interface que não vêm das páginas Markdown. O tema escolhe o bloco
+# pelo idioma que o plugin i18n pôs em `theme.language`; as páginas continuam
+# tendo o inglês como origem e as traduções ao lado.
+extra:
+  op_ui:
+    en:
+      docs_badge: docs
+      features: Features
+      documentation: Documentation
+      all_docs: All docs
+      search: Search the documentation
+      search_shortcut: Ctrl K
+      on_this_page: On this page
+      menu: Menu
+      ready: Ready
+      back_to_top: Back to top
+      previous: Previous
+      next: Next
+      breadcrumb_root: Docs
+      github: GitHub
+      view_github: View on GitHub
+      star_github: Star and contribute on GitHub
+      read_guide: Read the guide
+      cli_reference: Command line reference
+      download_windows: Download for Windows
+      download_macos: Download for macOS
+      download_linux: Download for Linux
+      other_windows: Not on Windows?
+      other_macos: Not on macOS?
+      other_linux: Not on Linux?
+      build_source: Build from source
+      meta_windows: "Installer · .exe · Free and open source (MIT)"
+      meta_macos: "Disk image · .dmg · Free and open source (MIT)"
+      meta_linux: "Package · .tar.gz · Free and open source (MIT)"
+      footer_contributors: The OpenPix Studio contributors
+      footer_license_before: ", licensed under the "
+      footer_license: MIT License
+      footer_qt_before: "The interface uses Qt 6 under the LGPLv3; see the"
+      footer_third_party: third-party notices
+      footer_free: OpenPix Studio is free and open source software.
+      third_party_anchor: third-party-notices
+      docs:
+        - href: install/
+          name: Install
+          desc: Packages, the installer and building from source.
+        - href: user-guide/
+          name: User guide
+          desc: The workspace, tools and panels.
+        - href: cli/
+          name: Command line
+          desc: Automation, batches and AI agents.
+        - href: formats/
+          name: File formats
+          desc: What opens, what exports and the .opx project.
+        - href: contributing/
+          name: Contributing
+          desc: Repository layout, boundaries and tests.
+    pt:
+      docs_badge: docs
+      features: Recursos
+      documentation: Documentação
+      all_docs: Toda a documentação
+      search: Buscar na documentação
+      search_shortcut: Ctrl K
+      on_this_page: Nesta página
+      menu: Menu
+      ready: Pronto
+      back_to_top: Voltar ao topo
+      previous: Anterior
+      next: Próximo
+      breadcrumb_root: Docs
+      github: GitHub
+      view_github: Ver no GitHub
+      star_github: Dê uma estrela e contribua no GitHub
+      read_guide: Ler o guia
+      cli_reference: Referência da linha de comando
+      download_windows: Baixar para Windows
+      download_macos: Baixar para macOS
+      download_linux: Baixar para Linux
+      other_windows: Não está no Windows?
+      other_macos: Não está no macOS?
+      other_linux: Não está no Linux?
+      build_source: Compilar a partir das fontes
+      meta_windows: "Instalador · .exe · Livre e de código aberto (MIT)"
+      meta_macos: "Imagem de disco · .dmg · Livre e de código aberto (MIT)"
+      meta_linux: "Pacote · .tar.gz · Livre e de código aberto (MIT)"
+      footer_contributors: Os contribuidores do OpenPix Studio
+      footer_license_before: ", licenciado sob a "
+      footer_license: Licença MIT
+      footer_qt_before: "A interface usa Qt 6 sob a LGPLv3; veja os"
+      footer_third_party: avisos de terceiros
+      footer_free: O OpenPix Studio é software livre e de código aberto.
+      third_party_anchor: avisos-de-terceiros
+      docs:
+        - href: install/
+          name: Instalar
+          desc: Pacotes, o assistente de instalação e compilar a partir das fontes.
+        - href: user-guide/
+          name: Guia de uso
+          desc: A área de trabalho, as ferramentas e os painéis.
+        - href: cli/
+          name: Linha de comando
+          desc: Automação, lotes e agentes de IA.
+        - href: formats/
+          name: Formatos de arquivo
+          desc: O que abre, o que exporta e o projeto .opx.
+        - href: contributing/
+          name: Contribuir
+          desc: Organização do repositório, fronteiras e testes.
+    es:
+      docs_badge: docs
+      features: Recursos
+      documentation: Documentación
+      all_docs: Toda la documentación
+      search: Buscar en la documentación
+      search_shortcut: Ctrl K
+      on_this_page: En esta página
+      menu: Menú
+      ready: Listo
+      back_to_top: Volver arriba
+      previous: Anterior
+      next: Siguiente
+      breadcrumb_root: Docs
+      github: GitHub
+      view_github: Ver en GitHub
+      star_github: Da una estrella y contribuye en GitHub
+      read_guide: Leer la guía
+      cli_reference: Referencia de la línea de comandos
+      download_windows: Descargar para Windows
+      download_macos: Descargar para macOS
+      download_linux: Descargar para Linux
+      other_windows: ¿No estás en Windows?
+      other_macos: ¿No estás en macOS?
+      other_linux: ¿No estás en Linux?
+      build_source: Compilar desde las fuentes
+      meta_windows: "Instalador · .exe · Libre y de código abierto (MIT)"
+      meta_macos: "Imagen de disco · .dmg · Libre y de código abierto (MIT)"
+      meta_linux: "Paquete · .tar.gz · Libre y de código abierto (MIT)"
+      footer_contributors: Los contribuyentes de OpenPix Studio
+      footer_license_before: ", bajo la licencia "
+      footer_license: Licencia MIT
+      footer_qt_before: "La interfaz usa Qt 6 bajo LGPLv3; consulta los"
+      footer_third_party: avisos de terceros
+      footer_free: OpenPix Studio es software libre y de código abierto.
+      third_party_anchor: avisos-de-terceros
+      docs:
+        - href: install/
+          name: Instalar
+          desc: Paquetes, el instalador y cómo compilar desde las fuentes.
+        - href: user-guide/
+          name: Guía de uso
+          desc: El área de trabajo, las herramientas y los paneles.
+        - href: cli/
+          name: Línea de comandos
+          desc: Automatización, lotes y agentes de IA.
+        - href: formats/
+          name: Formatos de archivo
+          desc: Qué abre, qué exporta y el proyecto .opx.
+        - href: contributing/
+          name: Contribuir
+          desc: Organización del repositorio, fronteras y pruebas.
 
 markdown_extensions:
   - admonition

@@ -1,0 +1,14 @@
+{% set op_lang = config.theme.language[:2] %}
+<details class="op-lang">
+  <summary aria-label="{{ lang.t('select.language') }}">
+    {% include ".icons/material/translate.svg" %}
+    <span>{{ op_lang | upper }}</span>
+  </summary>
+  <ul class="op-lang__menu">
+    {% for alt in config.extra.alternate %}
+      <li>
+        <a href="{{ alt.link | url }}" hreflang="{{ alt.lang }}" lang="{{ alt.lang }}"{% if alt.lang == op_lang %} aria-current="true"{% endif %}>{{ alt.name }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</details>

@@ -1,0 +1,44 @@
+{% set op_lang = config.theme.language[:2] %}
+{% set ui = config.extra.op_ui[op_lang] %}
+{% set op_docs_prefix = '' if op_lang == 'en' else op_lang ~ '/' %}
+<header class="op-home-header" data-md-component="header">
+  <div class="op-wrap op-home-header__inner">
+    <a class="op-brand op-brand--home" href="{{ nav.homepage.url | url }}" aria-label="{{ config.site_name }}">
+      <img src="{{ 'img/brand.svg' | url }}" width="24" height="24" alt="">
+      <span class="op-brand__name">OpenPix Studio</span>
+    </a>
+
+    <nav class="op-home-nav" aria-label="{{ ui.documentation }}">
+      <a href="#features">{{ ui.features }}</a>
+      <details class="op-docs-menu">
+        <summary>{{ ui.documentation }} {% include ".icons/material/chevron-down.svg" %}</summary>
+        <div class="op-docs-menu__panel">
+          {% set op_doc_icons = ['download', 'book-open-page-variant', 'console', 'file-document-outline', 'source-branch'] %}
+          {% for item in ui.docs %}
+            <a class="op-docs-menu__item" href="{{ (op_docs_prefix ~ item.href) | url }}">
+              <span class="op-docs-menu__icon">{% include ".icons/material/" ~ op_doc_icons[loop.index0] ~ ".svg" %}</span>
+              <span class="op-docs-menu__copy"><strong>{{ item.name }}</strong><small>{{ item.desc }}</small></span>
+            </a>
+          {% endfor %}
+          <div class="op-docs-menu__footer">
+            <span class="op-mono">EN · PT · ES</span>
+            <a href="{{ (op_docs_prefix ~ 'user-guide/') | url }}">{{ ui.all_docs }} <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </details>
+    </nav>
+
+    <span class="op-home-header__spacer"></span>
+
+    <nav class="op-lang-inline" aria-label="{{ lang.t('select.language') }}">
+      {% for alt in config.extra.alternate %}
+        <a href="{{ alt.link | url }}" hreflang="{{ alt.lang }}" lang="{{ alt.lang }}"{% if alt.lang == op_lang %} aria-current="true"{% endif %}>{{ alt.lang | upper }}</a>{% if not loop.last %}<span aria-hidden="true">·</span>{% endif %}
+      {% endfor %}
+    </nav>
+
+    <a class="op-button op-button--outline op-home-header__github" href="{{ config.repo_url }}" rel="noopener">
+      {% include ".icons/fontawesome/brands/github.svg" %}
+      <span>{{ ui.github }}</span>
+    </a>
+  </div>
+</header>

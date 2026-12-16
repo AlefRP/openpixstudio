@@ -11,6 +11,10 @@
 #}
 {% extends "base.html" %}
 
+{#- O plugin i18n não marca como is_homepage as cópias traduzidas; o arquivo
+    de origem continua sendo index nos três idiomas. -#}
+{% set op_is_home = page and (page.is_homepage or (page.file and page.file.src_uri in ['index.md', 'index.pt.md', 'index.es.md'])) %}
+
 {% set op_base = config.site_url or '' %}
 
 {% if page and page.meta and page.meta.description %}
@@ -21,7 +25,7 @@
 
 {% if page and page.meta and page.meta.seo_title %}
   {% set op_title = page.meta.seo_title %}
-{% elif page and page.is_homepage %}
+{% elif op_is_home %}
   {% set op_title = config.site_name ~ ' — ' ~ config.site_description %}
 {% elif page and page.title %}
   {% set op_title = page.title | striptags ~ ' — ' ~ config.site_name %}
@@ -31,6 +35,64 @@
 
 {% block htmltitle %}
   <title>{{ op_title }}</title>
+{% endblock %}
+
+{#-
+  A home é uma página editorial de largura inteira, sem as duas colunas do
+  Material. A documentação mantém as duas laterais (navegação e índice) e o
+  artigo central com 780 px de texto, como nas pranchas do desenho.
+-#}
+{% block site_nav %}
+  {% if page and not op_is_home %}{{ super() }}{% endif %}
+{% endblock %}
+
+{% block container %}
+  {% set op_lang = config.theme.language[:2] %}
+  {% set ui = config.extra.op_ui[op_lang] %}
+  {% set op_docs_prefix = '' if op_lang == 'en' else op_lang ~ '/' %}
+  <div class="md-content op-content" data-md-component="content">
+    {% if op_is_home %}
+      <article class="md-content__inner md-typeset op-home-article">
+        {% include "partials/content.html" %}
+      </article>
+    {% else %}
+      <article class="md-content__inner md-typeset op-docs-article">
+        {% if page and not op_is_home %}
+          <nav class="op-breadcrumb" aria-label="Breadcrumb">
+            <a href="{{ nav.homepage.url | url }}">{{ ui.breadcrumb_root }}</a>
+            <span aria-hidden="true">›</span>
+            <span>{{ page.title }}</span>
+          </nav>
+        {% endif %}
+
+        {% include "partials/content.html" %}
+
+        {% if page and not op_is_home %}
+          {% if page.previous_page or page.next_page %}
+            <nav class="op-pager" aria-label="{{ ui.previous }} / {{ ui.next }}">
+              {% if page.previous_page %}
+                <a class="op-pager__card" href="{{ page.previous_page.url | url }}">
+                  <span class="op-pager__label">{{ ui.previous }}</span>
+                  <span class="op-pager__title"><span aria-hidden="true">←</span> {{ page.previous_page.title }}</span>
+                </a>
+              {% endif %}
+              {% if page.next_page %}
+                <a class="op-pager__card op-pager__card--next" href="{{ page.next_page.url | url }}">
+                  <span class="op-pager__label">{{ ui.next }}</span>
+                  <span class="op-pager__title">{{ page.next_page.title }} <span aria-hidden="true">→</span></span>
+                </a>
+              {% endif %}
+            </nav>
+          {% endif %}
+
+          <div class="op-doc-legal">
+            <p>Copyright © 2026 <a href="{{ config.repo_url }}">{{ ui.footer_contributors }}</a>{{ ui.footer_license_before }}<a href="{{ config.repo_url }}/blob/main/LICENSE">{{ ui.footer_license }}</a>.</p>
+            <p>{{ ui.footer_qt_before }} <a href="{{ (op_docs_prefix ~ 'contributing/#' ~ ui.third_party_anchor) | url }}">{{ ui.footer_third_party }}</a>.</p>
+          </div>
+        {% endif %}
+      </article>
+    {% endif %}
+  </div>
 {% endblock %}
 
 {% block extrahead %}
@@ -59,7 +121,7 @@
     Dados estruturados: diz ao buscador que a página é um programa de mesa,
     livre, para os três sistemas. É o que vira o cartão de aplicativo.
   #}
-  {% if page and page.is_homepage %}
+  {% if op_is_home %}
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",

@@ -1,0 +1,11 @@
+{#
+  Cabeçalho por tipo de página. A home usa a barra editorial do desenho
+  (`site-theme/partials/op-header-home.html`); a documentação usa a barra
+  compacta, com busca, idioma, tema e o link do repositório.
+#}
+{% set op_is_home = page and (page.is_homepage or (page.file and page.file.src_uri in ['index.md', 'index.pt.md', 'index.es.md'])) %}
+{% if op_is_home %}
+  {% include "partials/op-header-home.html" %}
+{% else %}
+  {% include "partials/op-header-docs.html" %}
+{% endif %}
