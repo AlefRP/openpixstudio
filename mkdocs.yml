@@ -24,7 +24,7 @@ edit_uri: edit/main/website/
 # O rodapé aceita HTML. O apontamento da licença é o arquivo LICENSE no GitHub,
 # com a mesma URL de repo_url.
 copyright: >-
-  Copyright © 2026 the OpenPix Studio contributors, licensed under the
+  Copyright © 2026 AlefRP, licensed under the
   <a href="https://github.com/AlefRP/openpixstudio/blob/main/LICENSE">MIT License</a>.
   The interface uses Qt 6 under the LGPLv3.
 

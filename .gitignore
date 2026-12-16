@@ -18,8 +18,10 @@ compile_commands.json
 # material de análise: grande e de terceiros, fica fora do controle de versão
 /knowledge-base/
 
-# notas de pesquisa que comparam o projeto com produtos de terceiros
+# notas de pesquisa e relatórios que comparam o projeto com produtos de terceiros
 /docs/research/
+/research_notes/
+/reports/
 
 # arquivos de teste gerados
 *.opx.tmp
