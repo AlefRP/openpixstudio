@@ -184,25 +184,25 @@
 <rect x="1096" y="214" width="12" height="12" fill="#e7e7ea" clip-path="url(#clipCanvas)"/>
 <rect x="1120" y="214" width="12" height="12" fill="#e7e7ea" clip-path="url(#clipCanvas)"/>
 <rect x="856.5" y="46.5" width="279" height="167" rx="9.5" fill="none" stroke="#d4d4d8"/>
-<rect x="886" y="78" width="34" height="34" rx="3" fill="#d93a40" opacity="1" clip-path="url(#clipCanvas)"/>
-<rect x="932" y="112" width="26" height="26" rx="3" fill="#d93a40" opacity="0.8" clip-path="url(#clipCanvas)"/>
-<rect x="970" y="140" width="19" height="19" rx="3" fill="#d93a40" opacity="0.6" clip-path="url(#clipCanvas)"/>
-<rect x="1000" y="162" width="14" height="14" rx="3" fill="#d93a40" opacity="0.42" clip-path="url(#clipCanvas)"/>
-<rect x="1023" y="178" width="10" height="10" rx="3" fill="#d93a40" opacity="0.28" clip-path="url(#clipCanvas)"/>
-<rect x="1041" y="190" width="7" height="7" rx="3" fill="#d93a40" opacity="0.16" clip-path="url(#clipCanvas)"/>
-<g transform="translate(64,56) scale(2.0)"><rect width="32" height="32" rx="8" fill="#d93a40"/><path d="M22 10.5c-1.4 5.6-2.9 11-7.6 11a5.3 5.3 0 1 1 0-10.6c4.3 0 5.9 5 7.6 10.6" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24.6" cy="23.4" r="1.6" fill="#ffffff"/></g>
+<rect x="886" y="78" width="34" height="34" rx="3" fill="#6246ea" opacity="1" clip-path="url(#clipCanvas)"/>
+<rect x="932" y="112" width="26" height="26" rx="3" fill="#6246ea" opacity="0.8" clip-path="url(#clipCanvas)"/>
+<rect x="970" y="140" width="19" height="19" rx="3" fill="#6246ea" opacity="0.6" clip-path="url(#clipCanvas)"/>
+<rect x="1000" y="162" width="14" height="14" rx="3" fill="#6246ea" opacity="0.42" clip-path="url(#clipCanvas)"/>
+<rect x="1023" y="178" width="10" height="10" rx="3" fill="#6246ea" opacity="0.28" clip-path="url(#clipCanvas)"/>
+<rect x="1041" y="190" width="7" height="7" rx="3" fill="#6246ea" opacity="0.16" clip-path="url(#clipCanvas)"/>
+<g transform="translate(64,56)"><rect width="64" height="64" rx="16" fill="#7c5cff"/><g fill="#ffffff"><rect x="14" y="14" width="10" height="10" rx="2"/><rect x="27" y="14" width="10" height="10" rx="2"/><rect x="14" y="27" width="10" height="10" rx="2"/><rect x="40" y="27" width="10" height="10" rx="2"/><rect x="14" y="40" width="10" height="10" rx="2"/><rect x="27" y="40" width="10" height="10" rx="2"/><rect x="40" y="40" width="10" height="10" rx="2"/></g><rect x="40" y="14" width="2.6" height="10" rx="1" fill="#ff5c7a"/><rect x="43.7" y="14" width="2.6" height="10" rx="1" fill="#3ddc97"/><rect x="47.4" y="14" width="2.6" height="10" rx="1" fill="#4ea8ff"/></g>
 <text x="144" y="98" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="40" font-weight="650" fill="#18181b" letter-spacing="-0.8">OpenPix Studio</text>
-<text x="145" y="128" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#5f5f68">Editor de imagens com motor C11 e interface Qt 6</text>
+<text x="145" y="128" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#5f5f66">Editor de imagens com motor C11 e interface Qt 6</text>
 <rect x="145" y="166" width="94" height="28" rx="7" fill="#ffffff" stroke="#d4d4d8"/>
 <text x="157" y="185" font-family="ui-monospace,'Cascadia Code',Consolas,'Liberation Mono',monospace" font-size="12" font-weight="600" fill="#18181b">C11</text>
-<text x="188" y="185" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#5f5f68">motor</text>
+<text x="188" y="185" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#5f5f66">motor</text>
 <rect x="249" y="166" width="116" height="28" rx="7" fill="#ffffff" stroke="#d4d4d8"/>
 <text x="261" y="185" font-family="ui-monospace,'Cascadia Code',Consolas,'Liberation Mono',monospace" font-size="12" font-weight="600" fill="#18181b">Qt 6</text>
-<text x="300" y="185" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#5f5f68">PySide6</text>
+<text x="300" y="185" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#5f5f66">PySide6</text>
 <rect x="375" y="166" width="113" height="28" rx="7" fill="#ffffff" stroke="#d4d4d8"/>
 <text x="387" y="185" font-family="ui-monospace,'Cascadia Code',Consolas,'Liberation Mono',monospace" font-size="12" font-weight="600" fill="#18181b">Windows</text>
-<text x="451" y="185" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#5f5f68">x64</text>
+<text x="451" y="185" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#5f5f66">x64</text>
 <rect x="498" y="166" width="126" height="28" rx="7" fill="#ffffff" stroke="#d4d4d8"/>
 <text x="510" y="185" font-family="ui-monospace,'Cascadia Code',Consolas,'Liberation Mono',monospace" font-size="12" font-weight="600" fill="#18181b">0.22.0</text>
-<text x="566" y="185" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#5f5f68">versão</text>
+<text x="566" y="185" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#5f5f66">versão</text>
 </svg>

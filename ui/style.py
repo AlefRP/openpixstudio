@@ -51,8 +51,8 @@ def icon(name, light=False, quiet=False):
 
     quiet=True é o ícone das barras de ferramentas do design: apagado (muted) em
     repouso, cor do texto com o mouse por cima e no destaque quando ativo — a
-    ferramenta e a aba ativas são os dois lugares em que o vermelho Alpha marca
-    estado (botão marcado, sobre o fundo accent-soft).
+    ferramenta e a aba ativas são os dois lugares em que o violeta da marca
+    assinala estado (botão marcado, sobre o fundo accent-soft).
     """
     t = tokens(light)
     out = QIcon()
@@ -313,7 +313,7 @@ QComboBox QAbstractItemView {{ background: {raised}; border: {m.hairline}px soli
 QTabBar::close-button {{ image: url("{(ROOT/'assets/close.svg').as_posix()}"); width: {m.checker}px; height: {m.checker}px; border-radius: {r.xs - 1}px; }}
 QTabBar::close-button:hover {{ background: {hover}; }}
 
-/* botões ({m.button} px): secundário com contorno, principal no vermelho Alpha */
+/* botões ({m.button} px): secundário com contorno, principal no violeta da marca */
 QPushButton {{ background: {surface}; border: {m.hairline}px solid {control}; border-radius: {r.sm}px; min-height: {button_box}px; padding: 0 {s.x3 + 2}px; font-weight: 500; color: {strong}; }}
 QPushButton:hover {{ background: {hover}; }}
 QPushButton:pressed {{ background: {selected}; }}

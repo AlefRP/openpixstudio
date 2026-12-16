@@ -14,13 +14,16 @@ fronteiras, [docs/platforms.md](docs/platforms.md) para o que muda em cada siste
 - `ui/native.py`: assinaturas e posse de buffers da fronteira Python/C.
 - `ui/components`: apresentação Qt e sinais de intenção. `ui/window.py` coordena a aplicação.
 - `ui/features`: fluxos de ferramentas desktop; algoritmos de imagem continuam no C.
-- `ui/themes.py`: cores semânticas dos temas grafite e branco; `ui/style.py` aplica os tokens.
+- `ui/themes.py`: cores semânticas dos temas Tinta (escuro) e Papel (claro); `ui/style.py`
+  aplica os tokens. A marca é um O de pixels violeta com os subpixels R/G/B no canto aberto.
 - `ui/dialogs`: diálogos de documento e efeitos; `ui/components/canvas.py` apresenta o documento.
 - Qt é o único frontend. Não reintroduzir o antigo app C ou dependências GLFW/Nuklear.
 - Idiomas: `README.md`, `docs/` e `website/` em **inglês**; `specs/` e este arquivo em
   português. `website/` são as páginas do site (MkDocs Material): `x.md` é o inglês e a
   origem, `x.pt.md` e `x.es.md` as traduções — mude o inglês primeiro e leve a mudança
-  para as outras duas. O site é gerado por `tools/openpixstudio.py docs` e publicado no GitHub
+  para as outras duas. `website/css` e `website/js` são os arquivos estáticos (o botão
+  de download escolhe o sistema em `js/download.js`), e `site-theme/` é o modelo que
+  acrescenta Open Graph e dados estruturados à cabeça das páginas. O site é gerado por `tools/openpixstudio.py docs` e publicado no GitHub
   Pages por `.github/workflows/docs.yml` a cada push na `main`.
 - Windows, Linux e macOS são sistemas de primeira classe. Código específico de um deles fica
   atrás de `sys.platform` (ou `#ifdef`) e tem o caminho dos outros dois escrito; a janela sem

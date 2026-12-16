@@ -1,3 +1,8 @@
+---
+description: >-
+  Formats OpenPix Studio reads and writes: its own .opx projects, PSD and PSB with layers, PNG, JPEG, TIFF, HDR and DPX, with sRGB colour management.
+---
+
 # File formats
 
 ## Projects

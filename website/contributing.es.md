@@ -1,3 +1,8 @@
+---
+description: >-
+  Contribuya a OpenPix Studio: la organización del repositorio, las fronteras entre el motor C11 y la interfaz Qt 6, y cómo compilar, probar y documentar.
+---
+
 # Contribuir
 
 ## Organización del repositorio
@@ -106,3 +111,17 @@ temas parten de la jerarquía tonal de
 [VS Code](https://code.visualstudio.com/api/references/theme-color) como referencia, con
 diseño e implementación propios; los iconos son [Lucide](https://lucide.dev) (ISC) con iconos
 propios en la misma rejilla.
+
+## Licencia { #licencia }
+
+OpenPix Studio es software libre y de código abierto bajo la [Licencia MIT](https://github.com/AlefRP/open-pix-studio/blob/main/LICENSE).
+Puede usarlo, cambiarlo y redistribuirlo, también comercialmente, siempre que el aviso de
+derechos de autor lo acompañe.
+
+### Avisos de terceros { #avisos-de-terceros }
+
+La interfaz usa **Qt 6** mediante PySide6 bajo la **LGPLv3**: el enlace es dinámico y puede
+sustituirlo. Las bibliotecas C en `third_party` y los iconos conservan sus propias
+licencias, listadas en
+[third_party/README.md](https://github.com/AlefRP/open-pix-studio/blob/main/third_party/README.md) y
+[docs/qt-notices](https://github.com/AlefRP/open-pix-studio/blob/main/docs/qt-notices/README.md).

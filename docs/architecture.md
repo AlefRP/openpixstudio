@@ -284,7 +284,7 @@ the engine and runs from the sources, so you never open a stale package. The end
 `build-installer.cmd` → `tools/package-installer.ps1`: the package from `package-ui.ps1` becomes
 `payload.zip` (in the external area) and goes inside a single PyInstaller executable whose
 window is `ui/installer/wizard.py` (the title bar, the tokens and the application's
-graphite/white theme; it follows the Windows theme and can be toggled).
+Ink/Paper theme; it follows the Windows theme and can be toggled).
 
 - Two scopes, chosen in the window. **All users** (the default): `%ProgramFiles%\OpenPix Studio`,
   common shortcuts (`%ProgramData%` and the public Desktop) and registry entries in `HKLM`; it

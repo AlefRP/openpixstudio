@@ -13,7 +13,7 @@ tecnologias na interface, adotar Qt 6 Widgets com PySide6. O frontend C anterior
   botão direito ou clicar no triângulo abre o submenu. Ativa: fundo neutro, ícone forte e barra
   vermelha à esquerda. Repetir o atalho alterna dentro do grupo (`tool_for_key`).
 - Design system "OpenPix Studio — redesign" (26/11/2026): tokens de `ui/themes.py` (seleção neutra,
-  destaque `#D93A40` só no ativo e no botão principal), busca de comandos no centro da barra de
+  destaque `#6246EA` só no ativo e no botão principal), busca de comandos no centro da barra de
   título (Ctrl+Shift+P), abas de painel em caixa alta, tela inicial com Iniciar, Recentes,
   Tamanhos rápidos e Atalhos, barra de status de 22 px.
 - Diálogos do design (27/11/2026): Novo documento (categorias, cartões de formato, unidades pela
@@ -29,7 +29,7 @@ tecnologias na interface, adotar Qt 6 Widgets com PySide6. O frontend C anterior
 - Tela inicial sem brilho ou sombras pesadas, com abrir/criar e formatos rápidos
   que abrem o diálogo de criação com dimensões preenchidas.
 - Rótulos longos ficam dentro de sua área; ícones têm margem uniforme.
-- Marca OpenPix Studio em SVG: alfa e pixel brancos num quadrado arredondado vermelho (`#D93A40`); gerar PNG/ICO de 16, 24, 32, 48, 64, 128 e 256 px
+- Marca OpenPix Studio em SVG: O de pixels brancos num quadrado arredondado violeta (`#7C5CFF`), com os subpixels R/G/B no canto aberto; gerar PNG/ICO de 16, 24, 32, 48, 64, 128 e 256 px
   na área externa de build e revisar a leitura nas menores escalas.
 - Dock lateral destacável e redimensionável; cores e camadas divididas por um splitter.
 - Histórico e camadas em abas; parâmetros de ferramenta excedentes no menu de expansão.

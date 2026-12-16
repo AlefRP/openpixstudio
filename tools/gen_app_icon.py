@@ -1,7 +1,8 @@
 """Gera PNG, ICO (Windows) e ICNS (macOS) a partir da marca vetorial.
 
-Até 20 px usa assets/brand-16.svg (desenhado para a grade pequena), até 32 px
-assets/brand-small.svg (traço mais grosso) e, acima disso, assets/brand.svg.
+Até 24 px usa assets/brand-16.svg (o O como traço contínuo), até 48 px
+assets/brand-small.svg (a grade de pixels) e, acima disso, assets/brand.svg,
+que mostra os três subpixels do canto aberto. Os limites estão em ui/brand.py.
 O .ico leva todos os tamanhos que o Windows pede de 100% a 250% de escala, para
 o sistema nunca ampliar um bitmap menor. Os arquivos saem fora da árvore do projeto (área externa); use
 --output-dir para escolher outra pasta. Rode com o Python do ambiente externo.

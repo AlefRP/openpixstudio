@@ -1,3 +1,8 @@
+---
+description: >-
+  Formatos que OpenPix Studio lee y escribe: sus proyectos .opx, PSD y PSB con capas, PNG, JPEG, TIFF, HDR y DPX, con gestión de color en sRGB.
+---
+
 # Formatos de archivo
 
 ## Proyectos

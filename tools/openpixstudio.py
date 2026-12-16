@@ -498,6 +498,8 @@ def command_docs(ws, args):
     stage.mkdir(parents=True)
     shutil.copy2(PROJECT / "mkdocs.yml", stage / "mkdocs.yml")
     shutil.copytree(PROJECT / "website", stage / "docs")
+    # Modelos que o mkdocs.yml aponta em theme.custom_dir (cabeça das páginas).
+    shutil.copytree(PROJECT / "site-theme", stage / "site-theme")
     images = stage / "docs/img"
     images.mkdir(exist_ok=True)
     for image in sorted((PROJECT / "assets/readme").iterdir()):

@@ -1,3 +1,8 @@
+---
+description: >-
+  Formatos que o OpenPix Studio lê e grava: os projetos .opx, PSD e PSB com camadas, PNG, JPEG, TIFF, HDR e DPX, com gerenciamento de cor em sRGB.
+---
+
 # Formatos de arquivo
 
 ## Projetos

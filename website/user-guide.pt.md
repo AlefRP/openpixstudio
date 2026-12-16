@@ -1,3 +1,8 @@
+---
+description: >-
+  Como usar o OpenPix Studio: a área de trabalho, as ferramentas, camadas, grupos e máscaras, seleções, ajustes e filtros, transformação, texto e histórico.
+---
+
 # Guia de uso
 
 ## O espaço de trabalho
@@ -8,7 +13,7 @@ ferramenta** sob a barra de título, **documentos em abas** no meio e o painel *
 direita, com cores, camadas, canais, histórico e navegador.
 
 Os painéis podem ser redimensionados ou flutuar, e o tema e a disposição ficam salvos entre
-sessões. Os dois temas — **grafite** e **branco** — usam o mesmo esquema de cores, invertido.
+sessões. Os dois temas — **Tinta** e **Papel** — usam o mesmo esquema de cores, invertido.
 
 ## Ferramentas
 

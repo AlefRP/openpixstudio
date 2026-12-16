@@ -9,14 +9,23 @@
 # e envia o resultado ao GitHub Pages. Mudou a doc, mudou o site.
 
 site_name: OpenPix Studio
-site_description: Desktop image editor with a C11 engine and a Qt 6 interface.
+site_description: >-
+  Free and open source desktop image editor for Windows, macOS and Linux:
+  layers, masks, 81 adjustments and filters, PSD files and a command line.
 site_author: OpenPix Studio
-# TROCAR pela URL do GitHub Pages do repositório (…github.io/<repo>/).
+# TROCAR pela URL do GitHub Pages do repositório (…github.io/<repo>/), aqui e no
+# Sitemap de website/robots.txt. Dela saem o canônico de cada página, o sitemap.xml
+# e a imagem de prévia das redes sociais: com o endereço errado, nada disso vale.
 site_url: https://example.github.io/open-pix-studio/
 repo_url: https://github.com/AlefRP/open-pix-studio
 repo_name: open-pix-studio
 edit_uri: edit/main/website/
-copyright: OpenPix Studio
+# O rodapé aceita HTML. O apontamento da licença é o arquivo LICENSE no GitHub,
+# com a mesma URL de repo_url.
+copyright: >-
+  Copyright © 2026 the OpenPix Studio contributors, licensed under the
+  <a href="https://github.com/AlefRP/open-pix-studio/blob/main/LICENSE">MIT License</a>.
+  The interface uses Qt 6 under the LGPLv3.
 
 docs_dir: docs
 site_dir: site
@@ -24,10 +33,16 @@ site_dir: site
 theme:
   name: material
   language: en
+  # site-theme/main.html acrescenta Open Graph, Twitter Card e dados estruturados.
+  custom_dir: site-theme
   logo: img/brand.svg
-  favicon: img/brand-small.svg
+  # Na aba do navegador a marca tem 16 px: o desenho da grade vira mancha, então
+  # vale o traço contínuo (as três variantes estão em ui/brand.py).
+  favicon: img/brand-16.svg
   icon:
     repo: fontawesome/brands/github
+  # As fontes do design (Inter, Space Grotesk e JetBrains Mono) são carregadas
+  # uma única vez pelo @import de css/openpixstudio.css, não pelo Material.
   font: false
   palette:
     - media: "(prefers-color-scheme: dark)"
@@ -53,6 +68,9 @@ theme:
 
 extra_css:
   - css/openpixstudio.css
+
+extra_javascript:
+  - js/download.js
 
 markdown_extensions:
   - admonition
@@ -80,7 +98,9 @@ plugins:
         - locale: pt
           name: Português
           build: true
-          site_description: Editor de imagens de mesa com motor C11 e interface Qt 6.
+          site_description: >-
+            Editor de imagens livre e de código aberto para Windows, macOS e Linux:
+            camadas, máscaras, 81 ajustes e filtros, arquivos PSD e linha de comando.
           theme:
             language: pt-BR
           nav_translations:
@@ -93,7 +113,9 @@ plugins:
         - locale: es
           name: Español
           build: true
-          site_description: Editor de imágenes de escritorio con motor C11 e interfaz Qt 6.
+          site_description: >-
+            Editor de imágenes libre y de código abierto para Windows, macOS y Linux:
+            capas, máscaras, 81 ajustes y filtros, archivos PSD y línea de comandos.
           theme:
             language: es
           nav_translations:

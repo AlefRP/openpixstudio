@@ -1,3 +1,8 @@
+---
+description: >-
+  Descargue OpenPix Studio para Windows, macOS o Linux: el asistente de instalación, la imagen de disco, el paquete nativo y cómo compilarlo desde las fuentes.
+---
+
 # Instalación
 
 OpenPix Studio funciona en **Windows**, **Linux** y **macOS**. La lógica para preparar, compilar,
@@ -6,17 +11,13 @@ envoltorio que localiza Python y pasa los argumentos.
 
 ## Paquetes
 
-Cada sistema sale en su propio formato:
+Cada sistema sale en su propio formato, generado desde las mismas fuentes. El ejecutable debe
+permanecer junto a su carpeta `_internal` (con Python y Qt).
 
-| Sistema | Qué recibe |
-| --- | --- |
-| Windows | `OpenPixStudio.exe` más la carpeta `_internal` (con Python y Qt) y un `.zip`. También hay un asistente: `OpenPixStudio-Setup-<versión>.exe` |
-| Linux | La misma carpeta con `openpixstudio.desktop`, icono e `instalar.sh`, comprimida en `.tar.gz` |
-| macOS | `OpenPixStudio.app` dentro de un `.dmg` con un acceso directo a `/Applications` |
+### Windows { #windows }
 
-El ejecutable debe permanecer junto a su carpeta `_internal`.
-
-### El asistente de Windows
+`OpenPixStudio.exe` y su carpeta `_internal`, en un `.zip`, más el asistente de instalación:
+`OpenPixStudio-Setup-<versión>.exe`.
 
 El asistente instala para todos los usuarios (`C:\Program Files\OpenPix Studio`, con permiso de
 administrador) o solo para usted (`%LOCALAPPDATA%\Programs\OpenPix Studio`, sin administrador).
@@ -24,8 +25,15 @@ Crea accesos directos, asocia `.opx` y aparece en *Aplicaciones instaladas*. Al 
 nuevo, ofrece **Actualizar** o **Desinstalar**. También acepta `--silent`,
 `--target <carpeta>` y `--all-users`.
 
-En Linux y macOS no hay asistente: la instalación es el paquete nativo (`instalar.sh` copia a
-`~/.local`; el `.app` va a `/Applications`).
+### macOS { #macos }
+
+`OpenPixStudio.app` dentro de un `.dmg` con un acceso directo a `/Applications`. No hay
+asistente: arrastrar la aplicación a Aplicaciones es la instalación.
+
+### Linux { #linux }
+
+La misma carpeta con `openpixstudio.desktop`, icono e `instalar.sh`, comprimida en `.tar.gz`.
+Tampoco hay asistente: `instalar.sh` copia todo a `~/.local`.
 
 ## Desde las fuentes
 

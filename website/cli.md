@@ -1,3 +1,8 @@
+---
+description: >-
+  Use OpenPix Studio without a window: convert and export images from scripts, replay a recorded action over a folder, and drive the open window over MCP.
+---
+
 # Command line
 
 OpenPix Studio has a windowless command line for scripts, pipelines and AI agents.

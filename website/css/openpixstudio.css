@@ -1,45 +1,676 @@
-/* Cores do site no mesmo esquema do aplicativo (ui/themes.py): vermelho Alpha
-   #d93a40 como primária, grafite no escuro e branco no claro. */
+/* Identidade visual do OpenPix Studio aplicada ao MkDocs Material.
+ *
+ * Mesma família do aplicativo (ui/themes.py): violeta da marca na ação e no
+ * estado, neutros sem desvio de matiz no programa e levemente frios no site.
+ * Os dois temas do site são o Papel (claro) e o Tinta (escuro).
+ *
+ * Tipografia: Space Grotesk nos títulos, Inter no texto e JetBrains Mono em
+ * código, números e atalhos. `theme.font: false` no mkdocs.yml desliga o
+ * carregamento automático do Material; o @import abaixo é o único pedido de
+ * fontes do site, com `display=swap` para o texto aparecer antes delas.
+ */
 
-/* A barra superior acompanha a casca do aplicativo (branco no claro, grafite no
-   escuro); o vermelho fica no que é estado: links, foco e realces. */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+
+:root {
+  --op-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --op-display: "Space Grotesk", "Inter", "Segoe UI", system-ui, sans-serif;
+  --op-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+  /* Os três subpixels do canto aberto da marca. */
+  --op-r: #ff5c7a;
+  --op-g: #3ddc97;
+  --op-b: #4ea8ff;
+
+  --md-text-font-family: var(--op-sans);
+  --md-code-font-family: var(--op-mono);
+}
+
+/* --------------------------------------------------------------------------
+ * Papel: branco na página, cinza frio nas barras, violeta fundo na ação.
+ * ------------------------------------------------------------------------ */
 [data-md-color-scheme="default"] {
-  --md-primary-fg-color: #ffffff;
-  --md-primary-fg-color--light: #ffffff;
-  --md-primary-fg-color--dark: #f4f4f5;
-  --md-primary-bg-color: #18181b;
-  --md-primary-bg-color--light: #5f5f68;
-  --md-accent-fg-color: #c4343a;
-  --md-typeset-a-color: #b8262c;
+  --op-shell: #f5f6fa;
+  --op-panel: #fbfbfe;
+  --op-line: #e3e5ee;
+  --op-line-strong: #d0d4e0;
+  --op-soft: #eff0f6;
+  --op-primary: #6246ea;
+  --op-primary-hover: #5136d6;
+
+  --md-primary-fg-color: var(--op-shell);
+  --md-primary-fg-color--light: var(--op-panel);
+  --md-primary-fg-color--dark: var(--op-line);
+  --md-primary-bg-color: #141726;
+  --md-primary-bg-color--light: #5c6278;
+
+  --md-accent-fg-color: var(--op-primary-hover);
+  --md-accent-fg-color--transparent: rgba(98, 70, 234, 0.1);
+  --md-typeset-a-color: var(--op-primary-hover);
+
   --md-default-bg-color: #ffffff;
-  --md-code-bg-color: #f4f4f5;
+  --md-default-fg-color: #3a3f52;
+  --md-default-fg-color--light: #5c6278;
+  --md-default-fg-color--lighter: var(--op-line-strong);
+  --md-default-fg-color--lightest: var(--op-line);
+
+  --md-typeset-color: #3a3f52;
+  --md-code-bg-color: var(--op-soft);
+  --md-code-fg-color: #141726;
+
+  --md-footer-bg-color: var(--op-shell);
+  --md-footer-bg-color--dark: var(--op-shell);
+  --md-footer-fg-color: #141726;
+  --md-footer-fg-color--light: #5c6278;
+  --md-footer-fg-color--lighter: #5c6278;
+
+  --md-typeset-mark-color: rgba(98, 70, 234, 0.16);
 }
 
+/* --------------------------------------------------------------------------
+ * Tinta: azul-noite quase preto, violeta claro no estado.
+ * ------------------------------------------------------------------------ */
 [data-md-color-scheme="slate"] {
-  --md-primary-fg-color: #141416;
-  --md-primary-fg-color--light: #19191c;
-  --md-primary-fg-color--dark: #0d0d0f;
-  --md-primary-bg-color: #f4f4f5;
-  --md-primary-bg-color--light: #9d9da6;
-  --md-accent-fg-color: #ef5257;
-  --md-typeset-a-color: #ff8a8e;
-  --md-default-bg-color: #17171a;
-  --md-code-bg-color: #0f0f11;
-  --md-default-fg-color--light: #9d9da6;
+  --op-shell: #0f121a;
+  --op-panel: #141824;
+  --op-line: #232838;
+  --op-line-strong: #303750;
+  --op-soft: #1b2030;
+  --op-primary: #7c5cff;
+  --op-primary-hover: #9b87ff;
+
+  --md-primary-fg-color: var(--op-shell);
+  --md-primary-fg-color--light: var(--op-panel);
+  --md-primary-fg-color--dark: #0a0c12;
+  --md-primary-bg-color: #f5f7ff;
+  --md-primary-bg-color--light: #98a0b8;
+
+  --md-accent-fg-color: #d4cbff;
+  --md-accent-fg-color--transparent: rgba(155, 135, 255, 0.16);
+  --md-typeset-a-color: #b3a4ff;
+
+  --md-default-bg-color: #0a0c12;
+  --md-default-fg-color: #d5d9e6;
+  --md-default-fg-color--light: #98a0b8;
+  --md-default-fg-color--lighter: var(--op-line-strong);
+  --md-default-fg-color--lightest: var(--op-line);
+
+  --md-typeset-color: #d5d9e6;
+  --md-code-bg-color: var(--op-soft);
+  --md-code-fg-color: #f5f7ff;
+
+  --md-footer-bg-color: var(--op-shell);
+  --md-footer-bg-color--dark: var(--op-shell);
+  --md-footer-fg-color: #f5f7ff;
+  --md-footer-fg-color--light: #98a0b8;
+  --md-footer-fg-color--lighter: #98a0b8;
+
+  --md-typeset-mark-color: rgba(155, 135, 255, 0.22);
 }
 
+/* --------------------------------------------------------------------------
+ * Casca: barra superior, navegação e rodapé
+ * ------------------------------------------------------------------------ */
 .md-header {
-  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  border-bottom: 1px solid var(--op-line);
+  box-shadow: none;
+}
+
+.md-header__title {
+  font-family: var(--op-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.md-header__topic:first-child .md-ellipsis {
+  font-size: 1.05rem;
+}
+
+.md-tabs {
+  border-bottom: 1px solid var(--op-line);
+}
+
+.md-search__form {
+  border: 1px solid var(--op-line-strong);
+  border-radius: 0.3rem;
+  background: var(--md-default-bg-color);
+  box-shadow: none;
+}
+
+.md-search__input {
+  color: var(--md-default-fg-color);
+}
+
+.md-search__input::placeholder {
+  color: var(--md-default-fg-color--light);
+}
+
+[dir="ltr"] .md-sidebar--primary {
+  background: var(--op-panel);
+  border-right: 1px solid var(--op-line);
+}
+
+.md-nav__link {
+  border-radius: 0.3rem;
+}
+
+.md-nav__item .md-nav__link--active,
+.md-nav__item .md-nav__link--active code {
+  color: var(--md-primary-bg-color);
+  font-weight: 500;
+}
+
+.md-sidebar--primary .md-nav__link--active {
+  background: var(--md-accent-fg-color--transparent);
+  padding-inline: 0.4rem;
+  margin-inline: -0.4rem;
+}
+
+.md-nav__title {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--md-default-fg-color--light);
+}
+
+/* Índice da página: o traço do item em foco é o violeta, como no desenho. */
+.md-nav--secondary .md-nav__list {
+  border-left: 1px solid var(--op-line);
+}
+
+.md-nav--secondary .md-nav__link--active {
+  box-shadow: -2px 0 0 var(--op-primary);
+}
+
+.md-footer-meta {
+  border-top: 1px solid var(--op-line);
+}
+
+/* --------------------------------------------------------------------------
+ * Texto
+ * ------------------------------------------------------------------------ */
+.md-typeset {
+  font-size: 0.78rem;
+  line-height: 1.68;
 }
 
 .md-typeset h1,
+.md-typeset h2,
+.md-typeset h3,
+.md-typeset h4 {
+  font-family: var(--op-display);
+  color: var(--md-primary-bg-color);
+}
+
+.md-typeset h1 {
+  font-size: 2.2rem;
+  line-height: 1.12;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  margin-bottom: 0.6rem;
+}
+
 .md-typeset h2 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  margin-top: 2.2rem;
+}
+
+.md-typeset h3 {
+  font-size: 1.05rem;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
 
+/* Primeiro parágrafo depois do título: a abertura da página. */
+.md-typeset h1 + p {
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset a {
+  text-decoration-color: var(--md-accent-fg-color--transparent);
+  text-underline-offset: 0.15em;
+}
+
+.md-typeset kbd {
+  font-family: var(--op-mono);
+  font-size: 0.68rem;
+  background: var(--md-code-bg-color);
+  border: 1px solid var(--op-line-strong);
+  border-radius: 0.2rem;
+  box-shadow: none;
+  color: var(--md-code-fg-color);
+}
+
+.md-typeset table:not([class]) {
+  border: 1px solid var(--op-line);
+  border-radius: 0.5rem;
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.md-typeset table:not([class]) th {
+  background: var(--op-soft);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset table:not([class]) td {
+  border-top: 1px solid var(--op-line);
+}
+
+/* --------------------------------------------------------------------------
+ * Código: a linha em cinza claro, o bloco sempre escuro nos dois temas, como
+ * um terminal. As cores saem dos subpixels da marca.
+ * ------------------------------------------------------------------------ */
+.md-typeset code {
+  border-radius: 0.2rem;
+  font-size: 0.86em;
+}
+
+.md-typeset pre > code,
+.md-typeset .highlight,
+.md-typeset .highlighttable {
+  --md-code-bg-color: #0c0f16;
+  --md-code-fg-color: #e3e5ee;
+  --md-code-hl-color: rgba(155, 135, 255, 0.2);
+  --md-code-hl-comment-color: #7f8699;
+  --md-code-hl-punctuation-color: #98a0b8;
+  --md-code-hl-operator-color: #98a0b8;
+  --md-code-hl-generic-color: #98a0b8;
+  --md-code-hl-keyword-color: #b3a4ff;
+  --md-code-hl-special-color: #b3a4ff;
+  --md-code-hl-name-color: #e3e5ee;
+  --md-code-hl-variable-color: #e3e5ee;
+  --md-code-hl-function-color: #4ea8ff;
+  --md-code-hl-string-color: var(--op-g);
+  --md-code-hl-constant-color: var(--op-r);
+  --md-code-hl-number-color: var(--op-r);
+  --md-typeset-table-color: #303750;
+  color: #e3e5ee;
+}
+
+/* No tema Tinta o bloco e a página são quase o mesmo preto: o contorno é o que
+   diz onde o bloco começa. */
+.md-typeset .highlight > pre > code,
+.md-typeset pre > code {
+  background: #0c0f16;
+  border: 1px solid var(--op-line);
+  border-radius: 0.5rem;
+}
+
+.md-typeset .highlight .linenos,
+.md-typeset .highlight .filename {
+  background: #0c0f16;
+  color: #7f8699;
+}
+
+.md-typeset .md-clipboard {
+  color: #7f8699;
+}
+
+.md-typeset .md-clipboard:hover,
+.md-typeset .md-clipboard:focus {
+  color: #e3e5ee;
+}
+
+/* Abas de sistema operacional (pymdownx.tabbed). */
+.md-typeset .tabbed-set > input:checked + label {
+  color: var(--md-primary-bg-color);
+  border-color: var(--op-primary);
+  font-weight: 600;
+}
+
+.md-typeset .tabbed-labels > label {
+  font-size: 0.68rem;
+}
+
+/* --------------------------------------------------------------------------
+ * Avisos e botões
+ * ------------------------------------------------------------------------ */
+.md-typeset .admonition,
+.md-typeset details {
+  border: 1px solid var(--op-line);
+  border-left-width: 1px;
+  border-radius: 0.5rem;
+  box-shadow: none;
+  font-size: 0.74rem;
+}
+
+.md-typeset .admonition.note,
+.md-typeset .admonition.info,
+.md-typeset .admonition.tip,
+.md-typeset details.note,
+.md-typeset details.info,
+.md-typeset details.tip {
+  background: var(--md-accent-fg-color--transparent);
+  border-color: var(--op-primary);
+}
+
+.md-typeset .note > .admonition-title,
+.md-typeset .info > .admonition-title,
+.md-typeset .tip > .admonition-title,
+.md-typeset .note > summary,
+.md-typeset .info > summary,
+.md-typeset .tip > summary {
+  background: transparent;
+  color: var(--md-primary-bg-color);
+}
+
+.md-typeset .note > .admonition-title::before,
+.md-typeset .info > .admonition-title::before,
+.md-typeset .tip > .admonition-title::before,
+.md-typeset .note > summary::before,
+.md-typeset .info > summary::before,
+.md-typeset .tip > summary::before {
+  background-color: var(--op-primary);
+}
+
+/* O botão secundário do Material se pinta com --md-primary-fg-color, que aqui é
+   o cinza das barras: sem esta linha o rótulo some no próprio fundo. */
+.md-typeset .md-button {
+  border-radius: 0.5rem;
+  border-color: var(--op-line-strong);
+  color: var(--md-primary-bg-color);
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 0.5em 1.1em;
+}
+
+.md-typeset .md-button:hover,
+.md-typeset .md-button:focus {
+  background: var(--md-accent-fg-color--transparent);
+  border-color: var(--op-primary);
+  color: var(--md-primary-bg-color);
+}
+
+.md-typeset .md-button--primary {
+  background: var(--op-primary);
+  border-color: var(--op-primary);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.md-typeset .md-button--primary:hover,
+.md-typeset .md-button--primary:focus {
+  background: #5136d6;
+  border-color: #5136d6;
+  color: #ffffff;
+}
+
+/* --------------------------------------------------------------------------
+ * Página inicial: o cartaz com o nome e a chamada
+ * ------------------------------------------------------------------------ */
+.op-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.6rem 0 2.2rem;
+}
+
+.op-hero__chip {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.7rem 0.3rem 0.4rem;
+  border: 1px solid var(--op-line);
+  border-radius: 999px;
+  background: var(--op-panel);
+  font-size: 0.66rem;
+  color: var(--md-default-fg-color--light);
+}
+
+/* Os três subpixels, do tamanho que têm na marca. */
+.op-hero__rgb {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.op-hero__rgb i {
+  display: block;
+  width: 4px;
+  height: 12px;
+  border-radius: 1px;
+}
+
+.op-hero__rgb i:nth-child(1) { background: var(--op-r); }
+.op-hero__rgb i:nth-child(2) { background: var(--op-g); }
+.op-hero__rgb i:nth-child(3) { background: var(--op-b); }
+
+.md-typeset .op-hero h1 {
+  font-size: 3rem;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  margin: 0;
+}
+
+.op-hero h1 em {
+  font-style: normal;
+  color: var(--op-primary-hover);
+}
+
+.md-typeset .op-hero__lead {
+  max-width: 34rem;
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.62;
+  color: var(--md-default-fg-color--light);
+}
+
+.op-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.3rem;
+}
+
+.md-typeset .op-hero__actions .md-button {
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------------
+ * Download: o HTML traz as três opções e js/download.js marca a do visitante.
+ * Sem JavaScript nenhuma regra esconde nada, e as três ficam à mostra.
+ * ------------------------------------------------------------------------ */
+.op-download {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.2rem 0 0.6rem;
+}
+
+.md-typeset .op-download__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.55em 1.2em;
+  text-align: left;
+}
+
+.op-download__button strong {
+  display: block;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.op-download__file {
+  display: block;
+  font-family: var(--op-mono);
+  font-size: 0.62rem;
+  line-height: 1.3;
+  opacity: 0.8;
+}
+
+.op-download[data-op-os="windows"] [data-os]:not([data-os="windows"]),
+.op-download[data-op-os="macos"] [data-os]:not([data-os="macos"]),
+.op-download[data-op-os="linux"] [data-os]:not([data-os="linux"]) {
+  display: none;
+}
+
+.md-typeset .op-download__guide {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0.55em 1.2em;
+  /* Duas linhas no botão principal: o secundário acompanha a altura. */
+  min-height: 3.1em;
+}
+
+.md-typeset .op-download__all,
+.md-typeset .op-download__note {
+  font-size: 0.7rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.md-typeset .op-hero__guide {
+  margin-top: 0.2rem;
+}
+
+.md-typeset .op-download__lead {
+  font-size: 0.86rem;
+  color: var(--md-default-fg-color--light);
+  max-width: 30rem;
+}
+
+.op-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.8rem;
+  margin: 1.2rem 0;
+}
+
+.md-typeset .op-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.3rem;
+  border: 1px solid var(--op-line);
+  border-radius: 0.9rem;
+  background: var(--op-panel);
+  color: var(--md-default-fg-color);
+  text-decoration: none;
+}
+
+.md-typeset .op-card:hover {
+  border-color: var(--op-primary);
+}
+
+.md-typeset .op-card--current {
+  background: var(--md-accent-fg-color--transparent);
+  border-color: var(--op-primary);
+}
+
+.op-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 0.6rem;
+  background: var(--op-soft);
+  color: var(--md-primary-bg-color);
+}
+
+.op-card__name {
+  font-family: var(--op-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--md-primary-bg-color);
+}
+
+.op-card__text {
+  font-size: 0.74rem;
+  line-height: 1.55;
+  color: var(--md-default-fg-color--light);
+}
+
+.op-card__file {
+  margin-top: auto;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--op-line);
+  font-family: var(--op-mono);
+  font-size: 0.66rem;
+  color: var(--md-typeset-a-color);
+}
+
+/* O selo só aparece no cartão que o script marcou. */
+.op-card__badge {
+  display: none;
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--md-accent-fg-color--transparent);
+  font-family: var(--op-mono);
+  font-size: 0.58rem;
+  color: var(--md-typeset-a-color);
+}
+
+.op-card--current .op-card__badge {
+  display: block;
+}
+
+/* Cartões de recurso: a mesma caixa do desenho, em grade que se adapta. */
+.op-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0.8rem;
+  margin: 1.4rem 0;
+}
+
+.md-typeset .op-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--op-line);
+  border-radius: 0.7rem;
+  background: var(--op-panel);
+}
+
+.md-typeset .op-tile h3 {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.3;
+}
+
+.md-typeset .op-tile p {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.55;
+  color: var(--md-default-fg-color--light);
+}
+
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .op-hero h1 {
+    font-size: 2.1rem;
+  }
+}
+
 /* Capturas da janela: borda discreta em vez de sombra. */
 .md-typeset img[src*="app-"] {
-  border: 1px solid var(--md-default-fg-color--lightest);
-  border-radius: 6px;
+  border: 1px solid var(--op-line);
+  border-radius: 0.5rem;
+}
+
+/* O Material anima a troca de página e o sumário; respeitar quem pediu menos
+   movimento é regra do design. */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

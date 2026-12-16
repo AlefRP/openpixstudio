@@ -1,3 +1,8 @@
+---
+description: >-
+  Download OpenPix Studio for Windows, macOS or Linux: the installation wizard, the disk image, the native package, and how to build it from source.
+---
+
 # Install
 
 OpenPix Studio runs on **Windows**, **Linux** and **macOS**. The logic to prepare, build, run and
@@ -6,17 +11,13 @@ finds Python and forwards the arguments.
 
 ## Packages
 
-Each system gets its own format:
+Every system gets its own format, built from the same sources. The executable has to stay next
+to its `_internal` folder (Python and Qt).
 
-| System | What you get |
-| --- | --- |
-| Windows | `OpenPixStudio.exe` plus an `_internal` folder (Python and Qt), and a `.zip`. There is also an installer: `OpenPixStudio-Setup-<version>.exe` |
-| Linux | The same folder with `openpixstudio.desktop`, an icon and `instalar.sh`, packed as `.tar.gz` |
-| macOS | `OpenPixStudio.app` inside a `.dmg` with a shortcut to `/Applications` |
+### Windows { #windows }
 
-The executable has to stay next to its `_internal` folder.
-
-### The Windows installer
+`OpenPixStudio.exe` and its `_internal` folder, as a `.zip`, plus an installation wizard:
+`OpenPixStudio-Setup-<version>.exe`.
 
 The installer writes to `C:\Program Files\OpenPix Studio` for every user (it asks for
 administrator rights) or to `%LOCALAPPDATA%\Programs\OpenPix Studio` for you alone (no
@@ -24,8 +25,15 @@ administrator). It creates shortcuts, associates `.opx` and shows up under *Inst
 Opened again, it offers **Update** or **Uninstall**. It also accepts `--silent`,
 `--target <folder>` and `--all-users`.
 
-On Linux and macOS there is no wizard: installing is the native package (`instalar.sh` copies
-to `~/.local`; the `.app` goes to `/Applications`).
+### macOS { #macos }
+
+`OpenPixStudio.app` inside a `.dmg` with a shortcut to `/Applications`. There is no wizard:
+dragging the application to Applications is the installation.
+
+### Linux { #linux }
+
+The same folder with `openpixstudio.desktop`, an icon and `instalar.sh`, packed as `.tar.gz`.
+There is no wizard either: `instalar.sh` copies everything to `~/.local`.
 
 ## From source
 

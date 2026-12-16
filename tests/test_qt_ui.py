@@ -1323,7 +1323,7 @@ class EditorIntegration(unittest.TestCase):
         from ui.themes import tokens
 
         preferences = self.window.preferences
-        self.assertEqual(preferences.values()["accent"], "vermelho")
+        self.assertEqual(preferences.values()["accent"], "violeta")
         try:
             preferences.apply("accent", "azul")
             # O design separa o destaque de estado do botão principal: no tema escuro
@@ -1333,9 +1333,9 @@ class EditorIntegration(unittest.TestCase):
             self.assertEqual(tokens(True).accent, "#2f6fdb")
             self.assertEqual(tokens(True).link, "#1f57b8")
         finally:
-            preferences.apply("accent", "vermelho")
-        self.assertEqual(tokens(False).accent, "#ef5257")
-        self.assertEqual(tokens(False).primary, "#d93a40")
+            preferences.apply("accent", "violeta")
+        self.assertEqual(tokens(False).accent, "#9b87ff")
+        self.assertEqual(tokens(False).primary, "#6246ea")
         preferences.apply("snap_guides", False)
         self.assertFalse(self.window.actions["snap.snap_guides"].isChecked())
         self.assertEqual(self.engine.state()["view"]["snap_guides"], 0)

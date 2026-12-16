@@ -1,3 +1,8 @@
+---
+description: >-
+  Use o OpenPix Studio sem janela: converta e exporte imagens por script, repita uma ação gravada numa pasta e comande a janela aberta por MCP.
+---
+
 # Linha de comando
 
 O OpenPix Studio tem uma linha de comando sem janela, para scripts, pipelines e agentes de IA.

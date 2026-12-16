@@ -26,7 +26,8 @@ apresentação: o motor C, a ABI e os pixels continuam no mesmo caminho.
 
 ## Identidade e temas [A]
 
-Nome exibido: **OpenPix Studio**. A marca é o alfa vermelho com rastro de pixels,
+Nome exibido: **OpenPix Studio**. A marca é um O feito de pixels, aberto no canto
+superior direito, onde ficam os três subpixels de uma tela (vermelho, verde e azul),
 sem fundo, em `assets/brand.svg`; `brand-small.svg` adapta o rastro para 16–32 px.
 PNG/ICO são gerados fora das fontes por `tools/gen_app_icon.py`.
 

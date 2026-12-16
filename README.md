@@ -11,12 +11,12 @@
 
 OpenPix Studio is a desktop image editor: pixel processing lives in a **C11 engine** and the
 interface is **Qt 6 (PySide6)**. The workspace brings together tools, contextual options,
-tabbed documents, colours, layers and history, in a **graphite** and a **white** theme — the
+tabbed documents, colours, layers and history, in an **Ink** and a **Paper** theme — the
 same colour scheme, inverted.
 
 In the code the name is `openpixstudio` (the `openpixstudio_native` library, the CMake targets, the
 `OPENPIXSTUDIO_*` variables) and projects use the `.opx` extension; older `.phx` projects still
-open and are saved as `.opx`. The brand is the red alpha with a pixel trail on a transparent
+open and are saved as `.opx`. The brand is an O made of pixels, open at one corner, on a transparent
 background (`assets/brand.svg`, with a simplified variant for 16–32 px).
 
 > The full documentation — in **English**, **Portuguese** and **Spanish** — is at
@@ -245,7 +245,7 @@ For a screenshot of the interface without taking over the desktop:
 . .\tools\workspace-paths.ps1; $env:QT_QPA_PLATFORM = 'offscreen'; & $OpenPixStudioPython -B -m ui --capture "$OpenPixStudioArtifactsDir/visual-review/dark.png" --size 1440x900
 ```
 
-Use `--light` for the white theme and `QT_SCALE_FACTOR` for other scales. Visual checks should
+Use `--light` for the Paper theme and `QT_SCALE_FACTOR` for other scales. Visual checks should
 include both themes, small windows, dialogs and DPI; a geometry test is not a substitute for
 inspecting the image. Results from one machine do not guarantee every resolution, nor the
 performance of a commercial editor.
@@ -286,6 +286,12 @@ themes start from the tonal hierarchy of
 own design and implementation; the icons are [Lucide](https://lucide.dev) (ISC) with
 additional icons on the same grid. The research notes live in `docs/research/`, outside
 version control, and record the functional sources and the reach of the static evidence.
+
+## Licence
+
+OpenPix Studio is free and open source software under the [MIT Licence](LICENSE). The
+interface uses Qt 6 through PySide6 under the LGPLv3, linked dynamically and replaceable;
+the C libraries and the icons keep their own licences.
 
 [C dependencies and icons](third_party/README.md) ·
 [Qt/Python notices](docs/qt-notices/README.md)

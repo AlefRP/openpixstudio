@@ -6,7 +6,7 @@ older setups migrate.
 
 ## Changes
 
-- The red alpha redrawn in SVG from the reference provided, with a transparent background and
+- The mark redrawn in SVG, with a transparent background and
   centre; a 16–32 px variant and the PNG/ICO files generated outside the tree.
 - Control selection in translucent red in both themes, kept on hover.
 - Qt as the only frontend; `src/gui`, `src/app`, `src/platform`, GLFW, Nuklear, the C atlas,
@@ -31,7 +31,7 @@ older setups migrate.
   effects, masks, selection, text, layout and brush shortcuts.
 - Ruff F with no errors. Qt callbacks and the arguments they receive from signals were not
   removed merely for looking unused to static analysis.
-- Screenshots of the Qt widgets in the graphite and white themes, at 640×480, 800×500 and
+- Screenshots of the Qt widgets in the Ink and Paper themes, at 640×480, 800×500 and
   1440×900, at 100%, 150% and 200% scale: the start screen, a document, document creation and
   curves.
 - A real click through QTest confirmed the tool switch, the layer lock and the red of the

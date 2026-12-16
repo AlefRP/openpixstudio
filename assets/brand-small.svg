@@ -1,8 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
  <title>OpenPix Studio</title>
- <!-- Mesmo alfa, com traço e pixel mais grossos para a grade de 16–32 px. -->
- <rect width="32" height="32" rx="7" fill="#d93a40"/>
- <path d="M22.2 10.2c-1.4 5.8-3 11.3-7.8 11.3a5.4 5.4 0 1 1 0-10.8c4.4 0 6 5.1 7.8 10.8"
-       fill="none" stroke="#ffffff" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
- <circle cx="25.2" cy="23.8" r="2.1" fill="#ffffff"/>
+ <!-- 21 a 32 px: os três subpixels teriam menos de um pixel cada, então o canto
+      aberto vira um só quadrado apagado. -->
+ <rect width="64" height="64" rx="16" fill="#7c5cff"/>
+ <g fill="#ffffff">
+  <rect x="14" y="14" width="10" height="10" rx="2"/>
+  <rect x="27" y="14" width="10" height="10" rx="2"/>
+  <rect x="14" y="27" width="10" height="10" rx="2"/>
+  <rect x="40" y="27" width="10" height="10" rx="2"/>
+  <rect x="14" y="40" width="10" height="10" rx="2"/>
+  <rect x="27" y="40" width="10" height="10" rx="2"/>
+  <rect x="40" y="40" width="10" height="10" rx="2"/>
+ </g>
+ <rect x="40" y="14" width="10" height="10" rx="2" fill="#ffffff" opacity=".35"/>
 </svg>

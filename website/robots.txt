@@ -1,0 +1,6 @@
+# Todo o site é público: a documentação existe para ser achada.
+User-agent: *
+Allow: /
+
+# TROCAR junto com o site_url do mkdocs.yml.
+Sitemap: https://example.github.io/open-pix-studio/sitemap.xml

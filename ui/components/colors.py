@@ -1,4 +1,4 @@
-from ui.themes import BRAND_RED
+from ui.themes import accent_base
 from PySide6.QtCore import Qt, QPointF, Signal
 from PySide6.QtGui import QColor, QPainter, QLinearGradient, QPen
 from PySide6.QtWidgets import (
@@ -147,7 +147,7 @@ class ColorPanel(QWidget):
             b.setChecked(i == self.target)
             b.setStyleSheet(
                 f"background:{self.colors[i].name()};border:1px solid "
-                + (BRAND_RED if i == self.target else "#777")
+                + (accent_base() if i == self.target else "#777")
                 + ";"
             )
 

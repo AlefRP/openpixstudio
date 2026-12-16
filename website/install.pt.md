@@ -1,3 +1,8 @@
+---
+description: >-
+  Baixe o OpenPix Studio para Windows, macOS ou Linux: o assistente de instalação, a imagem de disco, o pacote nativo e como compilar a partir das fontes.
+---
+
 # Instalar
 
 O OpenPix Studio roda no **Windows**, no **Linux** e no **macOS**. A lógica de preparar, compilar,
@@ -6,25 +11,28 @@ que acha o Python e repassa os argumentos.
 
 ## Pacotes
 
-Cada sistema sai no formato dele:
+Cada sistema sai no formato dele, gerado das mesmas fontes. O executável precisa permanecer
+junto da sua pasta `_internal` (com Python e Qt).
 
-| Sistema | O que você recebe |
-| --- | --- |
-| Windows | `OpenPixStudio.exe` mais a pasta `_internal` (com Python e Qt) e um `.zip`. Há também o assistente: `OpenPixStudio-Setup-<versão>.exe` |
-| Linux | A mesma pasta com `openpixstudio.desktop`, ícone e `instalar.sh`, compactada em `.tar.gz` |
-| macOS | `OpenPixStudio.app` dentro de um `.dmg` com atalho para `/Applications` |
+### Windows { #windows }
 
-O executável precisa permanecer junto da sua pasta `_internal`.
-
-### O assistente do Windows
+`OpenPixStudio.exe` e a pasta `_internal`, num `.zip`, mais o assistente de instalação:
+`OpenPixStudio-Setup-<versão>.exe`.
 
 O assistente instala para todos os usuários (`C:\Program Files\OpenPix Studio`, com permissão de
 administrador) ou só para você (`%LOCALAPPDATA%\Programs\OpenPix Studio`, sem administrador). Cria
 atalhos, associa `.opx` e aparece em *Aplicativos instalados*. Aberto de novo, oferece
 **Atualizar** ou **Desinstalar**. Também aceita `--silent`, `--target <pasta>` e `--all-users`.
 
-No Linux e no macOS não há assistente: a instalação é o pacote nativo (`instalar.sh` copia
-para `~/.local`; o `.app` vai para `/Applications`).
+### macOS { #macos }
+
+`OpenPixStudio.app` dentro de um `.dmg` com atalho para `/Applications`. Não há assistente:
+arrastar o aplicativo para a pasta Aplicativos é a instalação.
+
+### Linux { #linux }
+
+A mesma pasta com `openpixstudio.desktop`, ícone e `instalar.sh`, compactada em `.tar.gz`.
+Também não há assistente: o `instalar.sh` copia tudo para `~/.local`.
 
 ## A partir das fontes
 

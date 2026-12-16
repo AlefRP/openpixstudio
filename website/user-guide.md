@@ -1,3 +1,8 @@
+---
+description: >-
+  How to use OpenPix Studio: the workspace, the tools, layers, groups and masks, selections, adjustments and filters, transform, text and history.
+---
+
 # User guide
 
 ## The workspace
@@ -8,7 +13,7 @@ and menu bar), a **toolbox** on the left, a **tool options** strip under the tit
 channels, history and the navigator.
 
 Panels can be resized or floated, and the theme and the layout are saved between sessions.
-Both themes — **graphite** and **white** — use the same colour scheme, inverted.
+Both themes — **Ink** and **Paper** — use the same colour scheme, inverted.
 
 ## Tools
 

@@ -1,0 +1,87 @@
+{#
+  Cabeça das páginas do site, por cima do tema Material.
+
+  O que o Material não põe sozinho e os buscadores e redes sociais leem: título
+  com as palavras que alguém procuraria, Open Graph e Twitter Card com a imagem
+  de prévia, e os dados estruturados do programa. A descrição, o canônico e o
+  hreflang entre os três idiomas o Material e o plugin i18n já escrevem.
+
+  O `site_url` do mkdocs.yml é a origem de tudo aqui: sem ele não há URL
+  absoluta, e nem imagem de prévia nem sitemap funcionam.
+#}
+{% extends "base.html" %}
+
+{% set op_base = config.site_url or '' %}
+
+{% if page and page.meta and page.meta.description %}
+  {% set op_description = page.meta.description %}
+{% else %}
+  {% set op_description = config.site_description %}
+{% endif %}
+
+{% if page and page.meta and page.meta.seo_title %}
+  {% set op_title = page.meta.seo_title %}
+{% elif page and page.is_homepage %}
+  {% set op_title = config.site_name ~ ' — ' ~ config.site_description %}
+{% elif page and page.title %}
+  {% set op_title = page.title | striptags ~ ' — ' ~ config.site_name %}
+{% else %}
+  {% set op_title = config.site_name %}
+{% endif %}
+
+{% block htmltitle %}
+  <title>{{ op_title }}</title>
+{% endblock %}
+
+{% block extrahead %}
+  {{ super() }}
+  {% set op_image = op_base ~ 'img/social.png' %}
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{{ config.site_name }}">
+  <meta property="og:title" content="{{ op_title }}">
+  <meta property="og:description" content="{{ op_description }}">
+  {% if page and page.canonical_url %}
+    <meta property="og:url" content="{{ page.canonical_url }}">
+  {% endif %}
+  <meta property="og:image" content="{{ op_image }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ config.site_name }}">
+  <meta property="og:locale" content="{{ config.theme.language | replace('-', '_') }}">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ op_title }}">
+  <meta name="twitter:description" content="{{ op_description }}">
+  <meta name="twitter:image" content="{{ op_image }}">
+
+  {#
+    Dados estruturados: diz ao buscador que a página é um programa de mesa,
+    livre, para os três sistemas. É o que vira o cartão de aplicativo.
+  #}
+  {% if page and page.is_homepage %}
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "{{ config.site_name }}",
+        "description": "{{ config.site_description }}",
+        "url": "{{ op_base }}",
+        "image": "{{ op_image }}",
+        "applicationCategory": "MultimediaApplication",
+        "applicationSubCategory": "Image editor",
+        "operatingSystem": "Windows, macOS, Linux",
+        "license": "{{ config.repo_url }}/blob/main/LICENSE",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "downloadUrl": "{{ op_base }}install/",
+        "softwareHelp": "{{ op_base }}user-guide/",
+        "codeRepository": "{{ config.repo_url }}"
+      }
+    </script>
+  {% endif %}
+{% endblock %}

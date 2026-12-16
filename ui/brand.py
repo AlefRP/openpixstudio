@@ -15,11 +15,14 @@ from ui.paths import ROOT
 APP_NAME = "OpenPix Studio"
 APP_VERSION = "0.22.0"  # igual ao project(VERSION) do CMakeLists.txt
 APP_ID = "OpenPixStudio.Studio"  # agrupamento na barra de tarefas do Windows
-ICON_LARGE = ROOT / "assets/brand.svg"
-ICON_SMALL = ROOT / "assets/brand-small.svg"  # 21 a 32 px: traço e pixel mais grossos
-ICON_TINY = ROOT / "assets/brand-16.svg"  # até 20 px: alfa maior e pixel afastado
-SMALL_LIMIT = 32
-TINY_LIMIT = 20
+# Três desenhos da mesma marca, um por faixa de tamanho. Os limites vêm de olhar a
+# marca renderizada: a grade de 3×3 só fica nítida a partir de ~32 px (cada quadrado
+# tem 10/64 do lado), e os três subpixels do canto aberto, a partir de ~64 px.
+ICON_LARGE = ROOT / "assets/brand.svg"  # acima de 48 px: grade com os subpixels R, G e B
+ICON_SMALL = ROOT / "assets/brand-small.svg"  # 25 a 48 px: grade com o canto apagado
+ICON_TINY = ROOT / "assets/brand-16.svg"  # até 24 px: o O vira um traço contínuo
+SMALL_LIMIT = 48
+TINY_LIMIT = 24
 # Tamanhos do ícone do sistema: 100% a 250% de escala no Windows (16, 20, 24, 30, 32, 36,
 # 40, 48, 60, 64, 72, 80, 96) e os grandes do Explorer, da loja e do macOS/Linux.
 ICON_SIZES = (16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 128, 256, 512, 1024)

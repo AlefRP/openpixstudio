@@ -13,6 +13,7 @@ on:
     branches: [main]
     paths:
       - "website/**"
+      - "site-theme/**"
       - "mkdocs.yml"
       - "assets/readme/**"
       - "assets/brand*.svg"

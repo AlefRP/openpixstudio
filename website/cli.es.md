@@ -1,3 +1,8 @@
+---
+description: >-
+  Use OpenPix Studio sin ventana: convierta y exporte imágenes con scripts, repita una acción grabada en una carpeta y comande la ventana abierta por MCP.
+---
+
 # Línea de comandos
 
 OpenPix Studio tiene una línea de comandos sin ventana, para guiones, canalizaciones y agentes de

@@ -1,9 +1,10 @@
 """Cores e medidas semânticas do OpenPix Studio, usadas pelos widgets e pelo canvas.
 
-Valores do design system "OpenPix Studio" (temas Grafite e Claro): neutros levemente
-frios, o documento sempre na área mais escura, e o vermelho Alpha só onde há ação
-ou estado ativo. `accent` (estado: ferramenta e aba ativas, foco) é um tom mais
-claro que `primary` (botão principal) no tema escuro; no claro os dois coincidem.
+Valores da identidade visual do OpenPix Studio (temas Tinta e Papel): neutros sem
+desvio de matiz, o documento sempre na área mais escura, e o violeta da marca só
+onde há ação ou estado ativo. `accent` (estado: ferramenta e aba ativas, foco) é
+um tom mais claro que `primary` (botão principal) no tema escuro; no claro os dois
+coincidem.
 
 Os nomes abaixo são nossos; widgets nunca escrevem uma cor nem um número direto.
 Cores com transparência ficam em #AARRGGBB (QColor lê esse formato) e vão para as
@@ -47,8 +48,14 @@ class ThemeTokens:
     on_accent: str       # texto sobre accent/primary (on-primary)
 
 
-# Vermelho: branco sobre ele tem contraste 4,5:1.
-BRAND_RED = '#d93a40'
+# A marca é um O de pixels sobre uma placa violeta, com os três subpixels de uma
+# tela no canto aberto. O violeta da placa (BRAND) é claro demais para levar texto
+# branco (4,3:1), então o botão principal usa o tom fundo da mesma família, que dá
+# 5,9:1; a placa só carrega formas grandes, onde o mínimo é 3:1.
+BRAND = '#7c5cff'          # placa da marca (assets/brand*.svg)
+BRAND_DEEP = '#6246ea'     # botão principal nos dois temas
+BRAND_LIGHT = '#9b87ff'    # destaque de estado no tema escuro
+SUBPIXEL = ('#ff5c7a', '#3ddc97', '#4ea8ff')  # R, G e B do canto aberto da marca
 
 
 def _alpha(color, fraction):
@@ -56,34 +63,36 @@ def _alpha(color, fraction):
     return f"#{round(255 * fraction):02x}{color.lstrip('#')}"
 
 
-GRAPHITE = ThemeTokens(
-    shell='#141416', panel='#19191c', surface='#212125', raised='#222226',
-    editor='#17171a', canvas='#0d0d0f', field='#0f0f11',
-    text='#d4d4d8', strong='#f4f4f5', muted='#9d9da6',
-    border='#242428', control_border='#323238',
-    hover=_alpha('#ffffff', 0.05), selected=_alpha('#ffffff', 0.085),
-    accent='#ef5257', accent_soft=_alpha('#ef5257', 0.15), accent_line=_alpha('#ef5257', 0.55),
-    link='#ff8a8e', primary=BRAND_RED, primary_hover='#c4343a',
-    ok='#4cc38a', warn='#f5a524', check_a='#2a2a2e', check_b='#1f1f22',
-    ruler='#141416', tick='#323238', on_accent='#ffffff',
+# Tinta: neutros de grafite, o documento no tom mais escuro e o violeta só em ação
+# e estado. Valores das pranchas "Programa" da identidade.
+INK = ThemeTokens(
+    shell='#1e1e20', panel='#252527', surface='#2c2c2f', raised='#2e2e31',
+    editor='#1b1b1d', canvas='#161617', field='#18181a',
+    text='#d6d6d8', strong='#f4f4f5', muted='#a0a0a6',
+    border='#323235', control_border='#404044',
+    hover=_alpha('#ffffff', 0.06), selected=_alpha('#ffffff', 0.10),
+    accent=BRAND_LIGHT, accent_soft=_alpha(BRAND_LIGHT, 0.16), accent_line=_alpha(BRAND_LIGHT, 0.55),
+    link='#b3a4ff', primary=BRAND_DEEP, primary_hover='#583fd3',
+    ok=SUBPIXEL[1], warn='#f5a524', check_a='#2e2e31', check_b='#262628',
+    ruler='#1e1e20', tick='#404044', on_accent='#ffffff',
 )
-# No tema claro a área em volta do documento é um cinza claro, e não branco: a
-# maioria dos documentos é branca e sumiria no fundo.
-LIGHT = ThemeTokens(
-    shell='#f4f4f5', panel='#fafafa', surface='#efeff1', raised='#ffffff',
-    editor='#ffffff', canvas='#e4e4e7', field='#ffffff',
-    text='#3f3f46', strong='#18181b', muted='#5f5f68',
+# Papel: no tema claro a área em volta do documento é um cinza claro, e não branco:
+# a maioria dos documentos é branca e sumiria no fundo.
+PAPER = ThemeTokens(
+    shell='#f4f4f5', panel='#fafafa', surface='#f0f0f2', raised='#ffffff',
+    editor='#ffffff', canvas='#e8e8ea', field='#ffffff',
+    text='#3f3f46', strong='#18181b', muted='#5f5f66',
     border='#e4e4e7', control_border='#d4d4d8',
-    hover=_alpha('#000000', 0.04), selected=_alpha('#000000', 0.07),
-    accent=BRAND_RED, accent_soft=_alpha(BRAND_RED, 0.10), accent_line=_alpha(BRAND_RED, 0.50),
-    link='#b8262c', primary=BRAND_RED, primary_hover='#c4343a',
+    hover=_alpha('#000000', 0.04), selected=_alpha('#000000', 0.06),
+    accent=BRAND_DEEP, accent_soft=_alpha(BRAND_DEEP, 0.10), accent_line=_alpha(BRAND_DEEP, 0.50),
+    link='#5136d6', primary=BRAND_DEEP, primary_hover='#583fd3',
     ok='#17864f', warn='#b26b00', check_a='#ffffff', check_b='#e7e7ea',
     ruler='#f4f4f5', tick='#d4d4d8', on_accent='#ffffff',
 )
 
 
 def tokens(light: bool = False) -> ThemeTokens:
-    return LIGHT if light else GRAPHITE
+    return PAPER if light else INK
 
 
 # ---------------------------------------------------------------------------
@@ -206,16 +215,16 @@ METRICS = Metrics()
 # escuro, link no claro). A base vale para o botão principal nos dois temas e
 # para o destaque no tema claro; branco sobre ela tem contraste ≥ 4,5:1. No tema
 # escuro o destaque é um tom mais claro, para traços finos de 2 px continuarem
-# visíveis sobre bg-shell. A marca (assets/brand*.svg) continua no vermelho Alpha.
+# visíveis sobre bg-shell. A marca (assets/brand*.svg) continua no violeta BRAND.
 ACCENTS = {
-    "vermelho": ("Vermelho", BRAND_RED, '#ef5257', '#ff8a8e', '#b8262c'),
+    "violeta": ("Violeta", BRAND_DEEP, BRAND_LIGHT, '#b3a4ff', '#5136d6'),
     "azul": ("Azul", '#2f6fdb', '#5b93f0', '#7fb0ff', '#1f57b8'),
     "verde": ("Verde", '#1a7f53', '#35b87c', '#6fd3a3', '#146b45'),
-    "violeta": ("Violeta", '#7a4fd6', '#a383f0', '#b9a0ff', '#5e35b8'),
+    "vermelho": ("Vermelho", '#d93a40', '#ef5257', '#ff8a8e', '#b8262c'),
     "petroleo": ("Petróleo", '#0e7c86', '#27adb8', '#5ed3dc', '#0a616a'),
     "grafite": ("Grafite", '#5a5a5a', '#9a9aa2', '#d0d0d0', '#3b3b3b'),
 }
-DEFAULT_ACCENT = "vermelho"
+DEFAULT_ACCENT = "violeta"
 _accent = DEFAULT_ACCENT
 
 
@@ -227,21 +236,21 @@ def _darker(hex_color, factor=0.9):
 
 
 def use_accent(key):
-    """Troca o destaque dos dois temas; chave desconhecida volta ao vermelho Alpha.
+    """Troca o destaque dos dois temas; chave desconhecida volta ao violeta da marca.
 
     Quem chama reaplica o tema (style.theme) para a folha de estilos usar as cores novas.
     """
-    global GRAPHITE, LIGHT, _accent
+    global INK, PAPER, _accent
     key = key if key in ACCENTS else DEFAULT_ACCENT
     _, base, dark_accent, dark_link, light_link = ACCENTS[key]
     hover = _darker(base)
-    GRAPHITE = replace(
-        GRAPHITE, accent=dark_accent, accent_soft=_alpha(dark_accent, 0.15),
+    INK = replace(
+        INK, accent=dark_accent, accent_soft=_alpha(dark_accent, 0.15),
         accent_line=_alpha(dark_accent, 0.55),
         primary=base, primary_hover=hover, link=dark_link,
     )
-    LIGHT = replace(
-        LIGHT, accent=base, accent_soft=_alpha(base, 0.10), accent_line=_alpha(base, 0.50),
+    PAPER = replace(
+        PAPER, accent=base, accent_soft=_alpha(base, 0.10), accent_line=_alpha(base, 0.50),
         primary=base, primary_hover=hover, link=light_link,
     )
     _accent = key
@@ -250,3 +259,8 @@ def use_accent(key):
 
 def current_accent():
     return _accent
+
+
+def accent_base():
+    """Cor base do destaque escolhido: a mesma nos dois temas."""
+    return ACCENTS[_accent][1]

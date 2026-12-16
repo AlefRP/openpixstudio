@@ -1,13 +1,14 @@
 ---
 name: openpixstudio-ui-design
-description: Projeta, implementa e verifica visualmente a interface Qt do OpenPix Studio (barra de título integrada, painéis, temas grafite e branco no tom do VS Code, marca OpenPix Studio). Use para trabalho em ui/ do OpenPix Studio.
+description: Projeta, implementa e verifica visualmente a interface Qt do OpenPix Studio (barra de título integrada, painéis, temas Tinta e Papel, marca OpenPix Studio). Use para trabalho em ui/ do OpenPix Studio.
 ---
 
 # Interface e qualidade visual do OpenPix Studio
 
 Leia `AGENTS.md`, `docs/architecture.md` e `especificacao/11-refinamento-visual.md`.
 Organização familiar a editores de imagem (o PhotoCraft guia os fluxos),
-identidade própria: tons do VS Code Dark Modern/Light Modern, marca OpenPix Studio.
+identidade própria: temas Tinta (escuro) e Papel (claro) em neutros de grafite,
+violeta da marca só em ação e estado.
 
 - Apresentação em `ui/components` (sinais de intenção), fluxos em `ui/features`
   (`window.add_action(menu, chave, rótulo, callback, shortcut=, enabled=)`),
@@ -19,9 +20,13 @@ identidade própria: tons do VS Code Dark Modern/Light Modern, marca OpenPix Stu
 - Ajustes e filtros: menus e diálogos vêm de `Engine.catalog()`. Não escreva
   diálogos por efeito; descreva os parâmetros no C.
 - Abas de painel: rótulo em caixa alta, a ativa em cor forte, sem sublinhado (design system). Abas de documento:
-  linha superior (editor do VS Code). Painéis densos, sem cartões grandes.
-- `assets/brand.svg` e `assets/brand-small.svg` (até 32 px) são a fonte da marca OpenPix Studio; nome exibido em `ui/brand.py`. Confira 16, 24 e 32 px. PNG/ICO são
-  gerados por `tools/gen_app_icon.py` fora da árvore.
+  linha superior no violeta. Painéis densos, sem cartões grandes.
+- A marca é um O feito de pixels, aberto no canto superior direito, onde ficam os três
+  subpixels de uma tela (R/G/B). Três desenhos: `assets/brand-16.svg` até 24 px (traço
+  contínuo), `assets/brand-small.svg` até 48 px (a grade) e `assets/brand.svg` acima
+  disso (a grade com os subpixels); os limites estão em `ui/brand.py`, com o nome
+  exibido. Confira 16, 24 e 32 px. PNG/ICO são gerados por `tools/gen_app_icon.py`
+  fora da árvore.
 
 ## Verificação
 
