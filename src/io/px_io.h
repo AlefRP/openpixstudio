@@ -10,7 +10,7 @@
 #include "io/px_apx.h"
 #include "core/px_lut.h"
 
-/* .apx (ou o antigo .phx) → projeto; .psd/.psb → camadas do Photoshop; o resto → imagem.
+/* .apx (ou o antigo .phx) → projeto; .psd/.psb → camadas do PSD; o resto → imagem.
  * NULL em erro (mensagem em err). */
 PxDocument *px_io_open(const char *path, char *err, size_t err_size);
 /* Como px_io_open; `note` recebe o que não teve equivalente na leitura ("" se nada). */

@@ -1,7 +1,7 @@
 /*
  * px_swatch.h — arquivos de amostras de cor (especificacao/19):
  *
- *   .aco  Color Swatches do Photoshop: big-endian; seção versão 1 (cores) e,
+ *   .aco  Color Swatches: big-endian; seção versão 1 (cores) e,
  *         em seguida, versão 2 (as mesmas cores com nome UTF-16).
  *   .ase  Adobe Swatch Exchange: "ASEF", blocos de cor e de grupo, floats big-endian.
  *

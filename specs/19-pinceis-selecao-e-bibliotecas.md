@@ -18,7 +18,7 @@ foram de metadados de outra tarefa e não tocam estes algoritmos. Fontes públic
 - CIE L\*a\*b\* → XYZ com branco D50 e matriz XYZ(D50) → sRGB linear adaptada por Bradford
   (valores tabelados publicamente, p. ex. B. Lindbloom); curva de transferência do sRGB
   (IEC 61966-2-1).
-- *Adobe Photoshop File Formats Specification* (publicada pela Adobe): seção Color Swatches
+- Especificação pública de formatos de arquivo da Adobe: seção Color Swatches
   (`.aco`), dados big-endian, versão 1 seguida da versão 2 com nomes UTF-16.
 - Descrições públicas do Adobe Swatch Exchange (`.ase`): assinatura `ASEF`, blocos de cor
   (`0x0001`) e de grupo (`0xC001`/`0xC002`), modelos `RGB `, `CMYK`, `LAB `, `Gray` em float.

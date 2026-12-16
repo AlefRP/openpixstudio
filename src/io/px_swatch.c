@@ -171,7 +171,7 @@ static float srgb_encode(float c) {
     return c <= 0.0031308f ? 12.92f * c : 1.055f * powf(c, 1.0f / 2.4f) - 0.055f;
 }
 
-/* CIE L*a*b* (D50, como no Photoshop) → sRGB com a matriz adaptada por Bradford. */
+/* CIE L*a*b* (D50, como no formato) → sRGB com a matriz adaptada por Bradford. */
 static void from_lab(PxSwatch *s, float l, float a, float b) {
     float fy = (l + 16.0f) / 116.0f, fx = fy + a / 500.0f, fz = fy - b / 200.0f;
     float x = 0.96422f * lab_inverse(fx), y = lab_inverse(fy), z = 0.82521f * lab_inverse(fz);

@@ -10,7 +10,7 @@ from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QFileDialog
 
 SETTINGS_KEY = "swatch_groups"
-FILTER = "Amostras de cor (*.aco *.ase);;Photoshop (*.aco);;Adobe Swatch Exchange (*.ase)"
+FILTER = "Amostras de cor (*.aco *.ase);;Amostras ACO (*.aco);;Amostras ASE (*.ase)"
 
 
 class SwatchFiles:

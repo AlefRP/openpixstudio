@@ -2,7 +2,7 @@
 
 Alpha Pix usa Qt 6/PySide6 para a interface principal e C11 para o motor de edição,
 no Windows, no Linux e no macOS. Leia [docs/architecture.md](docs/architecture.md) para as
-fronteiras, [docs/plataformas.md](docs/plataformas.md) para o que muda em cada sistema e
+fronteiras, [docs/platforms.md](docs/platforms.md) para o que muda em cada sistema e
 [specs/README.md](specs/README.md) para contratos do domínio.
 
 ## Fronteiras do código
@@ -17,10 +17,15 @@ fronteiras, [docs/plataformas.md](docs/plataformas.md) para o que muda em cada s
 - `ui/themes.py`: cores semânticas dos temas grafite e branco; `ui/style.py` aplica os tokens.
 - `ui/dialogs`: diálogos de documento e efeitos; `ui/components/canvas.py` apresenta o documento.
 - Qt é o único frontend. Não reintroduzir o antigo app C ou dependências GLFW/Nuklear.
+- Idiomas: `README.md`, `docs/` e `website/` em **inglês**; `specs/` e este arquivo em
+  português. `website/` são as páginas do site (MkDocs Material): `x.md` é o inglês e a
+  origem, `x.pt.md` e `x.es.md` as traduções — mude o inglês primeiro e leve a mudança
+  para as outras duas. O site é gerado por `tools/alphapix.py docs` e publicado no GitHub
+  Pages por `.github/workflows/docs.yml` a cada push na `main`.
 - Windows, Linux e macOS são sistemas de primeira classe. Código específico de um deles fica
   atrás de `sys.platform` (ou `#ifdef`) e tem o caminho dos outros dois escrito; a janela sem
   moldura é do Windows e do Linux, o macOS usa a moldura e a barra de menus nativas
-  (`docs/plataformas.md`).
+  (`docs/platforms.md`).
 - `ui` é um pacote: use imports `ui.*` e inicie com `python -m ui`.
 
 Dependências só descem: `core <- io <- editor <- bridge` e, no Python,
@@ -53,7 +58,7 @@ da UI; OpenMP pode processar regiões independentes, sem alterar a posse.
   `tools/alphapix.py`, o mesmo nos três sistemas; `tools/*.ps1`, `tools/*.sh` e os scripts da
   raiz (`alpha-pix.cmd`, `./alpha-pix.sh` e companhia) só acham o Python e repassam
   argumentos. Não repita lógica num envoltório (`tests/test_tooling.py` recusa). Decisões por
-  sistema em `docs/plataformas.md`.
+  sistema em `docs/platforms.md`.
 
   | O que | Windows | Linux e macOS |
   | --- | --- | --- |
@@ -63,6 +68,7 @@ da UI; OpenMP pode processar regiões independentes, sem alterar a posse.
   | Verificar tudo | `powershell -ExecutionPolicy Bypass -File tools/check.ps1` | `tools/alphapix.sh check` |
   | Empacotar | `powershell -ExecutionPolicy Bypass -File tools/package-ui.ps1` | `./build-package.sh` |
   | Caminhos gerados | `. .\tools\workspace-paths.ps1` | `. tools/workspace-paths.sh` |
+  | Site da doc | `tools/alphapix.ps1 docs` | `tools/alphapix.sh docs` |
 
   Os scripts da raiz são pares: cada `.cmd` tem o `.sh` da mesma tarefa. Os comandos gerais
   passam pelo condutor (`tools/alphapix.ps1 <comando>` ou `tools/alphapix.sh <comando>`).

@@ -1,0 +1,73 @@
+# Línea de comandos
+
+Alpha Pix tiene una línea de comandos sin ventana, para guiones, canalizaciones y agentes de
+IA.
+
+=== "Windows"
+
+    ```powershell
+    .\alpha-pix-cli.cmd --help
+    ```
+
+=== "Linux y macOS"
+
+    ```sh
+    ./alpha-pix-cli.sh --help
+    ```
+
+Desde las fuentes es `python -m ui.cli`; dentro del paquete, `alphapix-cli`.
+
+## Subcomandos
+
+| Subcomando | Qué hace |
+| --- | --- |
+| `commands` | Lista los comandos disponibles |
+| `describe` | Muestra los parámetros de un comando |
+| `info` | Tamaño, capas, canales y guías de un archivo, en JSON |
+| `convert` | Abre un archivo y lo exporta en otro formato |
+| `run` | Abre o crea un documento, ejecuta comandos y guarda |
+| `batch` | Aplica los mismos pasos a cada imagen de una carpeta |
+| `serve` | Servidor JSON por línea en stdin/stdout |
+| `mcp` | Servidor MCP (stdio) para agentes de IA |
+
+## Ejemplos
+
+Leer la estructura de un archivo:
+
+```sh
+./alpha-pix-cli.sh info foto.apx
+```
+
+Convertir entre formatos:
+
+```sh
+./alpha-pix-cli.sh convert foto.psd --out foto.png
+```
+
+Ejecutar una secuencia grabada y guardar el resultado:
+
+```sh
+./alpha-pix-cli.sh run foto.apx --script pasos.json --out export.png
+```
+
+Aplicar los mismos pasos a una carpeta:
+
+```sh
+./alpha-pix-cli.sh batch ./fotos --script pasos.json --format psd
+```
+
+El formato del guion es el mismo JSON que escribe el panel **Acciones**: puede grabar la
+secuencia en la ventana y repetirla desde una terminal.
+
+## Dirigir la ventana abierta
+
+Con `--bridge`, los subcomandos `run`, `serve` y `mcp` editan la ventana que ya está abierta
+en lugar de crear un documento sin ventana. La ventana tiene que permitirlo antes: active
+*Preferencias › Automatización* o inicie la aplicación con `AlphaPix --control`.
+
+## Para agentes de IA
+
+`mcp` habla el Model Context Protocol por stdio, así que un agente puede listar los comandos,
+inspeccionar un documento y editarlo por el mismo camino validado que usa la interfaz.
+`serve` es la opción más sencilla: un objeto JSON por línea a la entrada, uno por línea a la
+salida.

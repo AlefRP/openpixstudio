@@ -1,5 +1,5 @@
 /*
- * px_psd.c — leitura e gravação de Photoshop com camadas (ver px_psd.h).
+ * px_psd.c — leitura e gravação de PSD com camadas (ver px_psd.h).
  *
  * Estrutura do arquivo (todos os inteiros em big-endian):
  *   cabeçalho (26 bytes) · dados do modo de cor · recursos de imagem ·
@@ -1376,7 +1376,7 @@ static void put_merged(Writer *w, const PxRaster *flat, uint8_t *row, uint8_t *p
         w->ok = false;
         return;
     }
-    for (size_t i = 0; i < n; ++i) { /* a cor da composta fica sobre branco, como o Photoshop grava */
+    for (size_t i = 0; i < n; ++i) { /* a cor da composta fica sobre branco, como o formato pede */
         const uint8_t *p = flat->data + i * 4u;
         const float a = px_unit(p[3]);
         for (int c = 0; c < 3; ++c) matted[i * 4u + (size_t)c] = px_byte(px_unit(p[c]) * a + (1.0f - a));
@@ -1465,7 +1465,7 @@ bool px_psd_encode_depth(const PxDocument *source, int depth, uint8_t **out, siz
     close_mark(&w, resources);
 
     /* 8 bits: camadas na seção principal. 16 bits: a seção principal fica vazia e as
-     * camadas vão no bloco Lr16, depois da máscara global, como o Photoshop grava */
+     * camadas vão no bloco Lr16, depois da máscara global, como o formato pede */
     const size_t layer_mask = mark(&w);
     const size_t layer_info = mark(&w);
     size_t lr16 = 0;

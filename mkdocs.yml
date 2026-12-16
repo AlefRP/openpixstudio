@@ -1,0 +1,113 @@
+# Site da documentação do Alpha Pix (MkDocs Material), em inglês, português e espanhol.
+#
+# As páginas ficam em `website/` como Markdown: `install.md` é o inglês (padrão),
+# `install.pt.md` o português e `install.es.md` o espanhol. O build não acontece aqui
+# dentro — `python tools/alphapix.py docs` monta uma cópia na área externa (com as
+# imagens de `assets/`) e gera o site lá; `--serve` abre a prévia local.
+#
+# Publicação: .github/workflows/docs.yml chama o mesmo comando a cada push na `main`
+# e envia o resultado ao GitHub Pages. Mudou a doc, mudou o site.
+
+site_name: Alpha Pix
+site_description: Desktop image editor with a C11 engine and a Qt 6 interface.
+site_author: Alpha Pix
+# TROCAR pela URL do GitHub Pages do repositório (…github.io/<repo>/).
+site_url: https://example.github.io/alpha-pix/
+repo_url: https://github.com/AlefRP/alpha-pix
+repo_name: alpha-pix
+edit_uri: edit/main/website/
+copyright: Alpha Pix
+
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: en
+  logo: img/brand.svg
+  favicon: img/brand-small.svg
+  icon:
+    repo: fontawesome/brands/github
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Light theme
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Dark theme
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.highlight
+    - toc.follow
+
+extra_css:
+  - css/alphapix.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+
+plugins:
+  - search
+  - i18n:
+      docs_structure: suffix
+      languages:
+        - locale: en
+          default: true
+          name: English
+          build: true
+        - locale: pt
+          name: Português
+          build: true
+          site_description: Editor de imagens de mesa com motor C11 e interface Qt 6.
+          theme:
+            language: pt-BR
+          nav_translations:
+            Home: Início
+            Install: Instalar
+            User guide: Guia de uso
+            Command line: Linha de comando
+            File formats: Formatos de arquivo
+            Contributing: Contribuir
+        - locale: es
+          name: Español
+          build: true
+          site_description: Editor de imágenes de escritorio con motor C11 e interfaz Qt 6.
+          theme:
+            language: es
+          nav_translations:
+            Home: Inicio
+            Install: Instalación
+            User guide: Guía de uso
+            Command line: Línea de comandos
+            File formats: Formatos de archivo
+            Contributing: Contribuir
+
+nav:
+  - Home: index.md
+  - Install: install.md
+  - User guide: user-guide.md
+  - Command line: cli.md
+  - File formats: formats.md
+  - Contributing: contributing.md

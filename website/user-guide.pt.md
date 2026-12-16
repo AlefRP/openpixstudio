@@ -1,0 +1,98 @@
+# Guia de uso
+
+## O espaço de trabalho
+
+A janela tem **barra de título integrada** no Windows e no Linux (o macOS mantém a moldura e a
+barra de menus nativas), a **caixa de ferramentas** à esquerda, a faixa de **opções da
+ferramenta** sob a barra de título, **documentos em abas** no meio e o painel **Estúdio** à
+direita, com cores, camadas, canais, histórico e navegador.
+
+Os painéis podem ser redimensionados ou flutuar, e o tema e a disposição ficam salvos entre
+sessões. Os dois temas — **grafite** e **branco** — usam o mesmo esquema de cores, invertido.
+
+## Ferramentas
+
+Pressione uma letra para escolher a ferramenta e pressione de novo para alternar dentro do
+grupo:
+
+| Tecla | Grupo |
+| --- | --- |
+| `V` | Mover |
+| `M` | Seleção retangular e elíptica |
+| `L` | Laço, laço poligonal, laço magnético |
+| `W` | Seleção rápida, varinha mágica |
+| `C` | Cortar |
+| `I` | Conta-gotas |
+| `B` | Pincel, lápis, substituição de cor |
+| `E` | Borracha, borracha de fundo, borracha mágica |
+| `G` | Balde, degradê |
+| `S` | Carimbo, carimbo de padrão |
+| `P` | Caneta, seleção direta |
+| `T` | Texto |
+| `U` | Formas: retângulo, elipse, linha e polígono |
+| `H` | Mão |
+| `Z` | Zoom |
+
+A recuperação (pincel de recuperação para manchas, pincel de recuperação, correção, olhos
+vermelhos), o pincel do histórico, desfoque/nitidez/borrar e superexposição/subexposição/
+esponja ficam nos próprios grupos da caixa de ferramentas.
+
+Outras teclas: **Espaço** move a vista, **X** troca as cores de frente e de fundo, **D**
+devolve as cores padrão e **Ctrl+Shift+P** abre a paleta de comandos.
+
+## Camadas, grupos e máscaras
+
+As camadas têm opacidade, um dos 27 modos de mesclagem, visibilidade e bloqueio, e podem ser
+duplicadas, reordenadas, fundidas e deslocadas. Dá para agrupar, desagrupar e mover camadas
+entre grupos, com até 64 níveis.
+
+As **camadas de ajuste** são não destrutivas: guardam os parâmetros, aceitam máscara e são
+avaliadas quando o documento é composto, então podem ser reabertas e mudadas quando quiser.
+
+As máscaras vêm em mais de uma forma: **máscara de camada** (revelar tudo, ocultar tudo ou a
+partir da seleção — depois invertida, preenchida, ativada, desativada, carregada como seleção,
+aplicada ou excluída), **máscara de recorte**, que prende a camada à de baixo, e **máscara
+rápida**, para pintar uma seleção.
+
+## Seleções
+
+Retângulo, elipse, laço, laço poligonal, laço magnético, seleção rápida e varinha mágica,
+todas com as operações de combinação (nova, somar, subtrair, interseção). **Seleção →
+Modificar** acrescenta difusão, expandir, contrair e borda. Uma seleção pode ser salva num
+canal alfa e carregada de volta, e pode ser transformada sozinha, sem tocar nos pixels.
+
+## Ajustes e filtros
+
+São 81 — 24 ajustes e 57 filtros — cada um com prévia ao vivo: curvas, níveis por canal,
+exposição, vibratilidade, equilíbrio de cores, preto e branco, filtro de fotos, temperatura,
+mapa de degradê, tons e contraste automáticos, desfoque de movimento, mediana, passa-alta,
+brilho difuso, pintura a óleo, vinheta, redemoinho, pinçar, ondas, nuvens, mínimo/máximo e as
+famílias de desfoque, ruído, pixelização, distorção, renderização, estilização e vídeo.
+
+## Transformar e texto
+
+**Ctrl+T** transforma a camada ativa: escala, proporções vinculadas, rotação arbitrária,
+deslocamento, inclinar, distorcer e perspectiva. A transparência e os pixels fora da tela são
+preservados, e confirmar o gesto registra uma edição reversível.
+
+O **texto** (`T`) continua editável: a camada guarda o conteúdo, a fonte instalada, o tamanho,
+negrito/itálico, a cor e o alinhamento, e pode ser reaberta depois. Para pintar sobre ela, use
+Camada → Rasterizar.
+
+Os **objetos inteligentes** guardam a origem: transforme quantas vezes quiser sem acumular
+perda, substitua o conteúdo ou exporte o original.
+
+## Histórico, ações e lote
+
+Todo gesto confirmado vira um estado do histórico, e uma falha validada deixa o documento
+intacto. O painel de histórico anda para a frente e para trás nesses estados.
+
+As **ações** gravam uma sequência de operações — ajustes, filtros e mudanças de tamanho
+confirmados num diálogo — que você edita como JSON (o mesmo formato dos roteiros da linha de
+comando) e repete em outro documento, ou numa pasta inteira com o **Lote**.
+
+## Onde ficam as preferências
+
+Temas, disposição, amostras e preferências são guardados por usuário pelo próprio armazenamento
+do Qt. Builds, ambiente Python, pacotes e capturas são gravados fora da árvore fonte, na área
+de cache de cada sistema.

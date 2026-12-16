@@ -1,44 +1,47 @@
-# Documentação do Alpha Pix
+# Alpha Pix documentation
 
-Este índice reúne a documentação técnica, as especificações funcionais e as pesquisas
-do projeto. A divisão principal é:
+This index gathers the technical documentation, the functional specifications and the
+project's research. The main split is:
 
-- [`specs/`](../specs/README.md): **o que** o Alpha Pix deve fazer — contratos,
-  fórmulas, formatos, interface e roadmap;
-- `docs/`: **como** o projeto é construído e avaliado — arquitetura, decisões,
-  revisões, pesquisas e comparações.
+- [`specs/`](../specs/README.md): **what** Alpha Pix is meant to do — contracts, formulas,
+  formats, interface and roadmap (written in Portuguese);
+- `docs/`: **how** the project is built and assessed — architecture, decisions, reviews,
+  research and comparisons.
 
-## Começar
+The user-facing documentation lives in [`website/`](../website/) and is published as a site in
+English, Portuguese and Spanish.
 
-- [Visão geral e execução](../README.md)
-- [Arquitetura](architecture.md)
-- [Especificação funcional](../specs/README.md)
+## Start here
+
+- [Overview and running it](../README.md)
+- [Architecture](architecture.md)
+- [Functional specification](../specs/README.md)
 - [Roadmap](../specs/10-roadmap.md)
 
-## Especificações funcionais
+## Functional specifications
 
-As [fichas de especificação](../specs/README.md) fazem parte da documentação do
-projeto, embora permaneçam no diretório próprio `specs/`. Elas são a referência para
-implementação e registram procedência pública, decisões do Alpha Pix e fatos de
-interoperabilidade. Não é necessário duplicar esses contratos em `docs/`.
+The [specification sheets](../specs/README.md) are part of the project's documentation, even
+though they stay in their own `specs/` directory. They are the reference for implementation
+and they record public provenance, Alpha Pix's own decisions and interoperability facts. There
+is no need to duplicate those contracts in `docs/`.
 
-## Engenharia e verificação
+## Engineering and verification
 
-- [Revisão de engenharia](engineering-review.md)
-- [Plano de melhoria e parecer de engenharia](improvement-plan.md)
-- [Limpeza e validação](cleanup-and-validation.md)
+- [Engineering review](engineering-review.md)
+- [Improvement plan and engineering opinion](improvement-plan.md)
+- [Cleanup and validation](cleanup-and-validation.md)
 
-## Pesquisa
+## Research
 
-As notas de pesquisa (cobertura por área, mapa de lacunas, prioridades, edição
-estruturada e fontes públicas consultadas) ficam em `docs/research/`, **fora do
-controle de versão**: comparam o projeto com produtos de terceiros e por isso não
-entram no repositório, no build nem no pacote.
+The research notes (coverage by area, the gap map, priorities, structured editing and the
+public sources consulted) live in `docs/research/`, **outside version control**: they compare
+the project with third-party products and therefore do not enter the repository, the build or
+the package.
 
-## Dependências
+## Dependencies
 
-- [Avisos do Qt](qt-notices/README.md)
+- [Qt notices](qt-notices/README.md)
 
-`knowledge-base/` é material local de consulta isolada, preservado fora do código,
-dos testes e da distribuição. Não é uma dependência desta documentação para compilar
-ou executar o Alpha Pix.
+`knowledge-base/` is local reference material kept in isolation, outside the code, the tests
+and the distribution. It is not a dependency of this documentation, of the build or of running
+Alpha Pix.

@@ -1,50 +1,50 @@
-# Alpha Pix — marca e remoção do frontend antigo
+# Alpha Pix — the brand and the removal of the old frontend
 
-Revisão de 13/11/2026. O nome exibido é Alpha Pix. Em 16/11/2026 o código também
-adotou `alphapix` (antes `photox`); `.phx` e QSettings PhotoX/Studio são lidos para
-migração.
+Review of 13/11/2026. The display name is Alpha Pix. On 16/11/2026 the code adopted `alphapix`
+as well (it was `photox`); `.phx` and the PhotoX/Studio QSettings keys are still read so that
+older setups migrate.
 
-## Mudanças
+## Changes
 
-- Alfa vermelho redesenhado em SVG a partir da referência fornecida, com fundo
-  e miolo transparentes; variante de 16–32 px e PNG/ICO gerados externamente.
-- Seleção de controles com vermelho translúcido nos dois temas, preservada no hover.
-- Qt como único frontend; retirados `src/gui`, `src/app`, `src/platform`, GLFW,
-  Nuklear, atlas C, seu gerador e cópias de SVG usadas exclusivamente por ele.
-- Retirado o serializador INI exclusivo do app antigo; QSettings continua ativo.
-- Retirados `px_adjust.c` e `px_filter.c`: já não pertenciam ao CMake, usavam a
-  estrutura antiga de efeitos e foram substituídos por `src/core/fx`.
-- Retiradas funções sem consumidores e metadados de cursor/agrupamento exclusivos
-  do frontend antigo. Preservados IDs de ferramentas/comandos e ABI qx versão 2.
-- Atalhos [ / ] integrados ao caminho de teclado usado pelo Qt antes de retirar
-  o antigo callback de caracteres; teste cobre tamanho, bloqueio modal e histórico.
-- `ui` convertido em pacote com imports qualificados; canvas, cores, curvas e
-  controles em `components`, diálogos em `dialogs`, fluxos em `features`.
-- Miniaturas usam a cópia de buffer centralizada em `ui/native.py`.
+- The red alpha redrawn in SVG from the reference provided, with a transparent background and
+  centre; a 16–32 px variant and the PNG/ICO files generated outside the tree.
+- Control selection in translucent red in both themes, kept on hover.
+- Qt as the only frontend; `src/gui`, `src/app`, `src/platform`, GLFW, Nuklear, the C atlas,
+  its generator and the SVG copies used only by it were removed.
+- The INI serialiser that only the old application used was removed; QSettings stays.
+- `px_adjust.c` and `px_filter.c` were removed: they no longer belonged to the CMake build,
+  used the old effect structure and had been replaced by `src/core/fx`.
+- Functions with no consumers and the cursor/grouping metadata exclusive to the old frontend
+  were removed. Tool and command IDs and the qx ABI version 2 were kept.
+- The `[` and `]` shortcuts were moved into the keyboard path Qt uses before the old character
+  callback was removed; a test covers size, modal locking and history.
+- `ui` became a package with qualified imports; canvas, colours, curves and controls in
+  `components`, dialogs in `dialogs`, flows in `features`.
+- Thumbnails use the buffer copy centralised in `ui/native.py`.
 
-## Evidência
+## Evidence
 
-- Conferência de CMake, imports, referências de símbolos e consumidores antes
-  das retiradas. Os 61 arquivos C restantes em `src` pertencem ao build.
-- Build Release com ALPHAPIX_WERROR=ON; seis suítes CTest aprovadas.
-- Dez testes de integração Qt/nativo aprovados: pintura, undo/redo, camadas,
-  projetos UTF-8, efeitos, máscaras, seleção, texto, layout e atalhos do pincel.
-- Ruff F sem erros. Callbacks Qt e argumentos recebidos dos sinais não foram
-  removidos só por aparecerem como não usados na análise estática.
-- Capturas de widgets Qt nos temas grafite/branco, 640×480, 800×500 e 1440×900,
-  escalas 100%, 150% e 200%, tela inicial, documento, criação e curvas.
-- Clique real via QTest confirmou troca de ferramenta, bloqueio de camada e
-  vermelho da seleção sob hover. Canal alfa do logo verificado nos tamanhos
-  16, 20, 24, 32, 64 e 128 px.
-- Pacote AlphaPix.exe gerado e iniciado fora da pasta do projeto, com saída 0;
-  launcher por módulo também gerou sua captura com sucesso.
+- CMake, imports, symbol references and consumers were checked before each removal. The 61 C
+  files left in `src` all belong to the build.
+- A Release build with ALPHAPIX_WERROR=ON; six CTest suites passed.
+- Ten Qt/native integration tests passed: painting, undo/redo, layers, UTF-8 projects,
+  effects, masks, selection, text, layout and brush shortcuts.
+- Ruff F with no errors. Qt callbacks and the arguments they receive from signals were not
+  removed merely for looking unused to static analysis.
+- Screenshots of the Qt widgets in the graphite and white themes, at 640×480, 800×500 and
+  1440×900, at 100%, 150% and 200% scale: the start screen, a document, document creation and
+  curves.
+- A real click through QTest confirmed the tool switch, the layer lock and the red of the
+  selection under hover. The logo's alpha channel was checked at 16, 20, 24, 32, 64 and
+  128 px.
+- The AlphaPix.exe package was generated and started outside the project folder, exiting 0;
+  the module launcher also produced its screenshot successfully.
 
-Capturas, pacote e cópias de segurança ficam na área externa resolvida por
+Screenshots, the package and the backups live in the external area resolved by
 `tools/workspace-paths.ps1`: `artifacts/visual-review`, `desktop/AlphaPix`,
-`artifacts/before-alpha-pix` e `artifacts/retired-legacy`. Os módulos retirados
-ficam arquivados fora da árvore fonte. `knowledge-base` não foi alterada.
+`artifacts/before-alpha-pix` and `artifacts/retired-legacy`. The modules that were taken out
+are archived outside the source tree. `knowledge-base` was not touched.
 
-A verificação visual usou o backend offscreen do Qt no Windows; não é uma
-validação universal de monitores ou sistemas operacionais. A análise de referências
-não promete detectar todo código morto possível. Consulte o mapa atual em
-[architecture.md](architecture.md).
+The visual check used Qt's offscreen backend on Windows; it is not a universal validation
+across monitors or operating systems. The reference analysis does not promise to find every
+possible piece of dead code. The current map is in [architecture.md](architecture.md).

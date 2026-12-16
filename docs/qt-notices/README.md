@@ -1,18 +1,17 @@
-# Alpha Pix desktop — componentes
+# Alpha Pix desktop — components
 
-O aplicativo usa Qt 6 / PySide6 Essentials 6.12.0 e Shiboken 6.12.0, sem alterações,
-carregados como bibliotecas compartilhadas. Licença escolhida: LGPLv3.
-Os textos LGPLv3 e GPLv3 estão nesta pasta. A instalação em pasta mantém as DLLs
-separadas e permite substituí-las por versões compatíveis.
+The application uses Qt 6 / PySide6 Essentials 6.12.0 and Shiboken 6.12.0, unmodified, loaded
+as shared libraries. Licence chosen: LGPLv3. The LGPLv3 and GPLv3 texts are in this folder.
+Installing into a folder keeps the DLLs separate and allows replacing them with compatible
+versions.
 
 - Qt: https://code.qt.io/cgit/qt/qtbase.git/ (tag v6.12.0)
 - Qt SVG: https://code.qt.io/cgit/qt/qtsvg.git/ (tag v6.12.0)
 - PySide/Shiboken: https://code.qt.io/cgit/pyside/pyside-setup.git/ (tag v6.12.0)
-- Informações e avisos de terceiros do Qt: https://doc.qt.io/qt-6/licenses-used-in-qt.html
-- Pacotes: https://pypi.org/project/PySide6-Essentials/6.12.0/
+- Qt third-party information and notices: https://doc.qt.io/qt-6/licenses-used-in-qt.html
+- Packages: https://pypi.org/project/PySide6-Essentials/6.12.0/
 
-Python é distribuído sob PSF License, incluída em PYTHON.txt. O empacotamento usa
-PyInstaller (GPL com exceção para os executáveis produzidos).
-Ícones Lucide: licença ISC/MIT, em assets/icons/LICENSE. A marca PX é um desenho
-original deste projeto. As dependências do motor C estão documentadas em
-third_party/README.md no código-fonte do Alpha Pix.
+Python is distributed under the PSF License, included in PYTHON.txt. Packaging uses
+PyInstaller (GPL with an exception for the executables it produces). Lucide icons: ISC/MIT
+licence, in assets/icons/LICENSE. The PX brand is an original drawing of this project. The C
+engine's dependencies are documented in third_party/README.md in the Alpha Pix source.

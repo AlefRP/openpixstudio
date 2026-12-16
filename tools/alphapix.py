@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Condutor do Alpha Pix: preparar, compilar, executar, verificar e empacotar.
+"""Condutor do Alpha Pix: preparar, compilar, executar, verificar, empacotar e documentar.
 
 Um só caminho para os três sistemas. Os envoltórios (`tools/*.ps1`, `tools/*.sh` e os
 scripts da raiz, como `alpha-pix.cmd` e `./alpha-pix.sh`) apenas localizam o
@@ -478,6 +478,46 @@ def command_installer(ws, args):
                            cwd=str(PROJECT))
 
 
+def command_docs(ws, args):
+    """Site da documentação (MkDocs Material) em inglês, português e espanhol.
+
+    As páginas ficam em `website/` e as imagens em `assets/`; o MkDocs precisa de
+    tudo numa pasta só. O comando monta essa pasta na área externa, junto com uma
+    cópia de `mkdocs.yml`, e gera o site a partir dela — nada gerado entra na
+    árvore do projeto. Com `--serve`, a prévia local sobe em http://127.0.0.1:8000;
+    ela é um retrato do que estava em `website/` na hora, então rode de novo depois
+    de editar.
+    """
+    create_venv(ws)
+    step("Dependências do site")
+    install_requirements(ws, "requirements-docs.txt")
+    step("Páginas")
+    stage = ws.work / "docs-source"
+    if stage.exists():
+        shutil.rmtree(stage)
+    stage.mkdir(parents=True)
+    shutil.copy2(PROJECT / "mkdocs.yml", stage / "mkdocs.yml")
+    shutil.copytree(PROJECT / "website", stage / "docs")
+    images = stage / "docs/img"
+    images.mkdir(exist_ok=True)
+    for image in sorted((PROJECT / "assets/readme").iterdir()):
+        if image.is_file():
+            shutil.copy2(image, images / image.name)
+    for name in ("brand.svg", "brand-small.svg", "brand-16.svg"):
+        brand = PROJECT / "assets" / name
+        if brand.exists():
+            shutil.copy2(brand, images / name)
+    site = Path(args.output).resolve() if args.output else ws.artifacts / "site"
+    if args.serve:
+        return subprocess.call([str(ws.python), "-B", "-m", "mkdocs", "serve",
+                                "-f", str(stage / "mkdocs.yml")], cwd=str(stage))
+    step("Site")
+    run([ws.python, "-B", "-m", "mkdocs", "build", "--strict",
+         "-f", stage / "mkdocs.yml", "-d", site], cwd=stage)
+    print(f"Site em {site}")
+    return 0
+
+
 COMMANDS = {
     "setup": (command_setup, "prepara o ambiente Python e compila o motor nativo"),
     "build": (command_build, "compila o motor (alvos do CMake)"),
@@ -487,6 +527,7 @@ COMMANDS = {
     "bench": (command_bench, "banco de medição do motor"),
     "package": (command_package, "gera o aplicativo e o pacote do sistema atual"),
     "installer": (command_installer, "instalador do Windows (só no Windows)"),
+    "docs": (command_docs, "gera o site da documentação (--serve para a prévia)"),
     "paths": (command_paths, "mostra os caminhos da área externa"),
 }
 
@@ -512,6 +553,9 @@ def parser():
     bench.add_argument("--reps", type=int, default=7)
     subparsers.choices["package"].add_argument("--no-archive", action="store_true",
                                                help="só a pasta do aplicativo, sem .dmg/.tar.gz")
+    docs = subparsers.choices["docs"]
+    docs.add_argument("--serve", action="store_true", help="prévia local em vez de gerar o site")
+    docs.add_argument("--output", help="pasta de saída (padrão: artifacts/site na área externa)")
     subparsers.choices["paths"].add_argument("--format", default="text",
                                              choices=("text", "powershell", "sh", "env", "json"))
     return root

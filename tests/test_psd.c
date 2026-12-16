@@ -1,5 +1,5 @@
 /*
- * test_psd.c — Photoshop com camadas (especificacao/28): ida e volta de camadas,
+ * test_psd.c — PSD com camadas (especificacao/28): ida e volta de camadas,
  * grupos, máscaras e propriedades; imagem composta; arquivos montados à mão
  * (16 bits, Lr16, ZIP com predição, cor sólida com máscara vetorial, canais alfa);
  * arquivos truncados ou alterados nunca derrubam a leitura.
@@ -346,7 +346,7 @@ static void zlib_stored(Bytes *b, const uint8_t *p, size_t n) {
 
 /*
  * Uma camada 2 × 2 em 16 bits: R sem compressão, G em ZIP com predição, B em ZIP,
- * alfa em RLE. Em `lr16`, as camadas vão no bloco Lr16 (como o Photoshop grava).
+ * alfa em RLE. Em `lr16`, as camadas vão no bloco Lr16 (como o formato pede).
  */
 static Bytes sixteen_bit_file(bool lr16) {
     Bytes b = {0};
@@ -643,7 +643,7 @@ static uint32_t be32_at(const uint8_t *p) { return (uint32_t)p[0] << 24 | (uint3
 /*
  * Gravação em 16 bits por canal: as mesmas idas e voltas (camadas, máscara, grupos,
  * composta) dão os mesmos pixels de 8 bits; o arquivo declara 16 bits, deixa a seção
- * principal de camadas vazia e guarda as camadas no bloco Lr16, como o Photoshop.
+ * principal de camadas vazia e guarda as camadas no bloco Lr16, como o formato pede.
  */
 static void test_sixteen_bit_export(void) {
     g_depth = 16;

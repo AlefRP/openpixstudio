@@ -56,8 +56,22 @@ class Lock(unittest.TestCase):
         self.assertEqual(includes, ["requirements.txt"])
         self.assertEqual({n: (v, m) for n, (v, m, _) in entries.items()}, pins(lock_requirements.BUILD))
 
+    def test_docs_lock_matches_generator(self):
+        entries, includes = parse(ROOT / "ui/requirements-docs.txt")
+        self.assertEqual(includes, [])
+        self.assertEqual({n: (v, m) for n, (v, m, _) in entries.items()}, pins(lock_requirements.DOCS))
+
+    def test_docs_and_build_agree_on_shared_packages(self):
+        """O condutor instala os três no mesmo ambiente: uma versão por pacote."""
+        build, docs = pins(lock_requirements.BUILD), pins(lock_requirements.DOCS)
+        runtime = pins(lock_requirements.RUNTIME)
+        for name, (version, _) in docs.items():
+            for other, label in ((build, "requirements-build.txt"), (runtime, "requirements.txt")):
+                if name in other:
+                    self.assertEqual(version, other[name][0], f"{name} difere de {label}")
+
     def test_every_requirement_has_sha256_hashes(self):
-        for name in ("requirements.txt", "requirements-build.txt"):
+        for name in ("requirements.txt", "requirements-build.txt", "requirements-docs.txt"):
             entries, _ = parse(ROOT / "ui" / name)
             for package, (_, _, digests) in entries.items():
                 self.assertTrue(digests, f"{name}: {package} sem hash")

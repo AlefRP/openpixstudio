@@ -1,7 +1,7 @@
 /*
- * px_psd.h — Photoshop (.psd e .psb) com camadas.
- * Implementado a partir da especificação pública "Adobe Photoshop File Formats
- * Specification" [P]; não deriva de material de engenharia reversa.
+ * px_psd.h — PSD e PSB (.psd e .psb) com camadas.
+ * Implementado a partir da especificação pública de formatos de arquivo da
+ * Adobe [P]; não deriva de material de engenharia reversa.
  *
  * Leitura: RGB e tons de cinza, 8 ou 16 bits por canal (16 vira 8). Camadas de
  * pixels com nome, opacidade, visibilidade, modo, recorte, bloqueio e máscara;

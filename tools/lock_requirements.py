@@ -1,4 +1,4 @@
-"""Regera ui/requirements.txt e ui/requirements-build.txt com hashes SHA-256.
+"""Regera ui/requirements.txt, -build.txt e -docs.txt com hashes SHA-256.
 
 As dependências Python ficam presas como as de C em third_party/README.md: versão
 exata e hash de cada arquivo publicado. O pip entra no modo de conferência de hash
@@ -38,6 +38,38 @@ BUILD = (
     ("pywin32-ctypes", "0.2.3", "sys_platform == 'win32'", "dependência de pyinstaller no Windows"),
     ("macholib", "1.16.3", "sys_platform == 'darwin'", "dependência de pyinstaller no macOS"),
 )
+# Site da documentação (tools/alphapix.py docs): MkDocs Material e o plugin de idiomas.
+DOCS = (
+    ("mkdocs", "1.6.1", None, "gerador do site da documentação"),
+    ("mkdocs-material", "9.8.2", None, "tema do site"),
+    ("mkdocs-material-extensions", "1.3.1", None, "dependência do tema"),
+    ("mkdocs-static-i18n", "1.3.1", None, "páginas em inglês, português e espanhol"),
+    ("mkdocs-get-deps", "0.2.2", None, "dependência do mkdocs"),
+    ("Jinja2", "3.1.6", None, "dependência do mkdocs"),
+    ("MarkupSafe", "3.0.4", None, "dependência de Jinja2"),
+    ("Markdown", "3.11.4", None, "dependência do mkdocs"),
+    ("pymdown-extensions", "14.0", None, "dependência do tema"),
+    ("Pygments", "2.21.0", None, "realce de código no site"),
+    ("PyYAML", "6.0.5", None, "dependência do mkdocs"),
+    ("pyyaml_env_tag", "1.1", None, "dependência do mkdocs"),
+    ("babel", "2.19.0", None, "datas e idiomas do tema"),
+    ("backrefs", "8.3.2", None, "dependência de pymdown-extensions"),
+    ("click", "8.5.1", None, "dependência do mkdocs"),
+    ("colorama", "0.4.6", None, "dependência do mkdocs (cores no terminal)"),
+    ("ghp-import", "2.1.0", None, "dependência do mkdocs"),
+    ("mergedeep", "1.3.4", None, "dependência do mkdocs"),
+    ("paginate", "0.5.7", None, "dependência do tema"),
+    ("pathspec", "1.1.1", None, "dependência do mkdocs"),
+    ("platformdirs", "4.15.1", None, "dependência de mkdocs-get-deps"),
+    ("python-dateutil", "4.0.0", None, "dependência de ghp-import"),
+    ("watchdog", "7.1.1", None, "dependência do mkdocs (modo --serve)"),
+    ("requests", "2.34.2", None, "dependência do tema"),
+    ("certifi", "2026.11.20", None, "dependência de requests"),
+    ("charset-normalizer", "3.5.3", None, "dependência de requests"),
+    ("idna", "3.22", None, "dependência de requests"),
+    ("urllib3", "2.8.1", None, "dependência de requests"),
+    ("tzdata", "2026.6", None, "dependência de babel no Windows"),
+)
 
 HEADER = """\
 # GERADO por tools/lock_requirements.py: não edite à mão (mude PINS lá e rode de novo).
@@ -71,9 +103,11 @@ def block(pins):
 def main():
     runtime = HEADER + block(RUNTIME)
     build = HEADER + "-r requirements.txt\n" + block(BUILD)
+    docs = HEADER + block(DOCS)
     (ROOT / "ui/requirements.txt").write_text(runtime, encoding="utf-8", newline="\n")
     (ROOT / "ui/requirements-build.txt").write_text(build, encoding="utf-8", newline="\n")
-    print("ui/requirements.txt e ui/requirements-build.txt regerados.")
+    (ROOT / "ui/requirements-docs.txt").write_text(docs, encoding="utf-8", newline="\n")
+    print("ui/requirements.txt, -build.txt e -docs.txt regerados.")
     return 0
 
 

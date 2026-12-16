@@ -1,154 +1,149 @@
-# Plano de melhoria — parecer de engenharia de 09/12/2026
+# Improvement plan — engineering opinion of 09/12/2026
 
-Parecer técnico do projeto inteiro (motor C, interface Qt/Python, ferramentas,
-empacotamento, documentação e processo) e plano priorizado de melhoria. Este
-documento é o registro durável da avaliação; o que já foi corrigido está em
+A technical opinion on the whole project (C engine, Qt/Python interface, tooling, packaging,
+documentation and process) and a prioritised improvement plan. This document is the durable
+record of the assessment; what has already been fixed is in
 [engineering-review.md](engineering-review.md).
 
-## Método e limites
+## Method and limits
 
-- Leitura integral de `src/`, `ui/`, `tools/`, `tests/`, `docs/`, `specs/`,
-  `third_party/` e `.github/`, com duas auditorias independentes (motor C e
-  interface/build/release) e conferência própria dos achados que mais pesam.
-- Verificado por execução nesta data: `tools/check.ps1` completo (fronteiras,
-  build com `-Werror`, 12 suítes nativas, 118 testes Python na época) e as
-  mudanças de hoje (oráculo de composição, compositor por região, orçamento de
-  memória, contrato de ABI, CI).
-- **Não medido**: desempenho. Os gargalos da seção P2 são inferidos da leitura do
-  código, não de medição — por isso o primeiro item de P2 é um banco de medição.
-- **Não verificado**: comportamento do PySide6 para exceção não tratada em slot;
-  cobertura em tempo de execução de 11 wrappers da ABI sem referência estática
-  em testes; o ramo POSIX do orçamento de memória (só o Windows compila aqui);
-  primeira execução do CI no repositório remoto.
+- A full reading of `src/`, `ui/`, `tools/`, `tests/`, `docs/`, `specs/`, `third_party/` and
+  `.github/`, with two independent audits (the C engine, and interface/build/release) and an
+  own check of the findings that weigh most.
+- Verified by running on this date: the complete `tools/check.ps1` (boundaries, a build with
+  `-Werror`, 12 native suites, 118 Python tests at the time) and today's changes (composition
+  oracle, region-based compositor, memory budget, ABI contract, CI).
+- **Not measured**: performance. The bottlenecks in section P2 are inferred from reading the
+  code, not from measurement — which is why the first P2 item is a benchmark bench.
+- **Not verified**: PySide6's behaviour for an unhandled exception in a slot; run-time coverage
+  of 11 ABI wrappers with no static reference in the tests; the POSIX branch of the memory
+  budget (only Windows compiles here); the first CI run on the remote repository.
 
-## Veredito
+## Verdict
 
-O projeto é **arquitetado como produto maduro e testado com cuidado**; o que
-falta é o último quilômetro — desempenho medido, observabilidade em tempo de
-execução e disciplina de release — mais um punhado de lacunas de fronteira que
-a auditoria de hoje expôs e que estão em correção.
+The project is **architected like a mature product and tested with care**; what is missing is
+the last mile — measured performance, run-time observability and release discipline — plus a
+handful of boundary gaps that today's audit exposed and that are being fixed.
 
-| Área | Nota | Base da nota |
+| Area | Grade | Basis |
 | --- | --- | --- |
-| Arquitetura e fronteiras | A− | Camadas verificáveis por ferramenta (`tools/check_architecture.py`, com teste que prova a detecção), ABI opaca, menus gerados pelo catálogo do motor, registro de ações com chave estável. Falta uma fonte única para as assinaturas da ABI. |
-| Especificações e proveniência | A | Fichas com marcadores [P]/[A]/[E], processo clean-room registrado, documentação consistente com o código (verificado). |
-| Testes e corretude | A− | 137 funções de teste em C (12 suítes), 150 métodos Python, oráculo de composição, contrato de ABI, entradas hostis, instalador com integração Windows falsa. Lacunas: 11 wrappers da ABI sem referência direta; `edit_ops.c` com 15 de 41 símbolos públicos referenciados. |
-| Memória e concorrência | A− | Contagem de referências com cópia na escrita, 69 sítios OpenMP inspecionados sem toque em refcount, padrão validar→mutar→commit com rollback. Invariantes por convenção, não impostas; alguns testes de NULL mortos após `px_malloc`. |
-| Fronteira de arquivo e segurança | B+ | Leitor `.apx` blindado contra arquivo hostil, recusa pelo cabeçalho antes de decodificar, gravação atômica, orçamento de memória. Lacunas encontradas hoje: TIFF sem orçamento, caminho sem cabeçalho legível, temporário fixo `.tmp`. |
-| Performance interativa | C+ | Composição por região com halo e cache por região suja (entregues hoje). Cinco pontos quentes identificados por leitura, nenhum medido; carimbagem do pincel serial; canvas copia o quadro inteiro. |
-| Observabilidade e resiliência | C | Sem `sys.excepthook` nem registro de falhas; DLL ausente vira traceback cru no app empacotado; filtros de exceção estreitos derrubam os servidores de automação. |
-| Build, CI e reprodutibilidade | B− | CMake com `-Werror`, produtos gerados fora da árvore, terceiros em C fixados por SHA-256, workflow de CI novo. Python sem hash/lockfile, empacotamento fora do CI, sem job Linux, ramo POSIX não exercitado. |
-| Distribuição e conformidade | C+ | Instalador com escopos, elevação, zip-slip e 23 testes. Executáveis sem assinatura (SmartScreen), sem metadado de versão, avisos de licença a revisar. |
-| Automação e controle | A− | Canal restrito a localhost, token de 256 bits, `hmac.compare_digest`, teto de clientes, gate de ocupação, sandbox de caminhos, limites de linha/lote/prévia. Falta resiliência a defeito interno (ver P1-3). |
-| Processo e versionamento | B+ | Histórico granular, `AGENTS.md` com regras executáveis, revisão de engenharia honesta e datada. Sem revisão por pull request, `CHANGELOG` nem tags de release. |
-| Documentação | A− | Coerente com o código, exceto o roadmap (seções duplicadas e estados contraditórios). |
+| Architecture and boundaries | A− | Layers verifiable by a tool (`tools/check_architecture.py`, with a test that proves the detection), an opaque ABI, menus generated from the engine's catalogue, an action registry with a stable key. What is missing is a single source for the ABI signatures. |
+| Specifications and provenance | A | Sheets with [P]/[A]/[E] markers, a recorded clean-room process, documentation consistent with the code (verified). |
+| Tests and correctness | A− | 137 test functions in C (12 suites), 150 Python methods, a composition oracle, an ABI contract, hostile inputs, an installer with a fake Windows integration. Gaps: 11 ABI wrappers with no direct reference; `edit_ops.c` with 15 of 41 public symbols referenced. |
+| Memory and concurrency | A− | Reference counting with copy on write, 69 OpenMP sites inspected with no refcount touched, a validate→mutate→commit pattern with rollback. The invariants are conventions, not enforced; some NULL tests are dead after `px_malloc`. |
+| File boundary and safety | B+ | The `.apx` reader hardened against a hostile file, refusal from the header before decoding, atomic writes, a memory budget. Gaps found today: TIFF without a budget, a path whose header cannot be read, a fixed `.tmp` temporary. |
+| Interactive performance | C+ | Region-based composition with a halo and a cache per dirty region (delivered today). Five hot spots identified by reading, none measured; brush dab stamping is serial; the canvas copies the whole frame. |
+| Observability and resilience | C | No `sys.excepthook` and no crash log; a missing DLL turns into a raw traceback in the packaged application; narrow exception filters bring the automation servers down. |
+| Build, CI and reproducibility | B− | CMake with `-Werror`, generated products outside the tree, C third parties pinned by SHA-256, a new CI workflow. Python with no hashes or lockfile, packaging outside CI, no Linux job, the POSIX branch not exercised. |
+| Distribution and compliance | C+ | An installer with scopes, elevation, zip-slip handling and 23 tests. Unsigned executables (SmartScreen), no version metadata, licence notices to review. |
+| Automation and control | A− | A channel restricted to localhost, a 256-bit token, `hmac.compare_digest`, a client cap, a busy gate, a path sandbox, line/batch/preview limits. What is missing is resilience to an internal defect (see P1-3). |
+| Process and versioning | B+ | Granular history, an `AGENTS.md` with executable rules, an honest and dated engineering review. No pull-request review, no `CHANGELOG`, no release tags. |
+| Documentation | A− | Consistent with the code, except the roadmap (duplicated sections and contradictory states). |
 
-## Princípios a preservar (e o que não fazer)
+## Principles to preserve (and what not to do)
 
-Decisões que estão corretas para este produto e devem ser protegidas de
-"modernização" oportunista:
+Decisions that are right for this product and should be protected from opportunistic
+"modernisation":
 
-1. **Monólito modular C11 + Qt Widgets/PySide6.** Núcleo nativo sem coletor de
-   lixo no caminho do pixel; interface de alto nível para iteração rápida; um
-   processo, um build. Não reescrever o núcleo em C++ ou Rust, não separar em
-   processos/serviços, não migrar para QML.
-2. **Fronteiras executáveis.** A regra de camadas é verificada por código e
-   testada; qualquer módulo novo declara seu nível.
-3. **ABI opaca e contrato escrito.** Ponteiros devolvidos pertencem ao motor e
-   valem até a próxima chamada; a UI copia antes de reutilizar.
-4. **Catálogo do motor como fonte de menus e diálogos.** Novo efeito no C
-   aparece na interface sem tocar no Qt. As opções de ferramenta seguem o mesmo
-   caminho: `src/editor/editor_settings.c` é a tabela única que a ponte, o estado
-   e a barra de opções leem.
-5. **Um gesto, um estado no histórico.** Cancelar restaura a origem.
-6. **Especificação antes do código, com proveniência.** Nada de pseudocódigo de
-   terceiros; cada regra marcada como pública, decisão própria ou fato observado.
-7. **Posse na thread da UI; OpenMP só em pixels independentes.** Contadores não
-   atômicos são uma decisão, não um esquecimento.
+1. **A modular C11 + Qt Widgets/PySide6 monolith.** A native core with no garbage collector in
+   the pixel path; a high-level interface for fast iteration; one process, one build. Do not
+   rewrite the core in C++ or Rust, do not split it into processes or services, do not migrate
+   to QML.
+2. **Executable boundaries.** The layering rule is checked by code and tested; every new module
+   declares its level.
+3. **An opaque ABI and a written contract.** Returned pointers belong to the engine and are
+   valid until the next call; the UI copies before reusing them.
+4. **The engine's catalogue as the source of menus and dialogs.** A new effect in C shows up in
+   the interface without touching Qt. Tool options follow the same path:
+   `src/editor/editor_settings.c` is the single table that the bridge, the state and the
+   options bar read.
+5. **One gesture, one history step.** Cancelling restores the origin.
+6. **Specification before code, with provenance.** No third-party pseudocode; every rule marked
+   as public, as our own decision, or as an observed fact.
+7. **Ownership on the UI thread; OpenMP only over independent pixels.** Non-atomic counters are
+   a decision, not an oversight.
 
-Regras de desenho que a auditoria de hoje mostrou valerem a pena:
+Design rules that today's audit showed to be worth it:
 
-- **Invariante por convenção vira invariante verificável.** A exclusividade da
-  cópia na escrita e a imutabilidade dos estados do histórico dependem de quem
-  chama; um teste que muta, desfaz e compara bytes do snapshot vale mais que
-  qualquer comentário.
-- **Toda política afirmada em comentário precisa de um teste que falhe se ela for
-  violada.** O orçamento de memória estava documentado em `px_base.h` e
-  verificado em três pontos de entrada, mas não no TIFF: faltava um teste de
-  tabela que percorresse todos os pontos de entrada.
-- **Caminho de erro inalcançável é mentira.** `if (!p)` logo após `px_malloc`
-  (que aborta) nunca dispara; a mensagem que o acompanha engana quem lê.
-- **Fronteira é uma tabela.** Enumerar os pontos de entrada e exigir o mesmo
-  comportamento de cada um é o que transforma "costume" em garantia.
-- **Medir antes de otimizar.** Os cinco pontos quentes de hoje são hipótese.
-- **Crescimento da interface por registro, não por ramo.** Fluxo que precisa de
-  mais que um diálogo e uma chamada sai de `Window.run` e vira módulo em
-  `ui/features/`.
+- **An invariant by convention becomes a verifiable invariant.** Exclusivity for copy on write
+  and the immutability of history states depend on the caller; a test that mutates, undoes and
+  compares the snapshot's bytes is worth more than any comment.
+- **Every policy asserted in a comment needs a test that fails when it is violated.** The
+  memory budget was documented in `px_base.h` and checked at three entry points, but not in
+  TIFF: what was missing was a table test walking every entry point.
+- **An unreachable error path is a lie.** `if (!p)` right after `px_malloc` (which aborts)
+  never fires; the message next to it misleads the reader.
+- **A boundary is a table.** Enumerating the entry points and demanding the same behaviour from
+  each is what turns "custom" into a guarantee.
+- **Measure before optimising.** Today's five hot spots are a hypothesis.
+- **Grow the interface by registry, not by branch.** A flow that needs more than a dialog and a
+  call leaves `Window.run` and becomes a module in `ui/features/`.
 
-## Plano priorizado
+## Prioritised plan
 
-Esforço: **P** (até 2 h), **M** (meio dia), **G** (1–3 dias). Cada item vira um
-commit isolado com o teste que o prova.
+Effort: **S** (up to 2 h), **M** (half a day), **L** (1–3 days). Each item becomes a commit of
+its own with the test that proves it.
 
-### P0 — lacunas de fronteira encontradas hoje (resolvidas em 09/12/2026)
+### P0 — boundary gaps found today (resolved on 09/12/2026)
 
-| ID | Item | Evidência | Proposta | Esforço |
+| ID | Item | Evidence | Proposal | Effort |
 | --- | --- | --- | --- | --- |
-| P0-1 | TIFF carrega sem conferir o orçamento; o teste de NULL após `px_malloc` é inalcançável | `src/io/px_tiff.c:422-428`; política em `src/core/px_base.h:96` | Conferir `px_budget_allows(strip + rgba)` antes de alocar e falhar com erro limpo | P |
-| P0-2 | Formato cujo cabeçalho `stbi_info` não lê passa pela conferência de orçamento com `w=h=0` e aloca sem limite | `src/io/px_image.c:16-36` | Conferir o orçamento também depois do `stbi_load`, antes de criar o raster | P |
-| P0-3 | Temporário fixo `<caminho>.tmp` na gravação atômica: dois salvamentos concorrentes colidem e um `.tmp` do usuário é sobrescrito | `src/io/px_file.c:75-85` | Nome único por processo e chamada (`<caminho>-<pid>-<n>.tmp`), mantendo o sufixo e o `.gitignore` | P |
-| P0-4 | Política sem teste de tabela | `px_apx.c`, `px_image.c`, `px_tiff.c`, `px_file.c` | Teste que percorre todos os pontos de entrada de arquivo com `px_memory_budget_set(1)` e exige recusa limpa | M |
+| P0-1 | TIFF loads without checking the budget; the NULL test after `px_malloc` is unreachable | `src/io/px_tiff.c:422-428`; the policy in `src/core/px_base.h:96` | Check `px_budget_allows(strip + rgba)` before allocating and fail with a clean error | S |
+| P0-2 | A format whose header `stbi_info` cannot read passes the budget check with `w=h=0` and allocates without a bound | `src/io/px_image.c:16-36` | Check the budget after `stbi_load` as well, before creating the raster | S |
+| P0-3 | A fixed `<path>.tmp` temporary in the atomic write: two concurrent saves collide and a user's `.tmp` is overwritten | `src/io/px_file.c:75-85` | A unique name per process and call (`<path>-<pid>-<n>.tmp`), keeping the suffix and the `.gitignore` entry | S |
+| P0-4 | The policy has no table test | `px_apx.c`, `px_image.c`, `px_tiff.c`, `px_file.c` | A test that walks every file entry point with `px_memory_budget_set(1)` and demands a clean refusal | M |
 
-Entregue além dos itens: `px_zlib_inflate` com tamanho esperado passou a usar buffer
-fixo (um fluxo que descomprime além do esperado falha em vez de alocar sem limite —
-defesa contra bomba de compressão), `px_png_decode` confere decodificação e cópia,
-`px_read_file` confere o orçamento antes de carregar o arquivo inteiro e
-`STBI_MAX_DIMENSIONS` ficou igual a `PX_MAX_DIM`, de modo que a decodificação
-recusa na origem o formato cujo cabeçalho `stbi_info` não lê. O teste de NULL
-inalcançável de `px_tiff.c` foi removido (P3-3 parcialmente resolvido).
+Delivered beyond those items: `px_zlib_inflate` with an expected size now uses a fixed buffer
+(a stream that decompresses beyond what was expected fails instead of allocating without a
+bound — a defence against a compression bomb), `px_png_decode` checks the decode and the copy,
+`px_read_file` checks the budget before loading the whole file, and `STBI_MAX_DIMENSIONS` was
+set equal to `PX_MAX_DIM`, so decoding refuses at the source any format whose header
+`stbi_info` cannot read. The unreachable NULL test in `px_tiff.c` was removed (P3-3 partly
+resolved).
 
-### P1 — alto valor, baixo risco
+### P1 — high value, low risk
 
-| ID | Item | Evidência | Proposta | Esforço |
+| ID | Item | Evidence | Proposal | Effort |
 | --- | --- | --- | --- | --- |
-| P1-1 | `Engine.call` aceita nome não vinculado em `_SIGNATURES`: o ctypes converte com o padrão (`float` vira `double`) e corrompe a chamada em silêncio | `ui/native.py:313-317` | Exigir nome vinculado; erro claro do lado Python *(resolvido até 10/12/2026: `Engine.call` recusa nome sem assinatura com `AttributeError` e também chamada depois de `close()`.)* | P |
-| P1-2 | Falha ao carregar a DLL vira traceback cru; app empacotado não mostra nada | `ui/main.py:42`, `ui/native.py:293-303` | Mensagem amigável e `sys.excepthook` com registro em arquivo na pasta de dados *(resolvido até 10/12/2026: `ui/crashlog.py` troca `sys.excepthook`/`threading.excepthook`, grava em `paths.log_dir()` com teto por arquivo e por dia e avisa a interface uma vez por intervalo; `tests/test_crashlog.py`.)* | M |
-| P1-3 | Defeito interno (`TypeError`, `KeyError`, `AttributeError`) encerra o servidor de automação no meio da conversa | `ui/automation/protocol.py:132-134,289-294`, `ui/features/control.py:159-205` | Capturar `Exception` na fronteira do protocolo, registrar e responder erro, mantendo o servidor de pé *(resolvido até 10/12/2026: `serve` responde erro, `mcp` responde `isError`/-32603, o detalhe vai para o registro e a conexão segue; `tests/test_server_resilience.py`.)* | M |
-| P1-4 | Cópia na escrita e imutabilidade do histórico dependem de convenção | `src/core/px_raster.h:26-35`, `src/editor/session.c:65-82` | Teste de imutabilidade (mutar, desfazer, comparar bytes do snapshot) e asserção em build de depuração *(resolvido até 10/12/2026: `tests/test_history_integrity.c` percorre ferramentas, efeitos e comandos e confere por impressão digital que estados guardados não mudam e que desfazer/refazer são exatos.)* | M |
-| P1-5 | Forma do JSON de estado não é testada; a comparação byte a byte foi feita uma vez, à mão | `src/bridge/bridge_state.c` | Teste dourado do estado (documento, camadas, seleção, grupo, prévia, zoom) que falhe se um campo mudar de nome ou tipo *(resolvido até 10/12/2026: `tests/test_state_shape.py` compara caminho e tipo de cada campo de `qx_state`/`qx_catalog` com `tests/golden/state-shape.txt`.)* | M |
-| P1-6 | Dependências Python fixadas por versão, sem hash nem lockfile; contraste com o C fixado por SHA-256 | `ui/requirements.txt`, `tools/setup-ui.ps1:12`, `third_party/README.md:16-24` | Lockfile com hashes (`--require-hashes`) e cache de pip no CI *(resolvido até 10/12/2026: `tools/lock_requirements.py` gera os requisitos com SHA-256; `setup-ui.ps1` e `package-ui.ps1` instalam com `--require-hashes`; `tests/test_requirements_lock.py`.)* | M |
-| P1-7 | Roadmap com duas seções "Versão 0.4" e estados contraditórios (itens ⬜ em 0.5 e ✅ em 0.9) | `specs/10-roadmap.md:42,110,61-62,104-107` | Consolidar seções e reconciliar estados *(resolvido: uma seção por versão, sobras só na linha original.)* | P |
+| P1-1 | `Engine.call` accepts a name not bound in `_SIGNATURES`: ctypes converts with the default (`float` becomes `double`) and silently corrupts the call | `ui/native.py:313-317` | Require a bound name; a clear error on the Python side *(resolved by 10/12/2026: `Engine.call` refuses a name with no signature with `AttributeError`, and also a call after `close()`.)* | S |
+| P1-2 | A failure to load the DLL turns into a raw traceback; the packaged application shows nothing | `ui/main.py:42`, `ui/native.py:293-303` | A friendly message and a `sys.excepthook` that logs to a file in the data folder *(resolved by 10/12/2026: `ui/crashlog.py` replaces `sys.excepthook`/`threading.excepthook`, writes to `paths.log_dir()` with a cap per file and per day, and warns the interface once per interval; `tests/test_crashlog.py`.)* | M |
+| P1-3 | An internal defect (`TypeError`, `KeyError`, `AttributeError`) shuts the automation server down mid-conversation | `ui/automation/protocol.py:132-134,289-294`, `ui/features/control.py:159-205` | Catch `Exception` at the protocol boundary, log it and answer with an error, keeping the server up *(resolved by 10/12/2026: `serve` answers with an error, `mcp` answers `isError`/-32603, the detail goes to the log and the connection carries on; `tests/test_server_resilience.py`.)* | M |
+| P1-4 | Copy on write and history immutability rest on convention | `src/core/px_raster.h:26-35`, `src/editor/session.c:65-82` | An immutability test (mutate, undo, compare the snapshot's bytes) and an assertion in debug builds *(resolved by 10/12/2026: `tests/test_history_integrity.c` walks tools, effects and commands and checks by fingerprint that stored states do not change and that undo/redo are exact.)* | M |
+| P1-5 | The shape of the state JSON is not tested; the byte-for-byte comparison was done once, by hand | `src/bridge/bridge_state.c` | A golden test of the state (document, layers, selection, group, preview, zoom) that fails if a field changes name or type *(resolved by 10/12/2026: `tests/test_state_shape.py` compares the path and type of every field of `qx_state`/`qx_catalog` with `tests/golden/state-shape.txt`.)* | M |
+| P1-6 | Python dependencies pinned by version, with no hash or lockfile; in contrast with the C side pinned by SHA-256 | `ui/requirements.txt`, `tools/setup-ui.ps1:12`, `third_party/README.md:16-24` | A lockfile with hashes (`--require-hashes`) and a pip cache in CI *(resolved by 10/12/2026: `tools/lock_requirements.py` generates the requirements with SHA-256; `setup-ui.ps1` and `package-ui.ps1` install with `--require-hashes`; `tests/test_requirements_lock.py`.)* | M |
+| P1-7 | The roadmap has two "Version 0.4" sections and contradictory states (items ⬜ in 0.5 and ✅ in 0.9) | `specs/10-roadmap.md:42,110,61-62,104-107` | Consolidate the sections and reconcile the states *(resolved: one section per version, with leftovers only on the original line.)* | S |
 
-### P2 — desempenho (medir primeiro)
+### P2 — performance (measure first)
 
-| ID | Item | Evidência | Proposta | Esforço |
+| ID | Item | Evidence | Proposal | Effort |
 | --- | --- | --- | --- | --- |
-| P2-0 | Nenhum número de desempenho | — | Banco de medição isolado (sem Qt) para os cinco pontos abaixo, com documentos sintéticos de 2k, 4k e 8k | *(resolvido em 10/12/2026: `tests/bench_engine.c` + `tools/bench.ps1`, JSON em `artifacts/bench/`. Medianas de 5 repetições nesta máquina, 2k / 4k / 8k: prévia de desfoque gaussiano por passo do controle 56 / 275 / 1146 ms (efeito na camada inteira = 87–90 %); prévia de transformação 26 / 97 / 397 ms por quadro; cópia do quadro inteiro 0,7 / 3,1 / 15 ms contra 0,2 ms de recomposição de um carimbo; seleção rápida 1,1 / 1,3 / 2,2 ms por movimento; `qx_state` 0,06–2,9 ms; traço de pincel 0,1 / 0,25 / 0,7 ms por movimento. Ordem que os números pedem: P2-1, P2-2, P2-6; P2-3, P2-4 e P2-5 não são gargalo hoje.)* M |
-| P2-1 | Prévia de efeito reaplica o efeito à camada inteira a cada mudança de parâmetro e invalida tudo | `src/editor/preview.c:25-37,57-63` | Aplicar só a caixa que a prévia precisa e limitar a invalidação; ou aplicar em miniatura enquanto o controle é arrastado *(resolvido em 11/12/2026, 0.22: efeitos de alcance finito em blocos de 512 px, só camada ∩ seleção, cada bloco sujando só a sua área; fatias de 30 ms com a vista primeiro (`qx_effect_step`); sem fatias, os blocos rodam em paralelo entre si. Desfoque gaussiano, 2k / 4k / 8k: 1ª imagem 37 / 35 / 35 ms (antes 56 / 275 / 1146 por passo); tudo de uma vez 35 / 118 / 472 ms. Resultado igual ao da camada inteira, salvo até 2 níveis de arredondamento em pixels semitransparentes de desfoques; o mesmo em fatias ou de uma vez — `tests/test_preview_tiles.c`.)* | G |
-| P2-2 | Prévia de transformação tira snapshot do documento inteiro e compõe tudo a cada quadro | `src/editor/edit_transform.c:69-80,164-175` | Compor apenas os limites da camada transformada *(resolvido em 11/12/2026, 0.22: moldura reaproveitada (`EditPreviewFrame`), cada quadro refaz só camada ∪ destino ∪ quadro anterior, mais o halo; `qx_transform_preview_area` e a interface copia só isso. Objeto de 1/8 do lado: 1,2 / 3,0 / 9,3 ms por quadro contra 9,5 / 31 / 124 compondo tudo. Camada do tamanho do documento: sem ganho (373 ms em 8k), o custo é reamostrar a camada inteira — fica para uma prévia em resolução de tela.)* | G |
-| P2-3 | Seleção rápida cresce sementes no documento inteiro a cada movimento do ponteiro | `src/editor/tools/tool_quick_select.c:35-55`, `src/core/px_select.c:171` | Restringir à vizinhança do ponteiro ou limitar a frequência | M |
-| P2-4 | `qx_state` reconstrói o JSON completo a cada consulta; automação que consulta muito gasta CPU e alocação | `src/bridge/bridge_state.c:374-410` | Cache por versão da sessão ou estado parcial | M |
-| P2-5 | Carimbagem do pincel é serial (nenhum OpenMP em `px_paint.c`) | `src/core/px_paint.c:662-708` | Paralelizar por dab ou por linha dentro do dab, com escritas disjuntas e sem tocar refcount | G |
-| P2-6 | Canvas copia o quadro inteiro a cada versão, embora o motor recomponha só a região suja | `ui/components/canvas.py:52-65`; `src/bridge/bridge.c:418-442` | Expor a área suja na ABI e copiar só ela (projeto já registrado em `engineering-review.md`) *(resolvido em 11/12/2026, 0.22: `qx_pixels_since` numera as recomposições e o canvas copia só a união das áreas desde a última cópia (antes 16 ms por quadro em 8k). De quebra: com grupos/ajustes a área suja cresce só pelo halo (`px_composite_halo`) em vez de virar o documento inteiro, e área vazia (soltar um traço, mover sem carimbo) não recompõe mais o documento.)* | M |
+| P2-0 | No performance numbers at all | — | An isolated benchmark bench (no Qt) for the five points below, with synthetic documents at 2k, 4k and 8k | *(resolved on 10/12/2026: `tests/bench_engine.c` + `tools/bench.ps1`, JSON in `artifacts/bench/`. Medians of 5 repetitions on this machine, 2k / 4k / 8k: a Gaussian blur preview per control step 56 / 275 / 1146 ms (the effect over the whole layer = 87–90 %); a transform preview 26 / 97 / 397 ms per frame; copying the whole frame 0.7 / 3.1 / 15 ms against 0.2 ms to recompose one stamp; quick selection 1.1 / 1.3 / 2.2 ms per movement; `qx_state` 0.06–2.9 ms; a brush stroke 0.1 / 0.25 / 0.7 ms per movement. The order the numbers call for: P2-1, P2-2, P2-6; P2-3, P2-4 and P2-5 are not bottlenecks today.)* M |
+| P2-1 | An effect preview reapplies the effect to the whole layer on every parameter change and invalidates everything | `src/editor/preview.c:25-37,57-63` | Apply only to the box the preview needs and limit the invalidation; or apply to a thumbnail while the control is dragged *(resolved on 11/12/2026, 0.22: effects with a finite reach in 512 px tiles, only layer ∩ selection, each tile dirtying only its own area; 30 ms slices with the view first (`qx_effect_step`); without slices the tiles run in parallel with each other. Gaussian blur, 2k / 4k / 8k: first image 37 / 35 / 35 ms (previously 56 / 275 / 1146 per step); all at once 35 / 118 / 472 ms. The result matches the whole-layer one, except for up to 2 levels of rounding in semi-transparent pixels of blurs; the same in slices or all at once — `tests/test_preview_tiles.c`.)* | L |
+| P2-2 | A transform preview snapshots the whole document and composes everything on every frame | `src/editor/edit_transform.c:69-80,164-175` | Compose only the bounds of the transformed layer *(resolved on 11/12/2026, 0.22: a reused frame (`EditPreviewFrame`), each frame redoing only layer ∪ destination ∪ previous frame, plus the halo; `qx_transform_preview_area`, and the interface copies only that. An object of 1/8 of the side: 1.2 / 3.0 / 9.3 ms per frame against 9.5 / 31 / 124 composing everything. A layer the size of the document: no gain (373 ms at 8k), the cost is resampling the whole layer — that is left to a screen-resolution preview.)* | L |
+| P2-3 | Quick selection grows seeds over the whole document on every pointer movement | `src/editor/tools/tool_quick_select.c:35-55`, `src/core/px_select.c:171` | Restrict it to the pointer's neighbourhood, or limit the rate | M |
+| P2-4 | `qx_state` rebuilds the complete JSON on every query; automation that queries often spends CPU and allocation | `src/bridge/bridge_state.c:374-410` | A cache per session version, or a partial state | M |
+| P2-5 | Brush dab stamping is serial (no OpenMP in `px_paint.c`) | `src/core/px_paint.c:662-708` | Parallelise per dab or per line within the dab, with disjoint writes and without touching the refcount | L |
+| P2-6 | The canvas copies the whole frame on every version, even though the engine recomposes only the dirty region | `ui/components/canvas.py:52-65`; `src/bridge/bridge.c:418-442` | Expose the dirty area in the ABI and copy only that (the plan is recorded in `engineering-review.md`) *(resolved on 11/12/2026, 0.22: `qx_pixels_since` numbers the recompositions and the canvas copies only the union of the areas since the last copy (previously 16 ms per frame at 8k). As a bonus: with groups or adjustments the dirty area now grows only by the halo (`px_composite_halo`) instead of becoming the whole document, and an empty area (releasing a stroke, moving with no stamp) no longer recomposes the document.)* | M |
 
-### P3 — estrutura, manutenção e release
+### P3 — structure, maintenance and release
 
-| ID | Item | Evidência | Proposta | Esforço |
+| ID | Item | Evidence | Proposal | Effort |
 | --- | --- | --- | --- | --- |
-| P3-1 | `ui/automation/session.py` com ~1.200 linhas físicas é o maior ponto de colisão de mudanças | contagem física | Separar por família de comando, mantendo o registro de ids estáveis. *(resolvido em 09/12/2026: o catálogo foi para `ui/automation/commands/`, um módulo por família; `session.py` ficou com 405 linhas e os 144 comandos conferidos idênticos antes e depois.)* | M |
-| P3-2 | Estilo compactado em `src/editor/preview.c` e `tests/test_structure.c`; números mágicos repetidos (épsilon de zoom, raio de overlay, `CLOSE_DISTANCE`); `SeedStack` e Sobel duplicados | `src/editor/preview.c:14-15,28-30,70-73,94-113`, `src/editor/view.c:25,31`, `src/core/px_fill.c:17-22`, `src/core/px_select.c:44-49` | Reformatar em commit isolado; nomear constantes; avaliar helper comum | P |
-| P3-3 | Testes de NULL mortos após `px_malloc` | `src/editor/edit_selection.c:175-178`, `src/io/px_tiff.c:423-428` | Remover ou comentar como defensivo | P |
-| P3-4 | 11 wrappers da ABI sem referência direta em testes; `edit_ops.c` com 15 de 41 símbolos públicos referenciados | `ui/native.py` (tabela de assinaturas) × `tests/` | Testes de contrato para os wrappers e para as operações de `edit_ops` | M |
-| P3-5 | Executáveis sem assinatura e sem metadado de versão; avisos de licença a revisar; sem job Linux no CI | `tools/alphapix.spec`, `docs/architecture.md:265-266`, `.github/workflows/ci.yml` | Assinatura de código, versão nos EXEs, revisão de conformidade LGPL/PySide6, job Linux para o ramo POSIX | G |
-| P3-6 | Sem `CHANGELOG`, tags de release, revisão por pull request nem proteção de branch | — | Adotar os três; releases com tag e notas | P |
+| P3-1 | `ui/automation/session.py`, at ~1,200 physical lines, is the biggest collision point for changes | physical count | Split it by command family, keeping the registry of stable ids. *(resolved on 09/12/2026: the catalogue moved to `ui/automation/commands/`, one module per family; `session.py` was left with 405 lines and the 144 commands were checked to be identical before and after.)* | M |
+| P3-2 | Compacted style in `src/editor/preview.c` and `tests/test_structure.c`; repeated magic numbers (the zoom epsilon, the overlay radius, `CLOSE_DISTANCE`); `SeedStack` and Sobel duplicated | `src/editor/preview.c:14-15,28-30,70-73,94-113`, `src/editor/view.c:25,31`, `src/core/px_fill.c:17-22`, `src/core/px_select.c:44-49` | Reformat in a commit of its own; name the constants; consider a shared helper | S |
+| P3-3 | Dead NULL tests after `px_malloc` | `src/editor/edit_selection.c:175-178`, `src/io/px_tiff.c:423-428` | Remove them, or comment them as defensive | S |
+| P3-4 | 11 ABI wrappers with no direct reference in the tests; `edit_ops.c` with 15 of 41 public symbols referenced | `ui/native.py` (the signature table) × `tests/` | Contract tests for the wrappers and for the `edit_ops` operations | M |
+| P3-5 | Unsigned executables with no version metadata; licence notices to review; no Linux job in CI | `tools/alphapix.spec`, `docs/architecture.md:265-266`, `.github/workflows/ci.yml` | Code signing, a version in the EXEs, an LGPL/PySide6 compliance review, a Linux job for the POSIX branch | L |
+| P3-6 | No `CHANGELOG`, no release tags, no pull-request review and no branch protection | — | Adopt all three; releases with a tag and notes | S |
 
-## Cadência sugerida
+## Suggested cadence
 
-1. **Hoje**: P0 (em execução), cada item com teste.
-2. **Próximas duas semanas**: P1 em ordem de risco crescente (P1-1, P1-7, P1-4, P1-5, P1-2, P1-3, P1-6).
-3. **Depois**: P2-0 e só então os itens de desempenho que o banco mostrar valerem a pena.
-4. **Oportunista**: P3, um item por vez, sempre em commit isolado.
+1. **Today**: P0 (in progress), each item with a test.
+2. **The next two weeks**: P1 in order of increasing risk (P1-1, P1-7, P1-4, P1-5, P1-2, P1-3,
+   P1-6).
+3. **After that**: P2-0, and only then the performance items that the bench shows to be worth
+   it.
+4. **Opportunistic**: P3, one item at a time, always in a commit of its own.
 
-Definição de pronto: o item tem teste que falha sem a mudança, `tools/check.ps1`
-verde e uma linha nesta tabela ou em `engineering-review.md` registrando o que
-foi feito.
+Definition of done: the item has a test that fails without the change, `tools/check.ps1` is
+green, and a line in this table or in `engineering-review.md` records what was done.

@@ -1,9 +1,9 @@
-# 28 — Photoshop (PSD) em camadas
+# 28 — PSD em camadas
 
 Leva 6, parte A, do mapa de lacunas. Abrir `.psd`/`.psb` com as camadas e gravar `.psd` com
 as camadas, em vez de só a imagem composta. Leitor e gravador próprios
-(`src/io/px_psd.c`), escritos a partir da especificação pública da Adobe, “Adobe Photoshop
-File Formats Specification” **[P]**; nada vem de engenharia reversa. As escolhas de
+(`src/io/px_psd.c`), escritos a partir da especificação pública de formatos de arquivo da
+Adobe **[P]**; nada vem de engenharia reversa. As escolhas de
 mapeamento para o modelo do Alpha Pix são decisão própria **[A]**.
 
 ## Leitura **[P]**
@@ -36,7 +36,7 @@ pixels entram como camadas de pixels.
 
 | Item | Regra |
 | --- | --- |
-| Formato | PSD versão 1, RGB, 8 bits; canais em RLE; composta RLE com transparência (contagem de camadas negativa) e cor sobre branco, como o Photoshop grava |
+| Formato | PSD versão 1, RGB, 8 bits; canais em RLE; composta RLE com transparência (contagem de camadas negativa) e cor sobre branco, como o formato pede |
 | Camadas | ordem de baixo para cima; nome em `luni` e em Pascal (MacRoman, o que falta vira `_`); opacidade, visibilidade, modo, recorte; bloqueio como `lspf` “bloquear tudo” |
 | Máscara | canal −2 do tamanho da camada, com a cor padrão e o estado desativado |
 | Grupos | fim de grupo, filhos e registro do grupo (`lsct` tipo 1). Os grupos do Alpha Pix são isolados: o modo vai como está (Normal = `norm`, nunca `pass`) para a aparência ser a mesma |
@@ -91,8 +91,7 @@ pixels entram como camadas de pixels.
 
 - Ajustes, efeitos de camada, objetos inteligentes, texto editável, máscaras de grupo e grupos
   “atravessar” não têm equivalente direto; os grupos lidos são isolados, então um filho com modo
-  diferente de Normal num grupo `pass` pode compor diferente do Photoshop.
+  diferente de Normal num grupo `pass` pode compor diferente do aplicativo de origem.
 - O perfil ICC do recurso 1039 é convertido para sRGB na abertura desde a 0.19 ([ficha 30](30-perfis-de-cor-icc.md)); a gravação não leva perfil.
-- Não gravamos 16 bits, CMYK nem a origem de texto e forma; sem um Photoshop disponível, a
-  compatibilidade da gravação foi conferida com leitores independentes, não com o próprio
-  Photoshop.
+- Não gravamos 16 bits, CMYK nem a origem de texto e forma; a compatibilidade da gravação
+  foi conferida com leitores independentes.

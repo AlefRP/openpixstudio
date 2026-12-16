@@ -1,13 +1,13 @@
-# Arquitetura do Alpha Pix
+# Alpha Pix architecture
 
-A interface principal é Qt Widgets, organizada em componentes Python. O motor de
-pixels, ferramentas de pintura, composição, transformações e histórico permanece
-em C11. Qt também fornece o renderizador nativo de fontes usado para inserir texto.
-Python coordena eventos e dados; não percorre pixels para implementar efeitos.
+The main interface is Qt Widgets, organised as Python components. The pixel engine, the
+painting tools, composition, transforms and history stay in C11. Qt also provides the native
+font renderer used to insert text. Python coordinates events and data; it does not walk pixels
+to implement effects.
 
-## Dependências
+## Dependencies
 
-As setas abaixo significam «depende de»:
+The arrows below mean "depends on":
 
 ```text
 ui/window -> ui/features + ui/components
@@ -15,325 +15,335 @@ ui/features + ui/components/canvas -> ui/native -> bridge -> editor -> io -> cor
 
 ```
 
-Os componentes Qt recebem snapshots e emitem sinais; `Window` conecta essas
-intenções às operações. O núcleo nunca importa Qt, GLFW ou Python.
+The Qt components receive snapshots and emit signals; `Window` connects those intents to the
+operations. The core never imports Qt, GLFW or Python.
 
-É um monólito modular: um processo, um build, módulos com fronteiras verificadas.
-`tools/check_architecture.py` (coberto por `tests/test_architecture.py`) recusa
-qualquer include ou import que suba de camada:
+It is a modular monolith: one process, one build, modules with verified boundaries.
+`tools/check_architecture.py` (covered by `tests/test_architecture.py`) rejects any include or
+import that climbs a level:
 
 ```text
 C       core  <-  io  <-  editor  <-  bridge
 Python  paths, themes  <-  brand, style, native, translations  <-  components  <-  dialogs
         <-  features  <-  window  <-  main
-        (installer: programa à parte no nível de main; usa marca, estilo e barra de título,
-         nunca a janela do editor nem o motor)
+        (installer: a separate program at main's level; it uses the brand, the style and the
+         title bar, never the editor window or the engine)
 ```
 
-Módulos do mesmo nível podem se usar; um módulo novo em `ui/` precisa declarar seu
-nível em `UI_LEVELS`. Só `ui/native.py` carrega a biblioteca e usa símbolos `qx_*`.
+Modules at the same level may use each other; a new module in `ui/` has to declare its level in
+`UI_LEVELS`. Only `ui/native.py` loads the library and uses `qx_*` symbols.
 
-| Módulo | Responsabilidade e contrato |
+| Module | Responsibility and contract |
 | --- | --- |
-| `src/core` | Rasters, máscaras, composição, mesclagem, pintura e geometria. Sem UI ou histórico de eventos da aplicação. |
-| `src/io` | Leitura/escrita de imagens e `.apx`; caminhos UTF-8. |
-| `src/editor` | Sessões, ferramentas e operações com validação e histórico. |
-| `src/bridge` | Ponte C opaca, metadados e buffers de apresentação. |
-| `src/core/px_gpu.*` | Ganchos opcionais de aceleração de efeitos e composição plana; o núcleo não conhece OpenCL nem Qt. |
-| `src/bridge/bridge_gpu.c` | Acelerador OpenCL 1.2 carregado em tempo de execução (desfoques gaussiano/caixa e composição plana de 27 modos na GPU, cache de buffers com orçamento de VRAM, fallback CPU), registrado por `bridge.c`. |
-| `src/editor/editor_settings.c` | Tabela das opções de ferramenta e de preferência: nome, tipo, faixa e campo; `qx_setting`, o estado e o catálogo leem daqui. |
-| `ui/native.py` | Declaração de tipos ABI, chamadas e tempo de vida de buffers. |
-| `ui/window.py` | Coordenador de sessões, diálogos desktop e ciclo de vida. |
-| `ui/components/actions.py` | Registro compartilhado de ações, atalhos e habilitação; extensão por chave estável para ações desktop. |
-| `ui/components/workspace.py` | Abas de documento e tela inicial (Iniciar, Recentes, Tamanhos rápidos, Atalhos). |
-| `ui/components/toolbox.py` | Caixa de ferramentas em grupos com submenu (setinha), cores de frente/fundo; uma ou duas colunas. |
-| `ui/components/command_palette.py` | Paleta de comandos: busca, sem acentos, as ações dos menus; a feature `command_palette.py` a liga à barra de título e a Ctrl+Shift+P. |
-| `ui/components/tool_options.py` | Parâmetros contextuais de cada ferramenta; tipo e faixa vêm do catálogo do motor. |
-| `ui/components/studio.py` | Cores, camadas e histórico, emitindo intenções de edição. |
-| `ui/components/status.py` | Informações do documento e mensagens do motor. |
-| `ui/dialogs` | Diálogos de documento e efeitos com confirmação/cancelamento. |
-| `ui/dialogs/document.py` | Novo documento: categorias e predefinições, unidades px/cm/mm/pol pela resolução, orientação e fundo; só devolve a escolha (`spec()`), o coordenador chama `qx_new_document`. |
-| `ui/dialogs/export.py` | Exportar: prévia, PNG/JPG/TIFF/BMP/TGA, qualidade, transparência, tamanho com reamostragem e tamanho estimado (`qx_export_estimate`, ~256 mil px extrapolados pela área). |
-| `ui/dialogs/effects.py` | Diálogo único dos efeitos pelo catálogo; Curvas com predefinições, canais, Automático, Entrada/Saída e Visualizar (`qx_effect_preview`); prévia em fatias de 30 ms (`qx_effect_step`). |
-| `ui/dialogs/preferences.py`, `ui/features/preferences.py` | Preferências (Ctrl+K): tema escuro/claro/sistema, cor de destaque (`themes.use_accent`), encaixe, qualidade JPEG e recentes, gravados em QSettings. |
-| `src/io/px_image.c` | `PxExportOptions`: codifica em memória (`px_image_encode`), grava de forma atômica e estima o tamanho; `px_tiff_encode` alimenta o TIFF. |
-| `ui/features` | Fluxos desktop de texto e transformação, sem duplicar o algoritmo nativo. |
-| `ui/components/canvas.py`, `ui/components/canvas_gl.py` | Canvas com QPainter/QImage, réguas e overlays; variante QOpenGLWidget usa GPU quando há contexto e cai no QWidget software (`ALPHAPIX_CANVAS=software` desliga); imagens com mais de 4096 px por lado são desenhadas em blocos de 4096 px na GPU; entrada e coordenadas no canvas. |
-| `ui/themes.py`, `ui/style.py` | Tokens grafite/branco e aplicação consistente em widgets/canvas. |
-| `ui/paths.py`, `tools/workspace-paths.ps1` | Resolução consistente da área externa de trabalho. |
-| `ui/translations.py` | Tradução pt-BR dos textos do próprio Qt (botões padrão, diálogos de arquivo/cor). |
-| `ui/installer` | Instalador/desinstalador (todos os usuários ou só o usuário): `system.py` (arquivos, atalhos, registro, elevação) e `wizard.py` (janela no estilo do app). |
-| `tools/check.ps1` | Verificação completa: fronteiras, build com `-Werror`, testes nativos e Qt. |
+| `src/core` | Rasters, masks, composition, blending, painting and geometry. No UI and no application event history. |
+| `src/io` | Reading and writing images and `.apx`; UTF-8 paths. |
+| `src/editor` | Sessions, tools and operations with validation and history. |
+| `src/bridge` | The opaque C bridge, metadata and presentation buffers. |
+| `src/core/px_gpu.*` | Optional acceleration hooks for effects and flat composition; the core knows nothing about OpenCL or Qt. |
+| `src/bridge/bridge_gpu.c` | An OpenCL 1.2 accelerator loaded at run time (Gaussian/box blurs and flat composition of 27 modes on the GPU, a buffer cache with a VRAM budget, a CPU fallback), registered by `bridge.c`. |
+| `src/editor/editor_settings.c` | The table of tool and preference options: name, type, range and field; `qx_setting`, the state and the catalogue all read from here. |
+| `ui/native.py` | The ABI type declarations, the calls and the buffer lifetimes. |
+| `ui/window.py` | The coordinator of sessions, desktop dialogs and the life cycle. |
+| `ui/components/actions.py` | The shared registry of actions, shortcuts and enablement; extension by stable key for desktop actions. |
+| `ui/components/workspace.py` | Document tabs and the start screen (Start, Recent, Quick sizes, Shortcuts). |
+| `ui/components/toolbox.py` | The toolbox in groups with a submenu (the little arrow), foreground/background colours; one or two columns. |
+| `ui/components/command_palette.py` | The command palette: search without accents over the menu actions; the `command_palette.py` feature wires it to the title bar and to Ctrl+Shift+P. |
+| `ui/components/tool_options.py` | The contextual parameters of each tool; type and range come from the engine's catalogue. |
+| `ui/components/studio.py` | Colours, layers and history, emitting editing intents. |
+| `ui/components/status.py` | Document information and engine messages. |
+| `ui/dialogs` | Document and effect dialogs with confirm/cancel. |
+| `ui/dialogs/document.py` | New document: categories and presets, px/cm/mm/in units through the resolution, orientation and background; it only returns the choice (`spec()`), and the coordinator calls `qx_new_document`. |
+| `ui/dialogs/export.py` | Export: preview, PNG/JPG/TIFF/BMP/TGA, quality, transparency, size with resampling and an estimated size (`qx_export_estimate`, ~256 thousand px extrapolated by area). |
+| `ui/dialogs/effects.py` | A single effect dialog driven by the catalogue; Curves with presets, channels, Auto, Input/Output and Preview (`qx_effect_preview`); the preview in 30 ms slices (`qx_effect_step`). |
+| `ui/dialogs/preferences.py`, `ui/features/preferences.py` | Preferences (Ctrl+K): dark/light/system theme, accent colour (`themes.use_accent`), snapping, JPEG quality and recents, stored in QSettings. |
+| `src/io/px_image.c` | `PxExportOptions`: encodes in memory (`px_image_encode`), writes atomically and estimates the size; `px_tiff_encode` feeds the TIFF path. |
+| `ui/features` | Desktop flows for text and transforms, without duplicating the native algorithm. |
+| `ui/components/canvas.py`, `ui/components/canvas_gl.py` | The canvas with QPainter/QImage, rulers and overlays; the QOpenGLWidget variant uses the GPU when there is a context and falls back to the software QWidget (`ALPHAPIX_CANVAS=software` turns it off); images over 4096 px on a side are drawn in 4096 px tiles on the GPU; input and canvas coordinates. |
+| `ui/themes.py`, `ui/style.py` | Graphite/white tokens and their consistent application to widgets and the canvas. |
+| `ui/paths.py`, `tools/workspace-paths.ps1` | Consistent resolution of the external work area. |
+| `ui/translations.py` | The pt-BR translation of Qt's own strings (standard buttons, file and colour dialogs). |
+| `ui/installer` | The installer and uninstaller (all users or just you): `system.py` (files, shortcuts, registry, elevation) and `wizard.py` (a window in the application's style). |
+| `tools/check.ps1` | The complete check: boundaries, a build with `-Werror`, native and Qt tests. |
 
-## Um único frontend
+## A single frontend
 
-Qt é o frontend do Alpha Pix. O antigo aplicativo C, seus widgets, plataforma,
-GLFW/Nuklear e gerador de atlas foram retirados; nenhum deles era carregado pelo Qt.
-`src/editor` mantém as operações e ferramentas compartilhadas, consumidas pela ABI.
-A persistência desktop usa QSettings; o serializador INI exclusivo do frontend antigo
-foi retirado. IDs de comandos e ABI foram preservados. Com a mudança de nome para Alpha Pix, o
-projeto passou a `.apx` (`APX1`), lendo ainda `.phx`/`PHX1`, e as preferências passaram
-a `AlphaPix/AlphaPix`, copiadas uma vez da chave antiga `PhotoX/Studio`.
+Qt is Alpha Pix's frontend. The old C application, its widgets, its platform layer,
+GLFW/Nuklear and the atlas generator were removed; none of them was loaded by Qt.
+`src/editor` keeps the shared operations and tools, consumed through the ABI. Desktop
+persistence uses QSettings; the INI serialiser that only the old frontend used was removed.
+Command IDs and the ABI were preserved. With the rename to Alpha Pix the project moved to
+`.apx` (`APX1`), still reading `.phx`/`PHX1`, and the preferences moved to `AlphaPix/AlphaPix`,
+copied once from the old `PhotoX/Studio` key.
 
-`ui` é um pacote Python, iniciado por `python -m ui`. Imports usam `ui.*`, sem
-injetar módulos genéricos no caminho da aplicação. Organização:
+`ui` is a Python package, started with `python -m ui`. Imports use `ui.*`, without injecting
+generic modules into the application's path. The organisation:
 
-- `ui/main.py` inicializa Qt, motor e argumentos; `ui/window.py` coordena os fluxos.
-- `ui/components` contém widgets, canvas, cores, curvas e controles de parâmetros.
-- `ui/dialogs` contém criação/redimensionamento e confirmação/cancelamento de efeitos.
-- `ui/features` registra fluxos desktop como texto e operações de camada.
-- `ui/native.py` concentra ABI e cópias de buffers; `ui/paths.py` resolve recursos.
-- `ui/brand.py`, `ui/themes.py` e `ui/style.py` definem identidade e aparência.
+- `ui/main.py` initialises Qt, the engine and the arguments; `ui/window.py` coordinates the
+  flows.
+- `ui/components` holds widgets, the canvas, colours, curves and parameter controls.
+- `ui/dialogs` holds creation/resizing and effect confirm/cancel.
+- `ui/features` registers desktop flows such as text and layer operations.
+- `ui/native.py` concentrates the ABI and the buffer copies; `ui/paths.py` resolves resources.
+- `ui/brand.py`, `ui/themes.py` and `ui/style.py` define the identity and the appearance.
 
-## Estado, buffers e histórico
+## State, buffers and history
 
-- RGBA8, alfa não premultiplicado, origem superior esquerda. A interpolação da
-  transformação premultiplica temporariamente para evitar halos em transparência.
-- Rasters e máscaras têm contagem de referências; snapshots compartilham dados
-  até uma edição solicitar uma cópia exclusiva. Caminho de forma, dados de texto e
-  objeto inteligente (original + cantos) são imutáveis e também compartilhados; quem
-  muda a geometria da camada troca a referência (`px_doc_*` leva caminho e cantos junto).
-- A thread da UI possui o editor. Os contadores não são atômicos; tarefas OpenMP
-  processam pixels independentes sem mudar referências ou widgets.
-- Operações validam dimensões, argumentos, offsets e estado antes de publicar a
-  alteração. Transformação/inserção falhas não deixam alterações parciais.
-- Um gesto de carimbo ou transformação confirmada entra uma vez no histórico.
-  Identidade não deve criar um estado sem alteração. Cancelar uma prévia restaura
-  a origem, não uma sequência de resultados reamostrados.
-- `Session.version` invalida a imagem apresentada; `Session.dirty` limita a
-  recomposição no C. Quem muda pixels informa onde (`session_invalidate`) ou invalida
-  tudo; área vazia significa que nada visível mudou. O cache de seleção usa sessão e
-  serial do histórico.
-- Ponteiros de composição, miniatura e contorno pertencem ao motor. A UI copia
-  buffers temporários antes de outra chamada que possa reutilizá-los. O canvas mantém
-  a própria cópia e pede `qx_pixels_since`: cada recomposição é um quadro numerado com a
-  área refeita, e ele copia só a união das áreas desde o último quadro que copiou
-  (tudo se for outro documento, outro tamanho ou um quadro antigo demais).
-- Composição com estrutura (`src/core/px_composite.c`): quando o halo é local, compõe em
-  blocos de 512 × 512 px (cada bloco lê o próprio + halo); o resultado é o mesmo da
-  composição inteira e a memória temporária fica limitada. Ajustes não locais mantêm o
-  documento inteiro. Documentos planos seguem por linha, com acumulador por linha.
-- Composição plana na GPU (`src/bridge/bridge_gpu.c`): regiões com pelo menos 2 000 000 px
-  de documentos sem estrutura usam OpenCL (todos os 27 modos, máscara, Dissolver e
-  deslocamento; paridade de até 1 nível com o CPU); fora disso ou sem GPU, CPU.
-- Prévia de efeito (`src/editor/preview.c`): efeitos de alcance finito
-  (`px_effect_reach` >= 0) recalculam só camada ∩ seleção, em blocos de 512 px lidos
-  com a folga do alcance. Com `qx_effect_step(ms)` cada mudança calcula até esse tempo,
-  os blocos da vista primeiro, e a UI pede o resto entre eventos; confirmar termina
-  tudo. Cada bloco lê só o original, então o resultado não depende da vista nem do
-  tempo (de uma vez ou em fatias, byte a byte o mesmo); comparado a uma passada única
-  na camada inteira, difere até 2 níveis em pixels semitransparentes de desfoques
-  (arredondamento da soma corrida). Efeitos não locais seguem na camada inteira.
-- Prévia de transformação (`EditPreviewFrame`, `src/editor/edit_transform.c`): a ponte
-  guarda a moldura entre quadros; o primeiro compõe o documento inteiro, os seguintes
-  só a união de onde a moldura diferia do documento com onde passa a diferir
-  (retângulo da camada ∪ destino, mais o halo). `qx_transform_preview_area` diz o que
-  foi refeito, e `ui/features/transform.py` copia só isso. Mudar o documento, a camada
-  ou a geometria ficar inválida recomeça a moldura.
+- RGBA8, non-premultiplied alpha, top-left origin. The transform's interpolation premultiplies
+  temporarily to avoid halos in transparency.
+- Rasters and masks are reference counted; snapshots share data until an edit asks for an
+  exclusive copy. Shape paths, text data and smart objects (the source plus the corners) are
+  immutable and shared as well; whoever changes the layer's geometry swaps the reference
+  (`px_doc_*` carries the path and the corners along).
+- The UI thread owns the editor. The counters are not atomic; OpenMP tasks process independent
+  pixels without changing references or widgets.
+- Operations validate dimensions, arguments, offsets and state before publishing the change. A
+  failed transform or insert leaves no partial change.
+- A stamp gesture or a confirmed transform enters the history once. An identity must not create
+  a state with no change. Cancelling a preview restores the origin, not a sequence of resampled
+  results.
+- `Session.version` invalidates the presented image; `Session.dirty` limits recomposition in C.
+  Whoever changes pixels says where (`session_invalidate`) or invalidates everything; an empty
+  area means nothing visible changed. The selection cache uses the session and the history
+  serial.
+- The composition, thumbnail and outline pointers belong to the engine. The UI copies temporary
+  buffers before any other call that might reuse them. The canvas keeps its own copy and asks
+  `qx_pixels_since`: each recomposition is a numbered frame with the area that was redone, and
+  it copies only the union of the areas since the last frame it copied (everything if it is
+  another document, another size or a frame too far back).
+- Composition with structure (`src/core/px_composite.c`): when the halo is local, it composes
+  in 512 × 512 px tiles (each tile reads its own area plus the halo); the result matches the
+  full composition and the temporary memory stays bounded. Non-local adjustments keep the whole
+  document. Flat documents go line by line, with a per-line accumulator.
+- Flat composition on the GPU (`src/bridge/bridge_gpu.c`): regions of at least 2,000,000 px in
+  documents with no structure use OpenCL (all 27 modes, masks, Dissolve and offsets; parity
+  within 1 level of the CPU); outside that, or with no GPU, the CPU.
+- Effect preview (`src/editor/preview.c`): effects with a finite reach (`px_effect_reach` >= 0)
+  recompute only layer ∩ selection, in 512 px tiles read with the reach as slack. With
+  `qx_effect_step(ms)` each change computes up to that much time, the tiles in view first, and
+  the UI asks for the rest between events; confirming finishes everything. Each tile reads only
+  the original, so the result depends on neither the view nor the timing (all at once or in
+  slices, byte for byte the same); compared with a single pass over the whole layer it differs
+  by up to 2 levels in semi-transparent pixels of blurs (rounding of the running sum).
+  Non-local effects stay on the whole layer.
+- Transform preview (`EditPreviewFrame`, `src/editor/edit_transform.c`): the bridge keeps the
+  frame between images; the first composes the whole document, the following ones only the
+  union of where the frame differed from the document with where it now differs (the layer's
+  rectangle ∪ the destination, plus the halo). `qx_transform_preview_area` says what was
+  redone, and `ui/features/transform.py` copies only that. Changing the document or the layer,
+  or the geometry becoming invalid, restarts the frame.
 
-## Extensão de recursos
+## Extending features
 
-Uma operação nova começa no módulo que conhece seus dados. O algoritmo fica no
-core; a validação do estado aberto e o histórico ficam no editor. Uma função ABI
-pequena entrega esse comportamento à UI. Assinatura C e `ctypes` mudam juntas.
+A new operation starts in the module that knows its data. The algorithm belongs to the core;
+validating the open state and the history belong to the editor. A small ABI function hands that
+behaviour to the UI. The C signature and the `ctypes` one change together.
 
-Ferramentas de gesto implementam `ToolOps`; o carimbo reutiliza o espaçamento e a
-cobertura do motor de pincel. Ações desktop registram menu, atalho, callback e
-predicado com `Window.add_action`, sem acrescentar outro ramo ao dispatcher.
-Números existentes de ferramenta/comando não devem mudar silenciosamente.
+Gesture tools implement `ToolOps`; the clone stamp reuses the brush engine's spacing and
+coverage. Desktop actions register a menu, a shortcut, a callback and a predicate with
+`Window.add_action`, without adding another branch to the dispatcher. Existing tool and command
+numbers must not change silently.
 
-Ajustes e filtros são registrados no núcleo (`src/core/fx/`, `PxEffectInfo`): cada
-um descreve seus parâmetros, e a interface monta menus e diálogos pelo catálogo
-(`qx_catalog`). Acrescentar um filtro não exige tocar no Qt.
+Adjustments and filters are registered in the core (`src/core/fx/`, `PxEffectInfo`): each one
+describes its parameters, and the interface builds menus and dialogs from the catalogue
+(`qx_catalog`). Adding a filter does not require touching Qt.
 
-As opções de ferramenta seguem o mesmo caminho: `src/editor/editor_settings.c` descreve
-cada uma (nome, tipo, faixa e o campo onde o valor fica). `qx_setting` grava por essa
-tabela, o estado JSON lê por ela e `qx_catalog` a publica em `settings`; a barra de
-opções lê tipo e faixa do catálogo e decide só o rótulo, a escala, a ordem e quais
-ferramentas mostram o quê. As que dependem da ferramenta ativa (tolerância, contígua,
-todas as camadas, opacidade do preenchimento e amostra) continuam compartilhando os
-valores da varinha, do balde e do conta-gotas.
+Tool options follow the same path: `src/editor/editor_settings.c` describes each one (name,
+type, range and the field the value lives in). `qx_setting` writes through that table, the JSON
+state reads through it and `qx_catalog` publishes it under `settings`; the options bar reads
+the type and range from the catalogue and decides only the label, the scale, the order and
+which tools show what. The ones that depend on the active tool (tolerance, contiguous, all
+layers, fill opacity and sampling) still share the values of the wand, the bucket and the
+colour picker.
 
-O texto é desenhado pelo Qt; o motor guarda os pixels e o JSON de origem na camada
-(`PxLayer.source`), o que permite reabrir e editar. Camadas geradas recusam pintura
-e efeitos até serem rasterizadas. Máscaras de camada (`PxLayer.mask`) acompanham o
-raster em toda operação geométrica. Ambos persistem no `.apx` versão 2
-([ficha 15](../specs/15-mascara-texto-e-efeitos.md)).
+Text is drawn by Qt; the engine keeps the pixels and the source JSON on the layer
+(`PxLayer.source`), which allows reopening and editing it. Generated layers refuse painting and
+effects until they are rasterised. Layer masks (`PxLayer.mask`) follow the raster through every
+geometric operation. Both persist in `.apx` version 2
+([contract 15](../specs/15-mascara-texto-e-efeitos.md)).
 
-Grupos e camadas de ajuste pertencem ao modelo (`PxLayer.kind`, `parent_id`,
-`adjustment`) e ao compositor; `px_doc_validate_structure` recusa ciclos, pais que
-não são grupos e identificadores repetidos. Persistem no `.apx` versão 3
-([ficha 09](../specs/09-formatos-de-arquivo.md)). Num documento com estrutura a
-área suja cresce pelo halo da composição (`px_composite_halo`: soma dos alcances dos
-ajustes espaciais e dos estilos), a mesma folga que a composição por região lê; com um
-ajuste não local (equalizar, vinheta, deslocamentos) o documento inteiro é recomposto.
+Groups and adjustment layers belong to the model (`PxLayer.kind`, `parent_id`, `adjustment`)
+and to the compositor; `px_doc_validate_structure` rejects cycles, parents that are not groups
+and repeated identifiers. They persist in `.apx` version 3
+([contract 09](../specs/09-formatos-de-arquivo.md)). In a document with structure the dirty
+area grows by the composition's halo (`px_composite_halo`: the sum of the reaches of the
+spatial adjustments and the styles), the same slack that region-based composition reads; with a
+non-local adjustment (equalise, vignette, offsets) the whole document is recomposed.
 
-## Profundidade de cor (decisão de 17/11/2026)
+## Colour depth (decision of 17/11/2026)
 
-O motor pode passar a ter 16 bits por canal. Até a leva 6 os pixels continuam RGBA8 não
-premultiplicado, mas todo parâmetro novo que descreve cor ou medida é `float` 0..1 no motor
-e `f32` no arquivo (especificação de preenchimento, posições de guia), para não precisar de
-outra versão de formato quando os rasters ganharem profundidade. Código novo que percorre
-pixels deve concentrar a conversão 8 bits ↔ float em `px_unit`/`px_byte`, onde a troca de
-profundidade vai acontecer. Seleções e máscaras continuam de 8 bits nesta decisão.
+The engine may come to have 16 bits per channel. Up to batch 6 the pixels stay non-premultiplied
+RGBA8, but every new parameter that describes a colour or a measurement is a `float` 0..1 in the
+engine and `f32` in the file (fill specifications, guide positions), so that no new format
+version is needed when the rasters gain depth. New code that walks pixels should concentrate
+the 8-bit ↔ float conversion in `px_unit`/`px_byte`, where the change of depth will happen.
+Selections and masks stay 8-bit under this decision.
 
-## Leva 2: recorte, preenchimento, guias, canais e quatro cantos
+## Batch 2: clipping, fills, guides, channels and four corners
 
-- Núcleo: `PxLayer.clipped` e `px_doc_clip_base` (recorte), `PxLayerKind` `PX_LAYER_FILL` com
-  `PxFillSpec` (`px_fill.h`), guias e canais em `PxDocument`, homografia em `px_transform.c`
-  (`px_raster_warp`/`px_mask_warp`) e traço em máscara no mesmo motor de pincel
-  (`px_stroke_begin_mask`).
-- Editor: `edit_compose.*` (recorte, preenchimento), `edit_document.*` (guias, canais,
-  máscara rápida, alvo do pincel), `edit_transform.*` (quatro cantos, transformar seleção),
-  encaixe em `tool_snap_delta` (registro de ferramentas). A sessão guarda `quick_mask` e
-  `paint_target`, que não entram no histórico.
-- Ponte: `bridge_document.c` (ABI 4). A tinta da máscara rápida é aplicada em `qx_pixels`,
-  só na imagem de apresentação.
-- Interface: `ui/features/layers_compose.py`, `guides.py` (gestos nas réguas pelo canvas,
-  que agora aceita interações extras em `Canvas.interactions`), `channels.py`,
-  `file_extras.py` e os modos de `transform.py`.
+- Core: `PxLayer.clipped` and `px_doc_clip_base` (clipping), `PxLayerKind` `PX_LAYER_FILL` with
+  `PxFillSpec` (`px_fill.h`), guides and channels in `PxDocument`, a homography in
+  `px_transform.c` (`px_raster_warp`/`px_mask_warp`) and strokes on a mask through the same
+  brush engine (`px_stroke_begin_mask`).
+- Editor: `edit_compose.*` (clipping, fills), `edit_document.*` (guides, channels, quick mask,
+  brush target), `edit_transform.*` (four corners, transform selection), snapping in
+  `tool_snap_delta` (the tool registry). The session keeps `quick_mask` and `paint_target`,
+  which do not enter the history.
+- Bridge: `bridge_document.c` (ABI 4). The quick mask's ink is applied in `qx_pixels`, only to
+  the presented image.
+- Interface: `ui/features/layers_compose.py`, `guides.py` (gestures on the rulers through the
+  canvas, which now accepts extra interactions in `Canvas.interactions`), `channels.py`,
+  `file_extras.py` and the modes in `transform.py`.
 
-## Leva 3: ponta, pressão e retoque
+## Batch 3: tip, pressure and retouching
 
-- Núcleo: o motor de pincel (`px_paint`) ganhou ponta elíptica, pressão interpolada por
-  carimbo, suavização (`px_stroke_set_lag`/`px_stroke_catch_up`) e os modos de retoque
-  (superexposição, subexposição, esponja, desfoque, nitidez, borrar e a marca da recuperação).
-  `px_heal` faz a recomposição com bordas harmônicas, a busca automática de amostra e a
-  correção da seleção. Sem novos rasters paralelos: cada traço continua com uma base retida
-  e uma cópia exclusiva da camada.
-- Editor: `tool_paint.c` (retoque, com no-op que devolve a camada intacta), `tool_heal.c`
-  (manchas e pincel de recuperação, origem como no carimbo), `tool_patch.c` (correção).
-  `Editor.pointer_pressure` acompanha cada evento de ponteiro.
-- Ponte: ABI 6 com `qx_pointer_pressure`; opções de ponta e de retoque em `qx_setting` e no
-  estado. Interface: barra de opções com o painel suspenso **Ponta** e pressão do tablet no
-  canvas ([ficha 18](../specs/18-pincel-e-retoque.md)).
+- Core: the brush engine (`px_paint`) gained an elliptical tip, pressure interpolated per dab,
+  smoothing (`px_stroke_set_lag`/`px_stroke_catch_up`) and the retouching modes (dodge, burn,
+  sponge, blur, sharpen, smudge and the healing mark). `px_heal` does the recomposition with
+  harmonic borders, the automatic search for a sample and the correction of the selection. No
+  new parallel rasters: each stroke still has one retained base and one exclusive copy of the
+  layer.
+- Editor: `tool_paint.c` (retouching, with a no-op that returns the layer untouched),
+  `tool_heal.c` (spots and the healing brush, with the source as in the clone stamp),
+  `tool_patch.c` (patch). `Editor.pointer_pressure` follows every pointer event.
+- Bridge: ABI 6 with `qx_pointer_pressure`; tip and retouching options in `qx_setting` and in
+  the state. Interface: the options bar with the **Tip** popup panel and tablet pressure on the
+  canvas ([contract 18](../specs/18-pincel-e-retoque.md)).
 
-## Leva 3b: pincéis, seleção inteligente, bibliotecas e arquivos de apoio
+## Batch 3b: brushes, smart selection, libraries and supporting files
 
-- Núcleo: modos novos do mesmo `px_paint` (histórico, borracha de fundo, substituição de cor,
-  padrão, simetria e ponta amostrada `PxBrush.tip`), `px_livewire` (bordas e caminho de custo
-  mínimo), `px_redeye`, `px_select_grow_seeds` (seleção rápida), `px_erase_mask` (borracha
-  mágica) e `PxGradient`/`PxFillSpec.pattern` em `px_fill`. A especificação de preenchimento
-  retém o padrão (`px_fill_spec_copy`/`clear`): a camada continua válida se a biblioteca mudar.
-- IO: `px_library` (PNG de pontas e padrões), `px_swatch` (`.aco`/`.ase`) e `.apx` versão 5.
-- Editor: ferramentas `tool_{magnetic_lasso,quick_select,red_eye,magic_eraser}.c` no registro,
-  gancho `hover` opcional em `ToolOps` (caminho vivo do laço), bibliotecas de pontas e padrões
-  em `Editor` (`editor_library.c`), origem do pincel do histórico por serial do estado
-  (`Session.history_source`) e cópias silenciosas para recuperação (`editor_save_recovery`).
-- Ponte: ABI 7 (`bridge_library.c`, `qx_gradient_stops`, `qx_fill_pattern`, 95 floats em
+- Core: new modes of the same `px_paint` (history, background eraser, colour replacement,
+  pattern, symmetry and the sampled tip `PxBrush.tip`), `px_livewire` (edges and a minimum-cost
+  path), `px_redeye`, `px_select_grow_seeds` (quick selection), `px_erase_mask` (magic eraser)
+  and `PxGradient`/`PxFillSpec.pattern` in `px_fill`. The fill specification retains the
+  pattern (`px_fill_spec_copy`/`clear`): the layer stays valid if the library changes.
+- IO: `px_library` (PNGs of tips and patterns), `px_swatch` (`.aco`/`.ase`) and `.apx`
+  version 5.
+- Editor: the `tool_{magnetic_lasso,quick_select,red_eye,magic_eraser}.c` tools in the
+  registry, an optional `hover` hook in `ToolOps` (the lasso's live path), tip and pattern
+  libraries in `Editor` (`editor_library.c`), the history brush's source by state serial
+  (`Session.history_source`) and silent copies for recovery (`editor_save_recovery`).
+- Bridge: ABI 7 (`bridge_library.c`, `qx_gradient_stops`, `qx_fill_pattern`, 95 floats in
   `qx_fill_layer`, `qx_swatches_*`, `qx_save_recovery`/`qx_open_recovery`).
-- Interface: `ui/components/gradient_editor.py` (só edita a lista de paradas),
-  `ui/dialogs/gradient.py`, e os fluxos `ui/features/{libraries,gradients,brush_presets,
-  swatch_files,recovery}.py`. Arquivos do usuário ficam na pasta de dados (`biblioteca/`,
-  `recuperacao/`); janelas sem restauração (testes, capturas) não leem nem gravam nada
-  ([ficha 19](../specs/19-pinceis-selecao-e-bibliotecas.md)).
+- Interface: `ui/components/gradient_editor.py` (it only edits the list of stops),
+  `ui/dialogs/gradient.py`, and the `ui/features/{libraries,gradients,brush_presets,
+  swatch_files,recovery}.py` flows. The user's files live in the data folder (`biblioteca/`,
+  `recuperacao/`); windows with no restoration (tests, screenshots) neither read nor write
+  anything ([contract 19](../specs/19-pinceis-selecao-e-bibliotecas.md)).
 
-## Automação e linha de comando
+## Automation and the command line
 
-- `ui/automation/` (nível 2, ao lado dos componentes): `schema.py` confere parâmetros,
-  `session.py` é a sessão sobre um `Engine` sem janela, `commands/` o catálogo por família
-  (cada módulo tem `build(session)`), `protocol.py` os transportes `serve` (JSON por linha)
-  e `mcp` (JSON-RPC por stdio) e `cli.py` os subcomandos.
-  `ui/cli.py` (nível 6, como `ui/main.py`) é a entrada: `python -m ui.cli`, `alpha-pix-cli.cmd` / `./alpha-pix-cli.sh` nas
-  fontes e `alphapix-cli.exe` no pacote, gerado pelo mesmo `tools/alphapix.spec` que
-  `AlphaPix.exe` (duas entradas, uma pasta `_internal`).
-- A automação só traduz pedidos em chamadas da ABI; pixels continuam no C. Para fluxos de IA o
-  motor oferece `qx_place` (arquivo → camada), `qx_insert_rgba` (memória → camada),
-  `qx_selection_mask` e `qx_selection_set` (seleção ↔ máscara); ABI 9 com `qx_layers` e
-  `qx_view` ([ficha 21](../specs/21-varias-camadas-e-paineis.md)).
-- `serve` e `mcp` recebem pedidos de outro processo: leitura e gravação só nas pastas dadas ao
-  iniciar, pedido de até 1 MiB, lote de até 256 passos, prévia de até 2048 px; nada além das
-  respostas vai para a saída padrão ([ficha 20](../specs/20-automacao-e-linha-de-comando.md)).
-- Janela aberta: `ui/features/control.py` (nível 4) é um `QTcpServer` em 127.0.0.1, desligado por
-  padrão, com senha em arquivo da pasta do usuário (`paths.control_file()`); cada pedido roda na
-  thread da interface sobre o `Engine` da janela, por uma `AutomationSession(live=True)` que não
-  mexe na vista nem no encaixe do usuário. `ui/automation/bridge.py` é o cliente usado por
-  `alphapix-cli --bridge`; o protocolo é o do `serve` (`protocol.respond`).
+- `ui/automation/` (level 2, next to the components): `schema.py` validates parameters,
+  `session.py` is the session over a windowless `Engine`, `commands/` the catalogue by family
+  (each module has `build(session)`), `protocol.py` the `serve` (JSON per line) and `mcp`
+  (JSON-RPC over stdio) transports, and `cli.py` the subcommands. `ui/cli.py` (level 6, like
+  `ui/main.py`) is the entry point: `python -m ui.cli`, `alpha-pix-cli.cmd` /
+  `./alpha-pix-cli.sh` from the sources and `alphapix-cli.exe` in the package, generated by the
+  same `tools/alphapix.spec` as `AlphaPix.exe` (two entry points, one `_internal` folder).
+- Automation only translates requests into ABI calls; pixels stay in C. For AI flows the engine
+  offers `qx_place` (file → layer), `qx_insert_rgba` (memory → layer), `qx_selection_mask` and
+  `qx_selection_set` (selection ↔ mask); ABI 9 with `qx_layers` and `qx_view`
+  ([contract 21](../specs/21-varias-camadas-e-paineis.md)).
+- `serve` and `mcp` take requests from another process: reading and writing only in the folders
+  given at start-up, a request of up to 1 MiB, a batch of up to 256 steps, a preview of up to
+  2048 px; nothing but the responses goes to standard output
+  ([contract 20](../specs/20-automacao-e-linha-de-comando.md)).
+- With a window open: `ui/features/control.py` (level 4) is a `QTcpServer` on 127.0.0.1, off by
+  default, with a password in a file in the user's folder (`paths.control_file()`); each
+  request runs on the interface thread over the window's `Engine`, through an
+  `AutomationSession(live=True)` that touches neither the view nor the user's snapping.
+  `ui/automation/bridge.py` is the client used by `alphapix-cli --bridge`; the protocol is
+  `serve`'s (`protocol.respond`).
 
-## Fronteiras que não confiam na entrada
+## Boundaries that do not trust their input
 
-- **Arquivo de projeto**: tamanhos, dimensões (pelo cabeçalho do PNG, antes de
-  alocar), parâmetros de ajuste e hierarquia são conferidos; posições de camada são
-  trazidas para `PX_LAYER_OFFSET_LIMIT`, o mesmo limite de mover/transformar/inserir.
-  Um arquivo inválido falha inteiro, sem documento pela metade.
-- **Gravação**: o projeto vai para `<arquivo>.tmp` e substitui o destino numa
-  operação só (`px_write_file_atomic`); falha no meio preserva o arquivo anterior.
-- **ABI `qx_*`**: índices fora da faixa, ponteiros nulos e números não finitos são
-  ignorados; caminhos que não cabem em `Session.path` são recusados com mensagem.
-  `px_clampf`/`px_clamp01` devolvem o limite inferior para NaN.
-- **JSON de estado**: sempre UTF-8 válido (bytes inválidos viram U+FFFD) e sem
-  `nan`/`inf`; um nome estranho num arquivo não impede a interface de atualizar.
-- **Python**: `Engine.put_text_layer` confere o tamanho do buffer antes da chamada
-  (a ABI não recebe o tamanho); `layer_source` ilegível é tratado como camada comum.
+- **The project file**: sizes, dimensions (from the PNG header, before allocating), adjustment
+  parameters and the hierarchy are all checked; layer positions are brought into
+  `PX_LAYER_OFFSET_LIMIT`, the same bound as move/transform/insert. An invalid file fails
+  whole, with no half-built document.
+- **Writing**: the project goes to `<file>.tmp` and replaces the destination in a single
+  operation (`px_write_file_atomic`); a failure midway preserves the previous file.
+- **The `qx_*` ABI**: out-of-range indices, null pointers and non-finite numbers are ignored;
+  paths that do not fit in `Session.path` are refused with a message. `px_clampf`/`px_clamp01`
+  return the lower bound for NaN.
+- **The state JSON**: always valid UTF-8 (invalid bytes become U+FFFD) and free of `nan`/`inf`;
+  a strange name in a file does not stop the interface from updating.
+- **Python**: `Engine.put_text_layer` checks the buffer's size before the call (the ABI does not
+  receive the size); an unreadable `layer_source` is treated as an ordinary layer.
 
-No Windows e no Linux a janela não usa moldura do sistema: `ui/components/title_bar.py`
-reúne marca, menus, nome do documento e botões da janela numa faixa, e delega mover e
-redimensionar ao sistema (`startSystemMove`/`startSystemResize`). No Windows 11 o
-sistema desenha cantos arredondados e a borda; no Windows 10 a janela desenha 1 px.
+On Windows and Linux the window does not use the system frame: `ui/components/title_bar.py`
+gathers the brand, the menus, the document name and the window buttons into one strip, and
+delegates moving and resizing to the system (`startSystemMove`/`startSystemResize`). On
+Windows 11 the system draws the rounded corners and the border; on Windows 10 the window draws
+1 px.
 
-## Instalador
+## Installer
 
-`alpha-pix.cmd` (`./alpha-pix.sh` no Linux e no macOS) é o launcher de desenvolvimento: recompila o motor e roda as fontes, para
-nunca abrir um pacote velho. O usuário final recebe `AlphaPix-Setup-<versão>.exe`, gerado em
-`dist/` (ignorada pelo git) por `build-installer.cmd` → `tools/package-installer.ps1`: o pacote
-de `package-ui.ps1` vira `payload.zip` (na área externa) e vai dentro de
-um executável único do PyInstaller cuja janela é `ui/installer/wizard.py` (barra de título,
-tokens e tema grafite/branco do aplicativo; segue o tema do Windows e tem alternância).
+`alpha-pix.cmd` (`./alpha-pix.sh` on Linux and macOS) is the development launcher: it rebuilds
+the engine and runs from the sources, so you never open a stale package. The end user gets
+`AlphaPix-Setup-<version>.exe`, generated in `dist/` (ignored by git) by
+`build-installer.cmd` → `tools/package-installer.ps1`: the package from `package-ui.ps1` becomes
+`payload.zip` (in the external area) and goes inside a single PyInstaller executable whose
+window is `ui/installer/wizard.py` (the title bar, the tokens and the application's
+graphite/white theme; it follows the Windows theme and can be toggled).
 
-- Dois escopos, escolhidos na janela. **Todos os usuários** (padrão): `%ProgramFiles%\Alpha Pix`,
-  atalhos comuns (`%ProgramData%` e Área de trabalho pública) e registro em `HKLM`; exige
-  administrador. **Só para mim**: `%LOCALAPPDATA%\Programs\Alpha Pix` e `HKCU`, sem administrador.
-  Nos dois: menu Iniciar, área de trabalho, associação `.apx` (ProgID `AlphaPix.Projeto`) e
-  entrada em "Aplicativos instalados" (`...\Uninstall\AlphaPix`), tudo opcional.
-- O executável roda sem elevação (`asInvoker`). Quando a escolha exige administrador, a janela
-  abre de novo o instalador pelo UAC (`ShellExecute "runas"`) com as mesmas escolhas e `--auto`;
-  a cópia elevada começa direto pelo progresso e nunca pede elevação outra vez. Se o UAC for
-  recusado, a janela fica e explica. "Abrir o Alpha Pix agora" numa cópia elevada abre o
-  programa pelo Explorer, sem herdar o administrador.
-- Ao abrir, o instalador procura uma instalação existente (registro `HKLM`/`HKCU` e pastas
-  padrão): oferece **Atualizar** e **Desinstalar…**, e o escopo fica o da instalação encontrada.
-- `alphapix-install.json` lista o que foi instalado e o escopo. Atualizar remove só os arquivos
-  que a versão nova não traz; desinstalar remove só os listados, atalhos e chaves próprias do
-  escopo gravado (a associação só é desfeita se ainda aponta para o Alpha Pix). Arquivos do
-  usuário ficam.
-- Entradas do pacote são conferidas contra caminhos fora da pasta (zip-slip). O
-  desinstalador é uma cópia do instalador; como não pode apagar o próprio executável, na saída
-  do processo agenda um `cmd.exe` que tenta apagá-lo a cada segundo (até 60 s) e remove a pasta
-  se ficar vazia.
-- Linha de comando: `--silent`, `--target`, `--all-users`/`--just-me`, `--uninstall`, `--auto`,
-  `--no-start-menu`, `--no-desktop`, `--no-association`, `--no-system`, `--remove-preferences`.
-  Silencioso sem `--all-users` instala só para o usuário; com ele, precisa de um prompt elevado.
-  O executável não é assinado: o SmartScreen avisa na primeira execução até haver um
-  certificado de assinatura de código.
-- O script marca o `.exe` gerado com integridade Média (`icacls /setintegritylevel medium`).
-  Se a pasta do projeto tiver rótulo de integridade Baixo herdável (sandboxes de ferramentas
-  de agente fazem isso), o `.exe` herdaria o rótulo, rodaria em integridade baixa e o
-  PyInstaller falharia com "Could not create temporary directory!".
+- Two scopes, chosen in the window. **All users** (the default): `%ProgramFiles%\Alpha Pix`,
+  common shortcuts (`%ProgramData%` and the public Desktop) and registry entries in `HKLM`; it
+  requires an administrator. **Just for me**: `%LOCALAPPDATA%\Programs\Alpha Pix` and `HKCU`,
+  with no administrator. In both: the Start menu, the desktop, the `.apx` association (ProgID
+  `AlphaPix.Projeto`) and an entry under "Installed apps" (`...\Uninstall\AlphaPix`), all
+  optional.
+- The executable runs without elevation (`asInvoker`). When the choice requires an
+  administrator, the window reopens the installer through UAC (`ShellExecute "runas"`) with the
+  same choices and `--auto`; the elevated copy starts straight at the progress page and never
+  asks for elevation again. If UAC is refused, the window stays and explains. "Open Alpha Pix
+  now" in an elevated copy opens the application through Explorer, so it does not inherit the
+  administrator.
+- On opening, the installer looks for an existing installation (the `HKLM`/`HKCU` registry and
+  the default folders): it offers **Update** and **Uninstall…**, and the scope becomes the one
+  of the installation it found.
+- `alphapix-install.json` lists what was installed and the scope. Updating removes only the
+  files the new version does not bring; uninstalling removes only the listed ones, the
+  shortcuts and the keys belonging to the recorded scope (the association is undone only if it
+  still points at Alpha Pix). The user's files stay.
+- The package's entries are checked against paths outside the folder (zip-slip). The
+  uninstaller is a copy of the installer; since it cannot delete its own executable, on process
+  exit it schedules a `cmd.exe` that tries to delete it every second (for up to 60 s) and
+  removes the folder if it ends up empty.
+- Command line: `--silent`, `--target`, `--all-users`/`--just-me`, `--uninstall`, `--auto`,
+  `--no-start-menu`, `--no-desktop`, `--no-association`, `--no-system`,
+  `--remove-preferences`. Silent without `--all-users` installs for the user only; with it, it
+  needs an elevated prompt. The executable is not signed: SmartScreen warns on the first run
+  until there is a code-signing certificate.
+- The script marks the generated `.exe` with Medium integrity
+  (`icacls /setintegritylevel medium`). If the project folder carries an inheritable Low
+  integrity label (agent-tool sandboxes do this), the `.exe` would inherit the label, run at low
+  integrity and PyInstaller would fail with "Could not create temporary directory!".
 
-## Fontes e produtos gerados
+## Sources and generated products
 
-A árvore do projeto mantém fontes, assets vetoriais, testes, ferramentas,
-especificações e licenças. Ambiente Python, build, pacote desktop, ICO/PNG gerados
-e capturas ficam na área externa por workspace em `%LOCALAPPDATA%/AlphaPix/workspaces/`.
-`ALPHAPIX_WORK_DIR` permite definir outra área de trabalho para testes/builds isolados.
-Fora do pacote, cada processo carrega uma cópia própria de `alphapix_native.dll` em
-`runtime/` (`ui/native.py`): uma janela aberta ou um teste parado não impede
-recompilar o motor. As cópias de processos encerrados são apagadas na abertura seguinte.
+The project tree keeps sources, vector assets, tests, tools, specifications and licences. The
+Python environment, the build, the desktop package, the generated ICO/PNG files and the
+screenshots live in the external per-workspace area under
+`%LOCALAPPDATA%/AlphaPix/workspaces/`. `ALPHAPIX_WORK_DIR` allows setting another work area for
+isolated tests and builds. Outside the package, each process loads its own copy of
+`alphapix_native.dll` in `runtime/` (`ui/native.py`): an open window or a stopped test does not
+prevent rebuilding the engine. The copies of finished processes are deleted on the next start.
 
-`knowledge-base` é preservada como material de pesquisa e não é uma dependência
-de importação, compilação, execução ou testes. Não é copiada para o pacote.
+`knowledge-base` is kept as research material and is not a dependency for importing, building,
+running or testing. It is not copied into the package.
 
-## Referências e limites
+## References and limits
 
-A separação de documento/operações/motor/UI é compatível com a arquitetura pública
-do [PhotoCraft](https://github.com/storytold/photocraft/blob/main/docs/architecture.md).
-As decisões visuais seguem convenções correntes de espaço de trabalho de editores
-de imagem e a hierarquia tonal dos temas [Dark Modern](https://github.com/microsoft/vscode/blob/main/extensions/theme-defaults/themes/dark_modern.json)
-e [Light Modern](https://github.com/microsoft/vscode/blob/main/extensions/theme-defaults/themes/light_modern.json)
-do VS Code, com marca, tokens e implementação próprios.
+The separation of document/operations/engine/UI is compatible with the public architecture of
+[PhotoCraft](https://github.com/storytold/photocraft/blob/main/docs/architecture.md). The
+visual decisions follow current workspace conventions among image editors and the tonal
+hierarchy of VS Code's
+[Dark Modern](https://github.com/microsoft/vscode/blob/main/extensions/theme-defaults/themes/dark_modern.json)
+and
+[Light Modern](https://github.com/microsoft/vscode/blob/main/extensions/theme-defaults/themes/light_modern.json)
+themes, with its own brand, tokens and implementation.
 
-As notas de pesquisa em `docs/research/` (fora do controle de versão) registram a
-evidência de análise estática, as fontes públicas e os recortes funcionais.
-Inspeção de recursos PE não prova o comportamento de um comando nem equivalência
-com um produto comercial. Não há promessa de paridade integral ou benchmark
-comparativo de desempenho.
+The research notes in `docs/research/` (outside version control) record the static-analysis
+evidence, the public sources and the functional scope. Inspecting PE resources proves neither
+the behaviour of a command nor equivalence with a commercial product. There is no promise of
+full parity or of a comparative performance benchmark.

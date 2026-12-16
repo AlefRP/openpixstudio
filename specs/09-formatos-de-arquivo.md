@@ -145,7 +145,7 @@ ICC embutido (PNG, JPEG, TIFF, PSD) é convertido para sRGB na abertura
 | Pixar | `.pxr` | próprio | 8/16 bits, tiles e RLE por pacotes |
 | Cineon, DPX | `.cin` `.dpx` | próprio | 10/16 bits, big/little-endian, orientação |
 | TIFF | `.tif` `.tiff` | próprio | 8/16 bits, RGB/RGBA/cinza, PackBits/LZW/Deflate |
-| PSD, PSB | `.psd` `.psb` | próprio | camadas, grupos e máscaras ([ficha 28](28-photoshop-psd.md)) |
+| PSD, PSB | `.psd` `.psb` | próprio | camadas, grupos e máscaras ([ficha 28](28-psd-em-camadas.md)) |
 | PCX | `.pcx` | próprio | 1/2/4/8 bits indexados, planar e 24 bits |
 | WBMP | `.wbmp` | próprio | 1 bit, tipo 0 |
 | PNM, PAM, PFM | `.pbm` `.pgm` `.ppm` `.pnm` `.pam` `.pfm` | próprio | P1–P7, PF e Pf |
@@ -450,7 +450,7 @@ Gravação **[A]**:
 | BMP | RGBA de 32 bits |
 | TGA | RGBA, compressão RLE |
 | TIFF | RGBA de 8 bits, sem compressão (ver acima) |
-| PSD | camadas, grupos e máscaras, RGB de 8 bits em RLE, mais a composta ([ficha 28](28-photoshop-psd.md)) |
+| PSD | camadas, grupos e máscaras, RGB de 8 bits em RLE, mais a composta ([ficha 28](28-psd-em-camadas.md)) |
 | PCX | 24 bits RGB, versão 5, RLE (ver acima) |
 | WBMP | 1 bit, tipo 0, limiar de luminância (ver acima) |
 | PNM/PAM/PFM | P4/P5/P6/P7/PF conforme a extensão; no máximo 3 canais |
@@ -472,7 +472,7 @@ aceitar nomes com acentos.
 ## PSD em camadas
 
 Leitura e gravação próprias desde a 0.17, a partir da especificação pública do formato
-**[P]**: ver [ficha 28](28-photoshop-psd.md).
+**[P]**: ver [ficha 28](28-psd-em-camadas.md).
 
 ## Fontes de análise para formatos de terceiros **[E]**
 
