@@ -15,14 +15,17 @@ A versão mais recente está no GitHub. Escolha o pacote do seu sistema:
 
 <div class="op-install-downloads">
   <a class="op-install-download" data-release-download="windows" href="https://github.com/AlefRP/openpixstudio/releases/latest">
+    <span class="op-install-download__badge">Recomendado para você</span>
     <span class="op-install-download__os">Windows</span>
     <span class="op-install-download__file">Instalador · .exe</span>
   </a>
   <a class="op-install-download" data-release-download="macos" href="https://github.com/AlefRP/openpixstudio/releases/latest">
+    <span class="op-install-download__badge">Recomendado para você</span>
     <span class="op-install-download__os">macOS</span>
     <span class="op-install-download__file">Imagem de disco · .dmg</span>
   </a>
   <a class="op-install-download" data-release-download="linux" href="https://github.com/AlefRP/openpixstudio/releases/latest">
+    <span class="op-install-download__badge">Recomendado para você</span>
     <span class="op-install-download__os">Linux</span>
     <span class="op-install-download__file">Pacote · .tar.gz</span>
   </a>
@@ -34,13 +37,20 @@ pacotes](#pacotes) abaixo explica o que há em cada arquivo.
 
 ## Pacotes
 
-Cada sistema sai no formato dele, gerado das mesmas fontes. O executável precisa permanecer
-junto da sua pasta `_internal` (com Python e Qt).
+Cada sistema sai no formato dele, gerado das mesmas fontes.
+
+!!! warning "O executável precisa ficar junto da pasta `_internal`"
+
+    É nela que estão o Python e o Qt. Mova um sem o outro e o programa não abre.
+
+| Sistema | O que você recebe | Arquivo |
+| --- | --- | --- |
+| Windows | Assistente de instalação | `OpenPixStudio-Setup-<versão>.exe` |
+| Windows | `OpenPixStudio.exe` e `_internal`, portátil | `.zip` |
+| macOS | O aplicativo numa imagem de disco | `.dmg` |
+| Linux | Executável, `_internal` e um script de instalação | `.tar.gz` |
 
 ### Windows { #windows }
-
-`OpenPixStudio.exe` e a pasta `_internal`, num `.zip`, mais o assistente de instalação:
-`OpenPixStudio-Setup-<versão>.exe`.
 
 O assistente instala para todos os usuários (`C:\Program Files\OpenPix Studio`, com permissão de
 administrador) ou só para você (`%LOCALAPPDATA%\Programs\OpenPix Studio`, sem administrador). Cria

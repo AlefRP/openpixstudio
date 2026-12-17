@@ -50,7 +50,11 @@
   {% set op_lang = config.theme.language[:2] %}
   {% set ui = config.extra.op_ui[op_lang] %}
   {% set op_docs_prefix = '' if op_lang == 'en' else op_lang ~ '/' %}
-  <div class="md-content op-content" data-md-component="content">
+  {# O nome do arquivo sem o sufixo de idioma: install.pt.md e install.md são
+     a mesma página. O CSS usa isto para dar à página aberta o ícone dela na
+     navegação, já que o Material aponta o link da página atual para "./". #}
+  {% set op_page = page.file.src_uri.split('/')[-1].split('.')[0] if page and page.file else '' %}
+  <div class="md-content op-content" data-op-page="{{ op_page }}" data-md-component="content">
     {% if op_is_home %}
       <article class="md-content__inner md-typeset op-home-article">
         {% include "partials/content.html" %}
@@ -66,6 +70,12 @@
         {% endif %}
 
         {% include "partials/content.html" %}
+
+        {# O Material põe um lápis solto ao lado do título; aqui a mesma ação
+           vem escrita, no pé da página, onde quem acabou de ler a encontra. #}
+        {% if page and not op_is_home and page.edit_url %}
+          <p class="op-edit"><a href="{{ page.edit_url }}">{{ ui.edit_page }}</a></p>
+        {% endif %}
 
         {% if page and not op_is_home %}
           {% if page.previous_page or page.next_page %}

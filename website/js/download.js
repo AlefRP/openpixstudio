@@ -46,6 +46,16 @@
         card.classList.add("op-card--current");
       }
     });
+    // Na página de instalação, o sistema detectado vira o cartão em destaque e
+    // os outros dois encolhem. Sem JavaScript os três ficam iguais, que é o
+    // estado honesto: nada foi detectado.
+    each(".op-install-download[data-release-download]", function (card) {
+      if (card.getAttribute("data-release-download") === os) {
+        card.classList.add("op-install-download--mine");
+        var group = card.parentNode;
+        if (group) group.classList.add("op-install-downloads--picked");
+      }
+    });
   }
 
   function findAsset(assets, patterns) {

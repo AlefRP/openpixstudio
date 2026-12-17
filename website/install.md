@@ -15,14 +15,17 @@ The latest release is on GitHub. Pick the build for your system:
 
 <div class="op-install-downloads">
   <a class="op-install-download" data-release-download="windows" href="https://github.com/AlefRP/openpixstudio/releases/latest">
+    <span class="op-install-download__badge">Recommended for you</span>
     <span class="op-install-download__os">Windows</span>
     <span class="op-install-download__file">Installer · .exe</span>
   </a>
   <a class="op-install-download" data-release-download="macos" href="https://github.com/AlefRP/openpixstudio/releases/latest">
+    <span class="op-install-download__badge">Recommended for you</span>
     <span class="op-install-download__os">macOS</span>
     <span class="op-install-download__file">Disk image · .dmg</span>
   </a>
   <a class="op-install-download" data-release-download="linux" href="https://github.com/AlefRP/openpixstudio/releases/latest">
+    <span class="op-install-download__badge">Recommended for you</span>
     <span class="op-install-download__os">Linux</span>
     <span class="op-install-download__file">Package · .tar.gz</span>
   </a>
@@ -34,13 +37,21 @@ explains what each file contains.
 
 ## Packages
 
-Every system gets its own format, built from the same sources. The executable has to stay next
-to its `_internal` folder (Python and Qt).
+Every system gets its own format, built from the same sources.
+
+!!! warning "Keep the executable next to its `_internal` folder"
+
+    That folder holds Python and Qt. Move one without the other and the application will not
+    start.
+
+| System | What you get | File |
+| --- | --- | --- |
+| Windows | Installation wizard | `OpenPixStudio-Setup-<version>.exe` |
+| Windows | `OpenPixStudio.exe` and `_internal`, portable | `.zip` |
+| macOS | The application in a disk image | `.dmg` |
+| Linux | Executable, `_internal` and an install script | `.tar.gz` |
 
 ### Windows { #windows }
-
-`OpenPixStudio.exe` and its `_internal` folder, as a `.zip`, plus an installation wizard:
-`OpenPixStudio-Setup-<version>.exe`.
 
 The installer writes to `C:\Program Files\OpenPix Studio` for every user (it asks for
 administrator rights) or to `%LOCALAPPDATA%\Programs\OpenPix Studio` for you alone (no

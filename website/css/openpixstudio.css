@@ -70,6 +70,12 @@
   --op-pre-bg: #0c0f16;
   --op-pre-text: #e3e5ee;
   --op-pre-edge: transparent;
+  --op-warn: #8a5300;
+  --op-warn-soft: rgba(214, 138, 0, 0.10);
+  --op-warn-line: rgba(214, 138, 0, 0.40);
+  --op-danger: #a3231f;
+  --op-danger-soft: rgba(190, 40, 35, 0.09);
+  --op-danger-line: rgba(190, 40, 35, 0.38);
   --op-ok: #138a5a;
 
   --md-primary-fg-color: var(--op-surface);
@@ -124,6 +130,12 @@
   --op-pre-bg: #12161f;
   --op-pre-text: #e3e5ee;
   --op-pre-edge: #262c3e;
+  --op-warn: #e3a850;
+  --op-warn-soft: rgba(227, 168, 80, 0.13);
+  --op-warn-line: rgba(227, 168, 80, 0.34);
+  --op-danger: #f08a84;
+  --op-danger-soft: rgba(240, 138, 132, 0.12);
+  --op-danger-line: rgba(240, 138, 132, 0.32);
   --op-ok: #3ddc97;
 
   --md-primary-fg-color: var(--op-surface);
@@ -616,12 +628,57 @@ body {
   list-style: none;
 }
 
-.md-sidebar--primary .md-nav__item--nested > .md-nav__link {
+/* Uma página que carrega o próprio sumário sai do Material com um <label> e
+   um <a> dizendo o mesmo: sem isto, o nome dela aparece duas vezes. O rótulo
+   de uma seção, esse sim, é o único texto que ela tem. */
+.md-sidebar--primary .md-nav__item:not(.md-nav__item--section) > label.md-nav__link,
+.md-sidebar--primary .md-nav--secondary .md-nav__item--nested > .md-nav__link {
+  display: none !important;
+}
+
+/* O Material guarda um nível aninhado fora de vista até alguém abri-lo. Uma
+   seção da navegação não abre: ela está sempre aberta. */
+.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--section > .md-nav {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+/* Cabeçalho de seção: rotula o grupo sem concorrer com os itens dele. */
+.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--section > .md-nav__link {
+  display: block;
+  margin: 22px 0 6px;
+  padding: 0 12px;
+  color: var(--op-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 14px;
+  text-transform: uppercase;
+  cursor: default;
+}
+
+.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--section:first-child > .md-nav__link {
+  margin-top: 0;
+}
+
+.md-sidebar--primary .md-nav__item--section > .md-nav__link .md-nav__icon,
+.md-sidebar--primary .md-nav__item--section > .md-nav__link::before {
   display: none;
 }
 
-.md-sidebar--primary .md-nav__item > label.md-nav__link {
-  display: none !important;
+.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--section > .md-nav {
+  margin: 0;
+}
+
+/* Com as seções rotulando os grupos, um título para a coluna inteira repete. */
+.op-sidebar-title {
+  display: none;
 }
 
 .md-sidebar--primary .md-nav__item > .md-nav__link {
@@ -660,14 +717,31 @@ body {
   align-items: center;
 }
 
-.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > .md-nav__link::before {
+.md-sidebar--primary {
+  --op-nav-home: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 11 9-8 9 8'/%3E%3Cpath d='M5 10v10h14V10M9 20v-6h6v6'/%3E%3C/svg%3E");
+  --op-nav-install: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m0 0 4-4m-4 4-4-4M4 19h16'/%3E%3C/svg%3E");
+  --op-nav-guide: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6c-2 0-3 1-3 3v1c0 1.5-1 2.5-2 3 1 .5 2 1.5 2 3v1c0 2 1 3 3 3M12 6c2 0 3 1 3 3v1c0 1.5 1 2.5 2 3-1 .5-2 1.5-2 3v1c0 2-1 3-3 3'/%3E%3C/svg%3E");
+  --op-nav-cli: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 7 5 5-5 5M12 17h7'/%3E%3C/svg%3E");
+  --op-nav-formats: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6'/%3E%3C/svg%3E");
+  --op-nav-contributing: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='5' r='2'/%3E%3Ccircle cx='6' cy='19' r='2'/%3E%3Ccircle cx='18' cy='7' r='2'/%3E%3Cpath d='M6 7v10M18 9c0 4-12 2-12 8'/%3E%3C/svg%3E");
+}
+
+/* A caixa do ícone não traz `content`: quem o define é a regra de cada página,
+   logo uma página sem ícone mapeado não ganha um quadrado sólido no lugar. */
+.md-sidebar--primary .md-nav--primary a.md-nav__link[href$="install/"]::before,
+.md-sidebar--primary .md-nav--primary a.md-nav__link[href$="user-guide/"]::before,
+.md-sidebar--primary .md-nav--primary a.md-nav__link[href$="cli/"]::before,
+.md-sidebar--primary .md-nav--primary a.md-nav__link[href$="formats/"]::before,
+.md-sidebar--primary .md-nav--primary a.md-nav__link[href$="contributing/"]::before,
+.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item:first-child > a.md-nav__link::before,
+.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > a.md-nav__link--active::before,
+.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--section > .md-nav > .md-nav__list > .md-nav__item > a.md-nav__link--active::before {
   display: inline-block;
   flex: none;
   width: 18px;
   height: 18px;
   margin-right: 2px;
   background-color: currentColor;
-  content: "";
   -webkit-mask-position: center;
   mask-position: center;
   -webkit-mask-repeat: no-repeat;
@@ -676,34 +750,56 @@ body {
   mask-size: 18px 18px;
 }
 
-.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item:nth-child(1) > .md-nav__link::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 11 9-8 9 8'/%3E%3Cpath d='M5 10v10h14V10M9 20v-6h6v6'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3 11 9-8 9 8'/%3E%3Cpath d='M5 10v10h14V10M9 20v-6h6v6'/%3E%3C/svg%3E");
+.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item:first-child > a.md-nav__link::before
+{
+  content: "";
+  -webkit-mask-image: var(--op-nav-home);
+  mask-image: var(--op-nav-home);
 }
 
-.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item:nth-child(2) > .md-nav__link::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m0 0 4-4m-4 4-4-4M4 19h16'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3v12m0 0 4-4m-4 4-4-4M4 19h16'/%3E%3C/svg%3E");
+.md-sidebar--primary .md-nav--primary a.md-nav__link[href$="install/"]::before,
+.md-main__inner:has(.op-content[data-op-page="install"]) .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > a.md-nav__link--active::before,
+.md-main__inner:has(.op-content[data-op-page="install"]) .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--section > .md-nav > .md-nav__list > .md-nav__item > a.md-nav__link--active::before
+{
+  content: "";
+  -webkit-mask-image: var(--op-nav-install);
+  mask-image: var(--op-nav-install);
 }
 
-.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item:nth-child(3) > .md-nav__link::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6c-2 0-3 1-3 3v1c0 1.5-1 2.5-2 3 1 .5 2 1.5 2 3v1c0 2 1 3 3 3M12 6c2 0 3 1 3 3v1c0 1.5 1 2.5 2 3-1 .5-2 1.5-2 3v1c0 2-1 3-3 3'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6c-2 0-3 1-3 3v1c0 1.5-1 2.5-2 3 1 .5 2 1.5 2 3v1c0 2 1 3 3 3M12 6c2 0 3 1 3 3v1c0 1.5 1 2.5 2 3-1 .5-2 1.5-2 3v1c0 2-1 3-3 3'/%3E%3C/svg%3E");
+.md-sidebar--primary .md-nav--primary a.md-nav__link[href$="user-guide/"]::before,
+.md-main__inner:has(.op-content[data-op-page="user-guide"]) .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > a.md-nav__link--active::before,
+.md-main__inner:has(.op-content[data-op-page="user-guide"]) .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--section > .md-nav > .md-nav__list > .md-nav__item > a.md-nav__link--active::before
+{
+  content: "";
+  -webkit-mask-image: var(--op-nav-guide);
+  mask-image: var(--op-nav-guide);
 }
 
-.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item:nth-child(4) > .md-nav__link::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 7 5 5-5 5M12 17h7'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 7 5 5-5 5M12 17h7'/%3E%3C/svg%3E");
+.md-sidebar--primary .md-nav--primary a.md-nav__link[href$="cli/"]::before,
+.md-main__inner:has(.op-content[data-op-page="cli"]) .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > a.md-nav__link--active::before,
+.md-main__inner:has(.op-content[data-op-page="cli"]) .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--section > .md-nav > .md-nav__list > .md-nav__item > a.md-nav__link--active::before
+{
+  content: "";
+  -webkit-mask-image: var(--op-nav-cli);
+  mask-image: var(--op-nav-cli);
 }
 
-.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item:nth-child(5) > .md-nav__link::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6'/%3E%3C/svg%3E");
+.md-sidebar--primary .md-nav--primary a.md-nav__link[href$="formats/"]::before,
+.md-main__inner:has(.op-content[data-op-page="formats"]) .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > a.md-nav__link--active::before,
+.md-main__inner:has(.op-content[data-op-page="formats"]) .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--section > .md-nav > .md-nav__list > .md-nav__item > a.md-nav__link--active::before
+{
+  content: "";
+  -webkit-mask-image: var(--op-nav-formats);
+  mask-image: var(--op-nav-formats);
 }
 
-.md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item:nth-child(6) > .md-nav__link::before {
-  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='5' r='2'/%3E%3Ccircle cx='6' cy='19' r='2'/%3E%3Ccircle cx='18' cy='7' r='2'/%3E%3Cpath d='M6 7v10M18 9c0 4-12 2-12 8'/%3E%3C/svg%3E");
-  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='5' r='2'/%3E%3Ccircle cx='6' cy='19' r='2'/%3E%3Ccircle cx='18' cy='7' r='2'/%3E%3Cpath d='M6 7v10M18 9c0 4-12 2-12 8'/%3E%3C/svg%3E");
+.md-sidebar--primary .md-nav--primary a.md-nav__link[href$="contributing/"]::before,
+.md-main__inner:has(.op-content[data-op-page="contributing"]) .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item > a.md-nav__link--active::before,
+.md-main__inner:has(.op-content[data-op-page="contributing"]) .md-sidebar--primary .md-nav--primary > .md-nav__list > .md-nav__item--section > .md-nav > .md-nav__list > .md-nav__item > a.md-nav__link--active::before
+{
+  content: "";
+  -webkit-mask-image: var(--op-nav-contributing);
+  mask-image: var(--op-nav-contributing);
 }
 
 /* O sumário da página ativa aparece indentado na própria navegação, como no desenho. */
@@ -1342,6 +1438,93 @@ body {
 .md-content .md-typeset .admonition > :last-child,
 .md-content .md-typeset details > :last-child {
   margin-bottom: 0;
+}
+
+/* Um aviso que parece uma nota não avisa nada. A marca fica para nota e dica;
+   atenção e perigo têm cor e ícone próprios, que é o que eles comunicam. */
+.md-content .md-typeset .admonition.warning,
+.md-content .md-typeset .admonition.caution,
+.md-content .md-typeset .admonition.attention,
+.md-content .md-typeset details.warning {
+  border-color: var(--op-warn-line);
+  background: var(--op-warn-soft);
+}
+
+.md-content .md-typeset .warning > .admonition-title::before,
+.md-content .md-typeset .caution > .admonition-title::before,
+.md-content .md-typeset .attention > .admonition-title::before,
+.md-content .md-typeset .warning > summary::before {
+  background: var(--op-warn);
+  -webkit-mask-image: var(--md-admonition-icon--warning);
+  mask-image: var(--md-admonition-icon--warning);
+}
+
+.md-content .md-typeset .admonition.danger,
+.md-content .md-typeset .admonition.failure,
+.md-content .md-typeset .admonition.bug,
+.md-content .md-typeset details.danger {
+  border-color: var(--op-danger-line);
+  background: var(--op-danger-soft);
+}
+
+.md-content .md-typeset .danger > .admonition-title::before,
+.md-content .md-typeset .failure > .admonition-title::before,
+.md-content .md-typeset .bug > .admonition-title::before,
+.md-content .md-typeset .danger > summary::before {
+  background: var(--op-danger);
+  -webkit-mask-image: var(--md-admonition-icon--danger);
+  mask-image: var(--md-admonition-icon--danger);
+}
+
+.md-content .md-typeset .tip > .admonition-title::before,
+.md-content .md-typeset .success > .admonition-title::before,
+.md-content .md-typeset .hint > .admonition-title::before {
+  background: var(--op-ok);
+  -webkit-mask-image: var(--md-admonition-icon--tip);
+  mask-image: var(--md-admonition-icon--tip);
+}
+
+/* O botão de editar do Material fica solto junto ao título; o modelo o escreve
+   por extenso no pé da página. */
+.md-content__button {
+  display: none;
+}
+
+.md-typeset .op-edit {
+  margin: 40px 0 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--op-line);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.md-typeset .op-edit a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--op-muted);
+  text-decoration: none;
+}
+
+.md-typeset .op-edit a:hover {
+  color: var(--op-strong);
+}
+
+.md-typeset .op-edit a::before {
+  width: 15px;
+  height: 15px;
+  background-color: currentColor;
+  content: "";
+  -webkit-mask-image: var(--op-icon-edit);
+  mask-image: var(--op-icon-edit);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+:root {
+  --op-icon-edit: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3C/svg%3E");
 }
 
 /* Navegação anterior/próxima e créditos ficam dentro do artigo, como na prancha. */
@@ -3148,6 +3331,61 @@ body:has(.op-home),
   font-family: var(--op-mono);
   font-size: 0.66rem;
   line-height: 1.4;
+}
+
+/* Três cartões iguais fazem o leitor escolher; o sistema dele já foi
+   detectado, então ele vira o primeiro e os outros dois encolhem. Sem
+   JavaScript nada disso vale e os três continuam iguais, que é o estado
+   honesto: nada foi detectado. */
+.op-install-download__badge {
+  display: none;
+  color: var(--op-primary);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.md-typeset .op-install-downloads--picked {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.md-typeset .op-install-downloads--picked a.op-install-download--mine {
+  position: relative;
+  grid-column: 1 / -1;
+  padding: 20px 56px 20px 22px;
+  border-color: var(--op-accent-line);
+  background: var(--op-accent-soft);
+}
+
+.op-install-download--mine .op-install-download__badge {
+  display: block;
+}
+
+.op-install-download--mine .op-install-download__os {
+  font-size: 1.2rem;
+}
+
+.md-typeset .op-install-downloads--picked a.op-install-download--mine::after {
+  position: absolute;
+  top: 50%;
+  right: 22px;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  background-color: var(--op-primary);
+  content: "";
+  -webkit-mask-image: var(--op-icon-download);
+  mask-image: var(--op-icon-download);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+}
+
+:root {
+  --op-icon-download: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v11M7 10l5 5 5-5M5 20h14'/%3E%3C/svg%3E");
 }
 
 @media (max-width: 699px) {
