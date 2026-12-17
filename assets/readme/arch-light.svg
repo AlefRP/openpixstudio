@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1142 244" width="1142" height="244" role="img" aria-label="Camadas do OpenPix Studio: cada módulo só depende dos que estão abaixo dele">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1142 244" width="1142" height="244" role="img" aria-label="OpenPix Studio layers: each module depends only on the ones below it">
 <rect width="1142" height="244" rx="14" fill="#f4f4f5"/>
-<text x="32" y="42" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" font-weight="600" fill="#5f5f66" letter-spacing="1.2">MOTOR C11</text>
+<text x="32" y="42" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" font-weight="600" fill="#5f5f66" letter-spacing="1.2">C11 ENGINE</text>
 <rect x="32" y="56" width="54" height="34" rx="8" fill="#ffffff" stroke="#d4d4d8"/>
 <text x="59" y="78" text-anchor="middle" font-family="ui-monospace,'Cascadia Code',Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="500" fill="#18181b">core</text>
 <path d="M94 73 h18" stroke="#d4d4d8" stroke-width="1.5" fill="none"/>
@@ -16,7 +16,7 @@
 <rect x="296" y="56" width="68" height="34" rx="8" fill="#ffffff" stroke="#d4d4d8"/>
 <text x="330" y="78" text-anchor="middle" font-family="ui-monospace,'Cascadia Code',Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="500" fill="#6246ea">bridge</text>
 <path d="M32 116 H1110" stroke="#e4e4e7" stroke-width="1"/>
-<text x="32" y="148" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" font-weight="600" fill="#5f5f66" letter-spacing="1.2">INTERFACE QT 6 — ui/</text>
+<text x="32" y="148" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="11" font-weight="600" fill="#5f5f66" letter-spacing="1.2">QT 6 INTERFACE — ui/</text>
 <rect x="32" y="162" width="125" height="34" rx="8" fill="#ffffff" stroke="#d4d4d8"/>
 <text x="94" y="184" text-anchor="middle" font-family="ui-monospace,'Cascadia Code',Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="500" fill="#18181b">paths · themes</text>
 <path d="M165 179 h18" stroke="#d4d4d8" stroke-width="1.5" fill="none"/>
@@ -43,5 +43,5 @@
 <path d="M958 175 l5 4 -5 4" stroke="#d4d4d8" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="971" y="162" width="139" height="34" rx="8" fill="#ffffff" stroke="#d4d4d8"/>
 <text x="1040" y="184" text-anchor="middle" font-family="ui-monospace,'Cascadia Code',Consolas,'Liberation Mono',monospace" font-size="12.5" font-weight="500" fill="#18181b">main · installer</text>
-<text x="32" y="218" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12.5" fill="#5f5f66">A seta aponta quem depende de quem: nada sobe de camada, e tools/check_architecture.py reprova se subir.</text>
+<text x="32" y="218" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12.5" fill="#5f5f66">The arrow shows what depends on what: nothing moves up a layer, and tools/check_architecture.py fails if it does.</text>
 </svg>

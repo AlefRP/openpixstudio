@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-label="OpenPix Studio — editor de imagens com motor C11 e interface Qt 6">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-label="OpenPix Studio — image editor with a C11 engine and a Qt 6 interface">
 <defs><clipPath id="clipCanvas"><rect x="856" y="46" width="280" height="168" rx="10"/></clipPath></defs>
 <rect width="1200" height="260" rx="16" fill="#f4f4f5"/>
 <rect x="0.5" y="0.5" width="1199" height="259" rx="15.5" fill="none" stroke="#e4e4e7"/>
@@ -192,10 +192,10 @@
 <rect x="1041" y="190" width="7" height="7" rx="3" fill="#6246ea" opacity="0.16" clip-path="url(#clipCanvas)"/>
 <g transform="translate(64,56)"><rect width="64" height="64" rx="16" fill="#7c5cff"/><g fill="#ffffff"><rect x="14" y="14" width="10" height="10" rx="2"/><rect x="27" y="14" width="10" height="10" rx="2"/><rect x="14" y="27" width="10" height="10" rx="2"/><rect x="40" y="27" width="10" height="10" rx="2"/><rect x="14" y="40" width="10" height="10" rx="2"/><rect x="27" y="40" width="10" height="10" rx="2"/><rect x="40" y="40" width="10" height="10" rx="2"/></g><rect x="40" y="14" width="2.6" height="10" rx="1" fill="#ff5c7a"/><rect x="43.7" y="14" width="2.6" height="10" rx="1" fill="#3ddc97"/><rect x="47.4" y="14" width="2.6" height="10" rx="1" fill="#4ea8ff"/></g>
 <text x="144" y="98" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="40" font-weight="650" fill="#18181b" letter-spacing="-0.8">OpenPix Studio</text>
-<text x="145" y="128" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#5f5f66">Editor de imagens com motor C11 e interface Qt 6</text>
+<text x="145" y="128" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="16" fill="#5f5f66">Image editor with a C11 engine and a Qt 6 interface</text>
 <rect x="145" y="166" width="94" height="28" rx="7" fill="#ffffff" stroke="#d4d4d8"/>
 <text x="157" y="185" font-family="ui-monospace,'Cascadia Code',Consolas,'Liberation Mono',monospace" font-size="12" font-weight="600" fill="#18181b">C11</text>
-<text x="188" y="185" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#5f5f66">motor</text>
+<text x="188" y="185" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#5f5f66">engine</text>
 <rect x="249" y="166" width="116" height="28" rx="7" fill="#ffffff" stroke="#d4d4d8"/>
 <text x="261" y="185" font-family="ui-monospace,'Cascadia Code',Consolas,'Liberation Mono',monospace" font-size="12" font-weight="600" fill="#18181b">Qt 6</text>
 <text x="300" y="185" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#5f5f66">PySide6</text>
@@ -204,5 +204,5 @@
 <text x="451" y="185" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#5f5f66">x64</text>
 <rect x="498" y="166" width="126" height="28" rx="7" fill="#ffffff" stroke="#d4d4d8"/>
 <text x="510" y="185" font-family="ui-monospace,'Cascadia Code',Consolas,'Liberation Mono',monospace" font-size="12" font-weight="600" fill="#18181b">0.1.0</text>
-<text x="566" y="185" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#5f5f66">versão</text>
+<text x="566" y="185" font-family="ui-sans-serif,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif" font-size="12" fill="#5f5f66">version</text>
 </svg>
