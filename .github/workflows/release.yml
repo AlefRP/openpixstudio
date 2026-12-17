@@ -99,13 +99,22 @@ jobs:
       - name: Caminhos da area externa
         run: python -B tools/openpixstudio.py paths --format env >> "$GITHUB_ENV"
 
+      # O upload exige que tudo caia sob uma raiz comum, e no Windows o pacote sai
+      # na area externa (C:) enquanto o assistente sai em dist\ dentro da arvore
+      # (D:). Reunir os dois aqui e o que torna a raiz unica.
+      - name: Reunir os arquivos
+        run: |
+          set -euo pipefail
+          mkdir -p saida
+          cp "$(cygpath -u "$OPENPIXSTUDIO_ARTIFACTS_DIR")"/OpenPixStudio-*.zip saida/
+          cp dist/OpenPixStudio-Setup-*.exe saida/
+          ls -l saida
+
       - uses: actions/upload-artifact@v4
         with:
           name: release-windows
           if-no-files-found: error
-          path: |
-            ${{ env.OPENPIXSTUDIO_ARTIFACTS_DIR }}/OpenPixStudio-*.zip
-            dist/OpenPixStudio-Setup-*.exe
+          path: saida/
 
   unix:
     needs: versao
