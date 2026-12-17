@@ -5,6 +5,34 @@ description: >-
 
 # Guia de uso
 
+O OpenPix Studio abre uma foto, um PSD com camadas ou uma tela em branco, e guarda o que você
+faz como camadas, máscaras e passos de histórico que dá para percorrer de volta. Esta página
+passa pela janela, pelas ferramentas e pelas operações, e termina com algumas tarefas
+completas.
+
+<figure class="op-figure" markdown>
+<img class="op-figure__dark" src="../img/app-dark.png" width="1200" height="750" alt="O espaço de trabalho do OpenPix Studio: ferramentas à esquerda, opções da ferramenta sob a barra de título, o documento no meio e o painel Studio à direita." loading="lazy">
+<img class="op-figure__light" src="../img/app-light.png" width="1200" height="750" alt="O espaço de trabalho do OpenPix Studio: ferramentas à esquerda, opções da ferramenta sob a barra de título, o documento no meio e o painel Studio à direita." loading="lazy">
+<figcaption>O mesmo espaço de trabalho nos temas Tinta e Papel. O documento sempre fica sobre a superfície mais escura do tema, para a imagem vir antes da interface.</figcaption>
+</figure>
+
+## Primeiros passos
+
+1. **Abra alguma coisa.** *Arquivo → Abrir imagem* lê PNG, JPEG, TIFF, PSD e o resto dos
+   [formatos suportados](formats.md); *Arquivo → Novo* começa uma tela em branco. Cada arquivo
+   ganha a sua aba, e um PSD chega com as camadas inteiras.
+2. **Preserve o original.** Duplique a camada antes de pintar nela. A cópia é o que você
+   edita; a camada de baixo é a comparação, e para onde você volta.
+3. **Mude alguma coisa.** Escolha uma ferramenta na caixa (ou aperte a letra dela), ajuste-a
+   na faixa de opções sob a barra de título, e trabalhe na tela. Ajustes e filtros ficam nos
+   próprios menus e mostram a prévia antes de confirmar.
+4. **Volte quando precisar.** Cada gesto confirmado é um passo de histórico. O painel de
+   histórico anda para frente e para trás neles, e uma operação que não passa na validação
+   deixa o documento exatamente como estava.
+5. **Salve, ou exporte.** *Salvar projeto* grava um `.opx` que guarda as camadas, as máscaras
+   e os ajustes, para você reabrir o trabalho. *Exportar* grava a imagem pronta — PNG, JPEG,
+   TIFF ou um PSD com camadas — sem mudar para onde o projeto aponta.
+
 ## O espaço de trabalho
 
 A janela tem **barra de título integrada** no Windows e no Linux (o macOS mantém a moldura e a
@@ -95,6 +123,50 @@ intacto. O painel de histórico anda para a frente e para trás nesses estados.
 As **ações** gravam uma sequência de operações — ajustes, filtros e mudanças de tamanho
 confirmados num diálogo — que você edita como JSON (o mesmo formato dos roteiros da linha de
 comando) e repete em outro documento, ou numa pasta inteira com o **Lote**.
+
+## Tarefas comuns
+
+### Separar um objeto do fundo
+
+1. Pegue a seleção rápida ou a varinha mágica (`W`) e passe sobre o objeto. Os operadores de
+   combinação, na faixa de opções, somam à seleção ou tiram dela onde passou do ponto.
+2. *Seleção → Refinar seleção* trabalha a borda: difusão, expandir ou contrair, para o
+   recorte não parecer um recorte.
+3. Transforme a seleção em **máscara de camada**, em vez de apagar. Os pixels continuam onde
+   estão, escondidos pela máscara, e pintar de branco ou preto na máscara traz de volta ou
+   esconde mais — a qualquer momento, inclusive amanhã.
+
+### Corrigir cor sem destruir
+
+1. Acrescente uma **camada de ajuste** — curvas, níveis, matiz e saturação, equilíbrio de cor
+   — em vez de aplicar o ajuste nos pixels.
+2. Ela guarda os parâmetros. *Camada → Editar camada de ajuste* reabre o mesmo diálogo com os
+   valores que você pôs, quantos passos depois for.
+3. Pinte na máscara dela para decidir onde ela vale, e use *Camada → Criar máscara de
+   recorte* para confiná-la à camada logo abaixo, em vez de toda a pilha.
+
+### Entregar o arquivo para outra pessoa
+
+- Guarde a sua cópia em `.opx`: é o único formato que leva tudo o que o projeto sabe, os
+  ajustes de histórico inclusive.
+- Quem precisa das camadas recebe um **PSD**: *Exportar* grava versão 1, RGB, 8 bits, com um
+  composto que os outros programas leem. Texto, preenchimentos e formas saem como pixels — o
+  arquivo não carrega a origem editável.
+- Quem precisa de uma imagem recebe **PNG** (bordas nítidas, transparência) ou **JPEG**
+  (fotos).
+
+!!! note "Exportar não é salvar"
+
+    O projeto continua apontando para o `.opx`, então o próximo *Salvar* não sobrescreve o que
+    você exportou, e o documento não passa a apontar para o `.psd`.
+
+### Repetir a mesma edição numa pasta
+
+1. *Arquivo → Automatizar → Ações* grava uma sequência de operações — ajustes, filtros,
+   mudanças de tamanho confirmadas num diálogo.
+2. A gravação é JSON, e dá para editar à mão. É o mesmo formato que a linha de comando lê.
+3. O **lote** repete numa pasta a partir da janela; o `openpixstudio-cli batch` faz o mesmo
+   sem abrir nenhuma. Veja a [linha de comando](cli.md).
 
 ## Onde ficam as preferências
 

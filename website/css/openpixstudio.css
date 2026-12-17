@@ -2318,6 +2318,33 @@ body:has(.op-home),
   gap: 18px;
 }
 
+/* Figura da documentação: a captura segue o tema da página. */
+.md-typeset .op-figure {
+  margin: 1.6rem 0;
+  padding: 0;
+}
+
+.md-typeset .op-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--op-line);
+  border-radius: 0.8rem;
+}
+
+.md-typeset .op-figure figcaption {
+  margin-top: 0.6rem;
+  font-size: 0.68rem;
+  line-height: 1.5;
+  color: var(--md-default-fg-color--light);
+}
+
+/* Mais específico que `.md-typeset .op-figure img`, que põe display: block. */
+[data-md-color-scheme="default"] .md-typeset .op-figure__dark,
+[data-md-color-scheme="slate"] .md-typeset .op-figure__light {
+  display: none;
+}
+
 .op-compare {
   position: relative;
   flex: 1.3 1 480px;
