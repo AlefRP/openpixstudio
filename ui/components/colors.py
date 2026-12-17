@@ -1,3 +1,4 @@
+from ui.translations import tr
 from ui.themes import accent_base
 from PySide6.QtCore import Qt, QPointF, Signal
 from PySide6.QtGui import QColor, QPainter, QLinearGradient, QPen
@@ -116,7 +117,7 @@ class ColorPanel(QWidget):
         self.hex.editingFinished.connect(self.from_hex)
         row.addWidget(self.hex)
         row.addStretch()
-        row.addWidget(QLabel("RGB / 8 bits"))
+        row.addWidget(QLabel(tr("RGB / 8 bits")))
         layout.addLayout(row)
         self.sync([[0, 0, 0], [255, 255, 255]])
 

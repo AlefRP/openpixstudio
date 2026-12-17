@@ -28,7 +28,7 @@ from ui.components.title_bar import NativeCaptionTheme, polish_native_frame
 from ui.installer import system
 from ui.style import theme
 from ui.themes import tokens
-from ui.translations import install_translations
+from ui.translations import install_translations, tr
 
 WIDTH, HEIGHT = 660, 500
 NEEDS_ADMIN_INSTALL = ("Sem a permissão de administrador não dá para instalar para todos os usuários. "
@@ -230,10 +230,10 @@ class InstallerWindow(QWidget):
         body.addWidget(_label("INSTALAR PARA", "section"))
         scope = QHBoxLayout()
         scope.setSpacing(28)
-        self.scope_all = QRadioButton("Todos os usuários (Arquivos de Programas)")
-        self.scope_all.setToolTip("Pede permissão de administrador")
-        self.scope_me = QRadioButton("Só para mim")
-        self.scope_me.setToolTip("Sem administrador, na pasta de programas do seu usuário")
+        self.scope_all = QRadioButton(tr("Todos os usuários (Arquivos de Programas)"))
+        self.scope_all.setToolTip(tr("Pede permissão de administrador"))
+        self.scope_me = QRadioButton(tr("Só para mim"))
+        self.scope_me.setToolTip(tr("Sem administrador, na pasta de programas do seu usuário"))
         (self.scope_all if all_users else self.scope_me).setChecked(True)
         scope.addWidget(self.scope_all)
         scope.addWidget(self.scope_me)
@@ -244,29 +244,29 @@ class InstallerWindow(QWidget):
         row = QHBoxLayout()
         self.target_edit = QLineEdit(str(default))
         self.target_edit.setMinimumHeight(30)
-        browse = QPushButton("Alterar…")
+        browse = QPushButton(tr("Alterar…"))
         browse.clicked.connect(self._browse)
         row.addWidget(self.target_edit, 1)
         row.addWidget(browse)
         body.addLayout(row)
-        self.start_menu = QCheckBox("Atalho no menu Iniciar")
-        self.desktop = QCheckBox("Atalho na área de trabalho")
-        self.associate = QCheckBox("Abrir projetos .opx com o OpenPix Studio")
+        self.start_menu = QCheckBox(tr("Atalho no menu Iniciar"))
+        self.desktop = QCheckBox(tr("Atalho na área de trabalho"))
+        self.associate = QCheckBox(tr("Abrir projetos .opx com o OpenPix Studio"))
         for box in (self.start_menu, self.desktop, self.associate):
             box.setChecked(True)
             body.addWidget(box)
         self.note = _label("", "muted", wrap=True)
         body.addWidget(self.note)
         body.addStretch()
-        self.install_button = QPushButton("Instalar")
+        self.install_button = QPushButton(tr("Instalar"))
         self.install_button.setObjectName("primary")
         self.install_button.setMinimumWidth(110)
         self.install_button.clicked.connect(self.start_install)
-        cancel = QPushButton("Cancelar")
+        cancel = QPushButton(tr("Cancelar"))
         cancel.clicked.connect(self.close)
         left = []
         if self.existing:
-            self.remove_button = QPushButton("Desinstalar…")
+            self.remove_button = QPushButton(tr("Desinstalar…"))
             self.remove_button.setToolTip(f"Remover o {brand.APP_NAME} de {self.existing[0]}")
             self.remove_button.clicked.connect(self.show_uninstall)
             left.append(self.remove_button)
@@ -286,13 +286,13 @@ class InstallerWindow(QWidget):
                                   f"O {brand.APP_NAME}{version} será removido de {target}. "
                                   "Seus projetos (.opx) e imagens não são apagados.")[0])
         body.addSpacing(8)
-        self.remove_preferences = QCheckBox("Apagar também as preferências (tema, painéis e arquivos recentes)")
+        self.remove_preferences = QCheckBox(tr("Apagar também as preferências (tema, painéis e arquivos recentes)"))
         body.addWidget(self.remove_preferences)
         if info and info.all_users:
             body.addWidget(_label("Instalação para todos os usuários: o Windows pedirá permissão de administrador.",
                                   "muted", wrap=True))
         body.addStretch()
-        self.uninstall_button = QPushButton("Desinstalar")
+        self.uninstall_button = QPushButton(tr("Desinstalar"))
         self.uninstall_button.setObjectName("primary")
         self.uninstall_button.setMinimumWidth(110)
         self.uninstall_button.clicked.connect(self.start_uninstall)
@@ -327,7 +327,7 @@ class InstallerWindow(QWidget):
         self.open_now.setChecked(True)
         body.addWidget(self.open_now)
         body.addStretch()
-        finish = QPushButton("Concluir")
+        finish = QPushButton(tr("Concluir"))
         finish.setObjectName("primary")
         finish.setMinimumWidth(110)
         finish.clicked.connect(self.finish)
@@ -408,10 +408,10 @@ class InstallerWindow(QWidget):
     def start_install(self):
         target = self.target()
         if not target.is_absolute():
-            QMessageBox.warning(self, brand.APP_NAME, "Escolha uma pasta completa, como C:\\Programas\\OpenPix Studio.")
+            QMessageBox.warning(self, brand.APP_NAME, tr("Escolha uma pasta completa, como C:\\Programas\\OpenPix Studio."))
             return
         if not self.payload or not self.payload.exists():
-            QMessageBox.critical(self, brand.APP_NAME, "O pacote do programa não foi encontrado neste instalador.")
+            QMessageBox.critical(self, brand.APP_NAME, tr("O pacote do programa não foi encontrado neste instalador."))
             return
         options = system.InstallOptions(target, self.start_menu.isChecked(), self.desktop.isChecked(),
                                         self.associate.isChecked(), all_users=self.all_users())

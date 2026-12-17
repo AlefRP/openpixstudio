@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QButtonGroup, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QRadioButton, QVBoxLayout,
 )
 
+from ui.translations import tr
 from ui import native
 
 RULER = 20  # largura das réguas do canvas, em px de tela
@@ -143,10 +144,10 @@ class GuideInteraction(QObject):
 def new_guide_dialog(window):
     """Orientação e posição de uma guia nova; None se cancelar."""
     dialog = QDialog(window)
-    dialog.setWindowTitle("Nova guia")
+    dialog.setWindowTitle(tr("Nova guia"))
     layout = QVBoxLayout(dialog)
     form = QFormLayout()
-    horizontal, vertical = QRadioButton("Horizontal"), QRadioButton("Vertical")
+    horizontal, vertical = QRadioButton(tr("Horizontal")), QRadioButton(tr("Vertical"))
     vertical.setChecked(True)
     group = QButtonGroup(dialog)
     group.addButton(horizontal)
@@ -160,7 +161,7 @@ def new_guide_dialog(window):
     form.addRow("Posição", position)
     layout.addLayout(form)
     buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancelar")
+    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Cancelar"))
     buttons.accepted.connect(dialog.accept)
     buttons.rejected.connect(dialog.reject)
     layout.addWidget(buttons)

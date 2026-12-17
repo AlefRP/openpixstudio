@@ -6,13 +6,14 @@ from PySide6.QtWidgets import (
     QCheckBox, QColorDialog, QComboBox, QDialog, QDialogButtonBox,
     QFormLayout, QLabel, QPushButton, QSpinBox, QVBoxLayout,
 )
+from ui.translations import tr
 
 
 def _buttons(dialog, layout):
     buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
-    buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Aplicar")
+    buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr("Aplicar"))
     buttons.button(QDialogButtonBox.StandardButton.Ok).setObjectName("primary")
-    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancelar")
+    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Cancelar"))
     buttons.accepted.connect(dialog.accept)
     buttons.rejected.connect(dialog.reject)
     layout.addWidget(buttons)
@@ -86,7 +87,7 @@ class FillDialog(QDialog):
         self.blend.addItems(state["blends"])
         form.addRow("Opacidade", self.opacity)
         form.addRow("Mesclagem", self.blend)
-        self.preserve = QCheckBox("Preservar transparência")
+        self.preserve = QCheckBox(tr("Preservar transparência"))
         form.addRow(self.preserve)
         if stroke:
             self.width = QSpinBox()
@@ -117,7 +118,7 @@ class FillDialog(QDialog):
 class TrimDialog(QDialog):
     def __init__(self, parent):
         super().__init__(parent)
-        self.setWindowTitle("Aparar imagem")
+        self.setWindowTitle(tr("Aparar imagem"))
         self.setMinimumWidth(320)
         layout = QVBoxLayout(self)
         form = QFormLayout()
@@ -144,7 +145,7 @@ class ColorRangeDialog(QDialog):
     def __init__(self, parent, engine, state):
         super().__init__(parent)
         self.engine = engine
-        self.setWindowTitle("Intervalo de cores")
+        self.setWindowTitle(tr("Intervalo de cores"))
         self.setMinimumWidth(320)
         layout = QVBoxLayout(self)
         form = QFormLayout()
@@ -154,7 +155,7 @@ class ColorRangeDialog(QDialog):
         self.fuzziness = QSpinBox()
         self.fuzziness.setRange(0, 200)
         self.fuzziness.setValue(40)
-        self.invert = QCheckBox("Inverter intervalo")
+        self.invert = QCheckBox(tr("Inverter intervalo"))
         form.addRow("Selecionar", self.kind)
         form.addRow("Amostra", self.color)
         form.addRow("Tolerância", self.fuzziness)
@@ -163,9 +164,9 @@ class ColorRangeDialog(QDialog):
         self.preview = QLabel()
         self.preview.setFixedSize(280, 150)
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.preview.setAccessibleName("Prévia da seleção: branco seleciona; preto exclui")
+        self.preview.setAccessibleName(tr("Prévia da seleção: branco seleciona; preto exclui"))
         layout.addWidget(self.preview, alignment=Qt.AlignmentFlag.AlignHCenter)
-        hint = QLabel("Branco seleciona; preto exclui.\nA seleção atual limita o intervalo.")
+        hint = QLabel(tr("Branco seleciona; preto exclui.\nA seleção atual limita o intervalo."))
         hint.setWordWrap(True)
         layout.addWidget(hint)
         _buttons(self, layout)

@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ui.translations import tr
 from ui.components.common import tool_button
 from ui.native import (
     TOOLS,
@@ -76,7 +77,7 @@ TOOL_LAYOUT = (
     (TOOL_DODGE, TOOL_BURN, TOOL_SPONGE),  # Superexposição / Subexposição / Esponja
     SEPARATOR,
     (TOOL_PEN, TOOL_DIRECT_SELECT),  # Caneta / Seleção direta
-    "Texto",  # registrado por ui/features/text.py
+    tr("Texto"),  # registrado por ui/features/text.py
     (TOOL_SHAPE_RECT, TOOL_SHAPE_ELLIPSE, TOOL_SHAPE_LINE, TOOL_SHAPE_POLYGON),  # Forma
     SEPARATOR,
     (12,),  # Mão
@@ -145,7 +146,7 @@ class ToolGroupButton(QToolButton):
         self.setProperty("iconName", symbol)
         self.setIcon(icon(symbol, self.light, True))
         others = len(self.members) - 1
-        hint = f"\nSegure ou clique com o botão direito: mais {others} ferramenta{'s' if others > 1 else ''}" if others else ""
+        hint = f"tr(\nSegure ou clique com o botão direito: mais ){others}tr( ferramenta){'s' if others > 1 else ''}" if others else ""
         self.setToolTip(f"{name} ({key}){hint}")
         self.setAccessibleName(name)
         if self.group_menu:
@@ -232,7 +233,7 @@ class ToolPalette(QFrame):
         layout.addWidget(grid_widget, 0, Qt.AlignmentFlag.AlignHCenter)
         layout.addStretch()
         layout.addWidget(self._color_chips(), 0, Qt.AlignmentFlag.AlignHCenter)
-        self.swap = tool_button("arrow-left-right", "Trocar cores de frente e fundo (X)", self.swapRequested.emit, light=light, quiet=True)
+        self.swap = tool_button("arrow-left-right", tr("Trocar cores de frente e fundo (X)"), self.swapRequested.emit, light=light, quiet=True)
         self.swap.setFixedSize(METRICS.icon_button, SWAP_H)
         self.swap.setIconSize(QSize(METRICS.icon_small, METRICS.icon_small))
         layout.addWidget(self.swap, 0, Qt.AlignmentFlag.AlignHCenter)
@@ -247,13 +248,13 @@ class ToolPalette(QFrame):
         box.setFixedSize(CHIPS_W, CHIPS_H)
         self.background = QPushButton(box)
         self.background.setGeometry(CHIPS_W - CHIP, CHIPS_H - CHIP, CHIP, CHIP)
-        self.background.setToolTip("Cor de fundo")
-        self.background.setAccessibleName("Cor de fundo")
+        self.background.setToolTip(tr("Cor de fundo"))
+        self.background.setAccessibleName(tr("Cor de fundo"))
         self.background.clicked.connect(self.backgroundRequested.emit)
         self.foreground = QPushButton(box)
         self.foreground.setGeometry(0, 0, CHIP, CHIP)
-        self.foreground.setToolTip("Cor de frente")
-        self.foreground.setAccessibleName("Cor de frente")
+        self.foreground.setToolTip(tr("Cor de frente"))
+        self.foreground.setAccessibleName(tr("Cor de frente"))
         self.foreground.clicked.connect(self.foregroundRequested.emit)
         for chip in (self.background, self.foreground):
             chip.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -281,7 +282,7 @@ class ToolPalette(QFrame):
         other names go to the end of the bar.
         """
         if name in self.extra_buttons:
-            raise ValueError(f"Tool action already registered: {name}")
+            raise ValueError(f"tr(Tool action already registered: ){name}")
         tooltip = name + (f" ({shortcut})" if shortcut else "")
         button = tool_button(symbol, tooltip, light=self.light, quiet=True)
         button.setObjectName("tool")
@@ -299,7 +300,7 @@ class ToolPalette(QFrame):
                 key = QShortcut(QKeySequence(shortcut), button)
                 key.activated.connect(callback)
         else:
-            raise ValueError("Provide an action or callback for the tool button")
+            raise ValueError(tr("Provide an action or callback for the tool button"))
         button.setFixedSize(BUTTON_W, BUTTON_H)
         self.extra_buttons[name] = button
         if name in self._slots:

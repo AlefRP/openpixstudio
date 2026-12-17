@@ -12,6 +12,7 @@ from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QImage, QPainter, QPen
 from PySide6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QLabel, QSlider, QVBoxLayout, QWidget
 
+from ui.translations import tr
 from ui.components.common import tool_button
 from ui.style import checker_brush
 from ui.themes import SPACE, tokens
@@ -127,11 +128,11 @@ class NavigatorPanel(QWidget):
         layout.addWidget(self.view, 1)
         row = QHBoxLayout()
         row.setSpacing(4)
-        self.zoom_out = tool_button("minus", "Diminuir zoom", lambda: self._step(-1), light=light)
-        self.zoom_in = tool_button("plus", "Aumentar zoom", lambda: self._step(1), light=light)
+        self.zoom_out = tool_button("minus", tr("Diminuir zoom"), lambda: self._step(-1), light=light)
+        self.zoom_in = tool_button("plus", tr("Aumentar zoom"), lambda: self._step(1), light=light)
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.setRange(zoom_to_slider(ZOOM_MIN), zoom_to_slider(ZOOM_MAX))
-        self.slider.setToolTip("Zoom")
+        self.slider.setToolTip(tr("Zoom"))
         self.slider.valueChanged.connect(self._slider_moved)
         self.zoom_label = QLabel("—")
         self.zoom_label.setMinimumWidth(46)
@@ -150,8 +151,8 @@ class NavigatorPanel(QWidget):
         grid.setVerticalSpacing(3)
         self.values = {}
         for row_index, (key, title) in enumerate((
-            ("position", "Posição"), ("color", "Cor"), ("document", "Documento"),
-            ("selection", "Seleção"), ("layer", "Camada"),
+            ("position", tr("Posição")), ("color", tr("Cor")), ("document", "Documento"),
+            ("selection", tr("Seleção")), ("layer", tr("Camada")),
         )):
             caption = QLabel(title)
             caption.setObjectName("muted")

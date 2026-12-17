@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QLabel, QVBoxLayout,
 )
 
+from ui.translations import tr
 from ui.components.gradient_editor import GradientEditor, two_colors
 from ui.dialogs.basic_editing import ColorButton
 from ui.native import FILL_GRADIENT, FILL_PATTERN, FILL_SOLID, GRADIENT_KINDS
@@ -56,7 +57,7 @@ class FillLayerDialog(QDialog):
             self.angle.setRange(-360, 360)
             self.angle.setSuffix(" °")
             self.angle.setValue(spec["angle"])
-            self.angle.setToolTip("0° vai da esquerda para a direita; 90°, de baixo para cima")
+            self.angle.setToolTip(tr("0° vai da esquerda para a direita; 90°, de baixo para cima"))
             form.addRow("Ângulo", self.angle)
         else:
             self.pattern = QComboBox()
@@ -76,7 +77,7 @@ class FillLayerDialog(QDialog):
                 self.pattern.setCurrentIndex(chosen)
             form.addRow("Padrão", self.pattern)
             if not self.pattern.count():
-                hint = QLabel("Defina um padrão em Editar > Definir padrão")
+                hint = QLabel(tr("Defina um padrão em Editar > Definir padrão"))
                 hint.setObjectName("muted")
                 form.addRow(hint)
         if kind != FILL_SOLID:
@@ -86,16 +87,16 @@ class FillLayerDialog(QDialog):
             self.scale.setValue(spec["scale"] * 100)
             form.addRow("Escala", self.scale)
         if kind == FILL_GRADIENT:
-            self.reverse = QCheckBox("Inverter")
+            self.reverse = QCheckBox(tr("Inverter"))
             self.reverse.setChecked(bool(spec["reverse"]))
             form.addRow("", self.reverse)
         layout.addLayout(form)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         ok = buttons.button(QDialogButtonBox.StandardButton.Ok)
-        ok.setText("Aplicar")
+        ok.setText(tr("Aplicar"))
         ok.setObjectName("primary")
         ok.setEnabled(self.pattern is None or self.pattern.count() > 0)
-        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancelar")
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Cancelar"))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)

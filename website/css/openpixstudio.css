@@ -69,6 +69,7 @@
   --op-code-text: #141726;
   --op-pre-bg: #0c0f16;
   --op-pre-text: #e3e5ee;
+  --op-pre-edge: transparent;
   --op-ok: #138a5a;
 
   --md-primary-fg-color: var(--op-surface);
@@ -120,8 +121,9 @@
   --op-accent-line: rgba(155, 135, 255, 0.34);
   --op-code-bg: #1b2030;
   --op-code-text: #f5f7ff;
-  --op-pre-bg: #0c0f16;
+  --op-pre-bg: #12161f;
   --op-pre-text: #e3e5ee;
+  --op-pre-edge: #262c3e;
   --op-ok: #3ddc97;
 
   --md-primary-fg-color: var(--op-surface);
@@ -708,9 +710,8 @@ body {
 .md-sidebar--primary .md-nav--primary .md-nav--secondary {
   display: block !important;
   grid-template-rows: none;
-  margin: 2px 0 6px 25px;
+  margin: 2px 0 8px 25px;
   padding: 0;
-  border-left: 1px solid var(--op-line);
   visibility: visible;
   opacity: 1;
   transform: none;
@@ -743,17 +744,28 @@ body {
 .md-sidebar--primary .md-nav--secondary .md-nav__link {
   display: block;
   min-height: 0;
-  padding: 5px 0 5px 14px;
+  padding: 6px 8px 6px 14px;
   color: var(--op-muted);
   font-size: 13px;
-  line-height: 20px;
+  line-height: 19px;
   box-shadow: none;
   background: transparent;
 }
 
-.md-sidebar--primary .md-nav--secondary .md-nav__link:hover,
-.md-sidebar--primary .md-nav--secondary .md-nav__link--active {
+/* O sumário tem dois níveis — a seção e o que está dentro dela. Sem um degrau
+   de verdade entre eles, a lista parece uma coisa só, mal alinhada. */
+.md-sidebar--primary .md-nav--secondary .md-nav .md-nav__link {
+  padding-left: 30px;
+}
+
+.md-sidebar--primary .md-nav--secondary .md-nav__link:hover {
   color: var(--op-strong);
+  background: transparent;
+}
+
+.md-sidebar--primary .md-nav--secondary .md-nav__link--active {
+  color: var(--op-primary);
+  font-weight: 500;
   background: transparent;
 }
 
@@ -790,12 +802,16 @@ body {
 .md-sidebar--secondary .md-nav__link {
   display: block;
   margin: 0;
-  padding: 5px 0 5px 14px;
+  padding: 6px 4px 6px 14px;
   color: var(--op-muted);
   font-size: 13px;
-  line-height: 20px;
+  line-height: 19px;
   text-decoration: none;
   box-shadow: none;
+}
+
+.md-sidebar--secondary .md-nav .md-nav .md-nav__link {
+  padding-left: 28px;
 }
 
 .md-sidebar--secondary .md-nav__link:hover,
@@ -809,9 +825,11 @@ body {
  * ------------------------------------------------------------------------ */
 .md-content .op-docs-article {
   width: 100%;
-  max-width: 876px;
+  /* 680px de prosa: a linha fica em torno de 80 caracteres, que é onde o olho
+     volta sem se perder. Antes eram 780px, perto de 105. */
+  max-width: 784px;
   margin: 0 auto;
-  padding: 40px 48px 72px;
+  padding: 44px 52px 88px;
 }
 
 .op-docs-article::before,
@@ -839,8 +857,8 @@ body {
 }
 
 .md-typeset {
-  font-size: 15px;
-  line-height: 25px;
+  font-size: 16px;
+  line-height: 27px;
   color: var(--op-text);
 }
 
@@ -876,7 +894,7 @@ body {
 }
 
 .md-typeset h2 {
-  margin: 44px 0 16px;
+  margin: 56px 0 14px;
   font-size: 30px;
   font-weight: 700;
   letter-spacing: -0.025em;
@@ -884,28 +902,28 @@ body {
 }
 
 .md-typeset h3 {
-  margin: 28px 0 12px;
+  margin: 36px 0 10px;
   font-size: 20px;
   font-weight: 600;
   line-height: 26px;
 }
 
 .md-typeset h4 {
-  margin: 22px 0 10px;
+  margin: 28px 0 8px;
   font-size: 16px;
   font-weight: 600;
   line-height: 22px;
 }
 
 .md-typeset p {
-  margin: 15px 0;
+  margin: 20px 0;
 }
 
 .md-typeset > h1 + p {
   margin-top: 0;
   color: var(--op-muted);
-  font-size: 18px;
-  line-height: 29px;
+  font-size: 19px;
+  line-height: 31px;
 }
 
 .md-typeset strong {
@@ -915,12 +933,12 @@ body {
 
 .md-typeset ul,
 .md-typeset ol {
-  margin: 14px 0;
-  padding-left: 1.35em;
+  margin: 18px 0;
+  padding-left: 1.4em;
 }
 
 .md-typeset li {
-  margin: 5px 0;
+  margin: 7px 0;
 }
 
 .md-typeset li::marker {
@@ -959,14 +977,16 @@ body {
 }
 
 /* Código inline e blocos escuros, como um terminal. */
+/* Em `em`, não em píxeis: um parágrafo pode ter oito nomes de arquivo, e a
+   peça de código tem de caber dentro da linha em vez de empurrá-la. */
 .md-typeset code {
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: var(--op-soft);
-  color: var(--op-strong);
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+  background: var(--op-code-bg);
+  color: var(--op-code-text);
   font-family: var(--op-mono);
-  font-size: 13px;
-  line-height: 21px;
+  font-size: 0.875em;
+  line-height: inherit;
 }
 
 .md-typeset pre > code,
@@ -982,7 +1002,8 @@ body {
 
 .md-typeset .highlight {
   position: relative;
-  margin: 16px 0;
+  margin: 22px 0;
+  border: 1px solid var(--op-pre-edge);
   border-radius: 10px;
   background: var(--op-pre-bg);
 }
@@ -1131,11 +1152,10 @@ body {
 .md-typeset .tabbed-set {
   display: flex;
   flex-flow: column wrap;
-  margin: 18px 0;
-  overflow: hidden;
-  border: 1px solid var(--op-line);
-  border-radius: 10px;
-  background: var(--op-bg);
+  margin: 24px 0;
+  overflow: visible;
+  border: 0;
+  background: none;
 }
 
 .md-typeset .tabbed-labels {
@@ -1144,12 +1164,12 @@ body {
   gap: 4px;
   width: 100%;
   max-width: none;
-  height: 40px;
+  height: 34px;
   margin: 0;
-  padding: 0 8px;
+  padding: 0;
   overflow-x: auto;
   border-bottom: 1px solid var(--op-line);
-  background: var(--op-surface);
+  background: none;
   box-shadow: none;
 }
 
@@ -1157,9 +1177,9 @@ body {
   display: inline-flex;
   flex: none;
   align-items: center;
-  height: 40px;
-  margin: 0;
-  padding: 0 12px;
+  height: 34px;
+  margin: 0 22px 0 0;
+  padding: 0;
   border-bottom: 2px solid transparent;
   color: var(--op-muted);
   font-size: 13px;
@@ -1197,7 +1217,7 @@ body {
 .md-typeset .tabbed-content {
   display: block;
   width: 100%;
-  padding: 12px;
+  padding: 14px 0 0;
   order: 0;
 }
 
@@ -1270,8 +1290,8 @@ body {
 }
 
 /* Avisos: o mesmo violeta translúcido do desenho. */
-.md-typeset .admonition,
-.md-typeset details {
+.md-content .md-typeset .admonition,
+.md-content .md-typeset details {
   margin: 20px 0;
   padding: 18px 20px;
   border: 1px solid var(--op-accent-line);
@@ -1284,8 +1304,8 @@ body {
   line-height: 24px;
 }
 
-.md-typeset .admonition-title,
-.md-typeset summary {
+.md-content .md-typeset .admonition-title,
+.md-content .md-typeset summary {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1299,8 +1319,8 @@ body {
   line-height: 22px;
 }
 
-.md-typeset .admonition-title::before,
-.md-typeset summary::before {
+.md-content .md-typeset .admonition-title::before,
+.md-content .md-typeset summary::before {
   position: static;
   display: inline-block;
   flex: none;
@@ -1319,8 +1339,8 @@ body {
   mask-size: contain;
 }
 
-.md-typeset .admonition > :last-child,
-.md-typeset details > :last-child {
+.md-content .md-typeset .admonition > :last-child,
+.md-content .md-typeset details > :last-child {
   margin-bottom: 0;
 }
 
@@ -2326,7 +2346,7 @@ body:has(.op-home),
 
 /* Figura da documentação: a captura segue o tema da página. */
 .md-typeset .op-figure {
-  margin: 1.6rem 0;
+  margin: 26px 0;
   padding: 0;
 }
 
@@ -2338,11 +2358,18 @@ body:has(.op-home),
   border-radius: 0.8rem;
 }
 
+/* A legenda acompanha o texto, alinhada à esquerda como ele, e não centrada
+   como o Material faz por padrão. */
 .md-typeset .op-figure figcaption {
-  margin-top: 0.6rem;
-  font-size: 0.68rem;
-  line-height: 1.5;
-  color: var(--md-default-fg-color--light);
+  /* O Material dá à legenda max-width: 24rem e margens automáticas, que a
+     centram numa caixa estreita no meio da figura. */
+  max-width: none;
+  margin: 10px 0 0;
+  color: var(--op-muted);
+  font-size: 13px;
+  font-style: normal;
+  line-height: 20px;
+  text-align: left;
 }
 
 /* Mais específico que `.md-typeset .op-figure img`, que põe display: block. */

@@ -14,6 +14,7 @@ from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import QColor, QCursor, QFontMetrics, QPainter, QPen
 from PySide6.QtWidgets import QAbstractButton, QApplication, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QWidget
 
+from ui.translations import tr
 from ui.components.common import tool_button
 from ui import brand
 from ui.style import icon
@@ -23,7 +24,7 @@ from ui.themes import METRICS, SPACE, tokens
 # botões da janela de 46 × 40 sem raio.
 BAR_HEIGHT = METRICS.title_bar
 SEARCH_WIDTH = METRICS.search_width
-SEARCH_HINT = "Buscar comandos, ferramentas e arquivos"
+SEARCH_HINT = tr("Buscar comandos, ferramentas e arquivos")
 CAPTION_WIDTH = METRICS.caption_button
 EDGE = 6  # largura, em px lógicos, da faixa de redimensionar nas bordas
 # Vermelho de fechar: convenção do Windows, igual nos dois temas (o glifo fica branco).
@@ -116,13 +117,13 @@ class TitleBar(QWidget):
         self.title.setIconSize(QSize(METRICS.icon_small, METRICS.icon_small))
         self.title.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.title.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.title.setToolTip("Paleta de comandos (Ctrl+Shift+P)")
-        self.title.setAccessibleName("Pesquisar comandos")
+        self.title.setToolTip(tr("Paleta de comandos (Ctrl+Shift+P)"))
+        self.title.setAccessibleName(tr("Pesquisar comandos"))
         self.title.clicked.connect(self.commandPaletteRequested.emit)
         self._full_title = ""
 
-        self.theme_button = tool_button("sun", "Alternar tema claro/escuro", self.themeToggleRequested.emit, light=light)
-        self.panels_button = tool_button("panel-right", "Mostrar/ocultar painéis", self.panelsToggleRequested.emit, light=light)
+        self.theme_button = tool_button("sun", tr("Alternar tema claro/escuro"), self.themeToggleRequested.emit, light=light)
+        self.panels_button = tool_button("panel-right", tr("Mostrar/ocultar painéis"), self.panelsToggleRequested.emit, light=light)
         for button in (self.theme_button, self.panels_button):
             button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
             button.setFixedSize(METRICS.icon_button, METRICS.icon_button)
@@ -131,7 +132,7 @@ class TitleBar(QWidget):
 
         self.minimize_button = CaptionButton("minimize", "Minimizar")
         self.maximize_button = CaptionButton("maximize", "Maximizar")
-        self.close_button = CaptionButton("close", "Fechar")
+        self.close_button = CaptionButton("close", tr("Fechar"))
         self.minimize_button.clicked.connect(lambda: self.window().showMinimized())
         self.maximize_button.clicked.connect(self.toggle_maximized)
         self.close_button.clicked.connect(lambda: self.window().close())
@@ -193,7 +194,7 @@ class TitleBar(QWidget):
         text = SEARCH_HINT
         self.title.setToolTip(
             f"{self._full_title} · Paleta de comandos (Ctrl+Shift+P)" if self._full_title
-            else "Paleta de comandos (Ctrl+Shift+P)"
+            else tr("Paleta de comandos (Ctrl+Shift+P)")
         )
         room = width - METRICS.icon_small - 2 * SPACE.x3  # ícone e recuos do botão
         self.title.setText(metrics.elidedText(text, Qt.TextElideMode.ElideMiddle, room))

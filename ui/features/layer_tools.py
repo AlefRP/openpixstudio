@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from ui.translations import tr
 from ui import native
 from ui.features.transform import (
     DISTORT, PERSPECTIVE, SKEW, CanvasTransform, can_transform, can_transform_selection,
@@ -55,7 +56,7 @@ def _is_generated(state):
 def transform_dialog(window):
     """Escala, rotação e deslocamento da camada ativa, confirmados de uma vez."""
     d = QDialog(window)
-    d.setWindowTitle("Transformar camada")
+    d.setWindowTitle(tr("Transformar camada"))
     d.setMinimumWidth(340)
     layout = QVBoxLayout(d)
     form = QFormLayout()
@@ -68,7 +69,7 @@ def transform_dialog(window):
         return spin
 
     width, height = percent(), percent()
-    link = QCheckBox("Manter proporções")
+    link = QCheckBox(tr("Manter proporções"))
     link.setChecked(True)
     width.valueChanged.connect(lambda v: link.isChecked() and height.setValue(v))
     height.valueChanged.connect(lambda v: link.isChecked() and width.setValue(v))
@@ -89,9 +90,9 @@ def transform_dialog(window):
     buttons = QDialogButtonBox(
         QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
     )
-    buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Aplicar")
+    buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr("Aplicar"))
     buttons.button(QDialogButtonBox.StandardButton.Ok).setObjectName("primary")
-    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancelar")
+    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Cancelar"))
     buttons.accepted.connect(d.accept)
     buttons.rejected.connect(d.reject)
     layout.addWidget(buttons)

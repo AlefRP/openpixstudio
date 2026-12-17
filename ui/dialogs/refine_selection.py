@@ -8,6 +8,7 @@ que é prévia e o que é gravar.
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QGridLayout, QLabel, QVBoxLayout
 
+from ui.translations import tr
 from ui.components.effect_controls import NumberControl
 from ui.dialogs.basic_editing import _buttons
 from ui.native import REFINE_OUTPUTS, REFINE_VIEWS
@@ -24,7 +25,7 @@ FIELDS = (
 class RefineSelectionDialog(QDialog):
     def __init__(self, parent, *, on_change=None, values=None):
         super().__init__(parent)
-        self.setWindowTitle("Refinar seleção")
+        self.setWindowTitle(tr("Refinar seleção"))
         self.setMinimumWidth(520)
         self._on_change = on_change
         self._values = {key: 0.0 for key, *_ in FIELDS}
@@ -42,7 +43,7 @@ class RefineSelectionDialog(QDialog):
         self.view.addItems(REFINE_VIEWS)
         self.view.setCurrentIndex(1)
         self.view.currentIndexChanged.connect(self._changed)
-        grid.addWidget(QLabel("Visualizar"), 0, 0)
+        grid.addWidget(QLabel(tr("Visualizar")), 0, 0)
         grid.addWidget(self.view, 0, 1)
         self.controls = {}
         for row, (key, label, low, high, unit, tip) in enumerate(FIELDS, start=1):
@@ -57,16 +58,16 @@ class RefineSelectionDialog(QDialog):
             grid.addWidget(text, row, 0)
             grid.addWidget(control, row, 1)
         row = len(FIELDS) + 1
-        self.sample_all = QCheckBox("Amostrar todas as camadas")
-        self.sample_all.setToolTip("A borda segue a imagem composta, não só a camada ativa")
+        self.sample_all = QCheckBox(tr("Amostrar todas as camadas"))
+        self.sample_all.setToolTip(tr("A borda segue a imagem composta, não só a camada ativa"))
         self.sample_all.toggled.connect(self._changed)
         grid.addWidget(self.sample_all, row, 1)
         self.output = QComboBox()
         self.output.addItems(REFINE_OUTPUTS)
-        grid.addWidget(QLabel("Saída"), row + 1, 0)
+        grid.addWidget(QLabel(tr("Saída")), row + 1, 0)
         grid.addWidget(self.output, row + 1, 1)
         layout.addLayout(grid)
-        note = QLabel("Prévia ao vivo na tela. OK grava um estado no histórico; Cancelar volta à seleção de antes.")
+        note = QLabel(tr("Prévia ao vivo na tela. OK grava um estado no histórico; Cancelar volta à seleção de antes."))
         note.setObjectName("settingHelp")
         note.setWordWrap(True)
         layout.addWidget(note)

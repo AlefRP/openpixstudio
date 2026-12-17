@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ui.translations import tr
 from ui.components.common import tool_button
 from ui.themes import tokens
 
@@ -33,7 +34,7 @@ PALETTES = (
     ("Terrosas", ["#3e2723", "#5d4037", "#795548", "#8d6e63", "#a1887f",
                   "#c19a6b", "#d7b48e", "#e8cfae", "#f3e3cf", "#fbf4ea"]),
 )
-CUSTOM = "Minhas cores"
+CUSTOM = tr("Minhas cores")
 HEADER = 24      # altura do cabeçalho de grupo
 STRIP = 22       # altura de uma faixa de cores
 PER_ROW = 10     # cores por faixa
@@ -182,7 +183,7 @@ class SwatchGrid(QWidget):
                 self._paint_header(p, t, group, rect)
             elif kind == "empty":
                 p.setPen(QColor(t.muted))
-                p.drawText(rect.adjusted(2, 0, 0, 0), Qt.AlignmentFlag.AlignVCenter, "Use + para guardar a cor da frente")
+                p.drawText(rect.adjusted(2, 0, 0, 0), Qt.AlignmentFlag.AlignVCenter, tr("Use + para guardar a cor da frente"))
             else:
                 p.fillRect(rect, QColor(self._color(group, index)))
                 key = (group, rect.top())  # uma faixa = amostras do mesmo grupo na mesma linha
@@ -262,7 +263,7 @@ class SwatchGrid(QWidget):
         if kind == "header" and event.button() == Qt.MouseButton.RightButton and any(
                 name == group for name, _, _ in self.loaded):
             menu = QMenu(self)
-            remove = menu.addAction(f"Remover o grupo “{group}”")
+            remove = menu.addAction(f"tr(Remover o grupo “){group}”")
             if menu.exec(event.globalPosition().toPoint()) is remove:
                 self.remove_group(group)
         elif kind == "header" and event.button() == Qt.MouseButton.LeftButton:
@@ -274,7 +275,7 @@ class SwatchGrid(QWidget):
             self.colorPicked.emit(target, QColor(self._color(group, index)))
         elif kind == "swatch" and group == CUSTOM and event.button() == Qt.MouseButton.RightButton:
             menu = QMenu(self)
-            remove = menu.addAction("Remover amostra")
+            remove = menu.addAction(tr("Remover amostra"))
             if menu.exec(event.globalPosition().toPoint()) is remove:
                 self.remove_custom(index)
 
@@ -309,15 +310,15 @@ class SwatchPanel(QWidget):
         footer.setObjectName("panelFooter")
         row = QHBoxLayout(footer)
         row.setContentsMargins(8, 2, 8, 2)
-        self.load_button = tool_button("folder-open", "Carregar amostras (.aco, .ase)…", self.loadRequested.emit,
+        self.load_button = tool_button("folder-open", tr("Carregar amostras (.aco, .ase)…"), self.loadRequested.emit,
                                        light=light)
-        self.save_button = tool_button("arrow-down-to-line", "Salvar Minhas cores (.aco, .ase)…",
+        self.save_button = tool_button("arrow-down-to-line", tr("Salvar Minhas cores (.aco, .ase)…"),
                                        self.saveRequested.emit, light=light)
         row.addWidget(self.load_button)
         row.addWidget(self.save_button)
         row.addStretch(1)
         self.add_button = tool_button(
-            "plus", "Guardar a cor da frente em Minhas cores", lambda: self.grid.add_custom(self.foreground), light=light
+            "plus", tr("Guardar a cor da frente em Minhas cores"), lambda: self.grid.add_custom(self.foreground), light=light
         )
         row.addWidget(self.add_button)
         layout.addWidget(footer)

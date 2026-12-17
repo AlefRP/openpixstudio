@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QInputDialog, QLineEdit, QVBoxLayout,
 )
 
+from ui.translations import tr
 from ui import native
 
 OPERATIONS = ("Substituir", "Adicionar", "Subtrair", "Interseção")
@@ -35,7 +36,7 @@ class ChannelDialog(QDialog):
         form = QFormLayout()
         self.channel = QComboBox()
         if saving:
-            self.channel.addItem("Novo canal")
+            self.channel.addItem(tr("Novo canal"))
         self.channel.addItems(channels)
         form.addRow("Canal", self.channel)
         self.name = QLineEdit()
@@ -46,13 +47,13 @@ class ChannelDialog(QDialog):
         self.operation = QComboBox()
         self.operation.addItems(("Nova seleção",) + OPERATIONS[1:] if not saving else OPERATIONS)
         form.addRow("Operação", self.operation)
-        self.invert = QCheckBox("Inverter")
+        self.invert = QCheckBox(tr("Inverter"))
         if not saving:
             form.addRow("", self.invert)
         layout.addLayout(form)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.button(QDialogButtonBox.StandardButton.Ok).setObjectName("primary")
-        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancelar")
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Cancelar"))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)

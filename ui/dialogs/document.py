@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ui.translations import tr
 from ui.native import MAX_DIMENSION
 from ui.style import checker_brush
 from ui.themes import METRICS, SPACE, tokens
@@ -175,7 +176,7 @@ class NewDocumentDialog(QDialog):
     def __init__(self, parent=None, *, width=1920, height=1080, ppi=72, recent=(), background=(255, 255, 255),
                  light=False):
         super().__init__(parent)
-        self.setWindowTitle("Novo documento")
+        self.setWindowTitle(tr("Novo documento"))
         self.light = light
         self.resize(960, 600)
         self.setMinimumSize(640, 460)
@@ -259,7 +260,7 @@ class NewDocumentDialog(QDialog):
         grid.setHorizontalSpacing(10)
         grid.setVerticalSpacing(14)
         self.name = QLineEdit()
-        self.name.setPlaceholderText("Sem título")
+        self.name.setPlaceholderText(tr("Sem título"))
         self.name.setMaxLength(120)
         self._field(grid, 0, 0, "Nome", self.name, span=2)
         self.width_field, self.height_field = QDoubleSpinBox(), QDoubleSpinBox()
@@ -276,7 +277,7 @@ class NewDocumentDialog(QDialog):
         row = QHBoxLayout(orientation)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(4)
-        self.portrait, self.landscape = QPushButton("Retrato"), QPushButton("Paisagem")
+        self.portrait, self.landscape = QPushButton(tr("Retrato")), QPushButton(tr("Paisagem"))
         for button, portrait in ((self.portrait, True), (self.landscape, False)):
             button.setObjectName("segment")
             button.setCheckable(True)
@@ -294,9 +295,9 @@ class NewDocumentDialog(QDialog):
         self.ppi_field.setKeyboardTracking(False)
         self.ppi_field.valueChanged.connect(self._ppi_changed)
         self._field(grid, 3, 0, "Resolução", self.ppi_field)
-        mode = QLabel("RGB · 8 bits")
+        mode = QLabel(tr("RGB · 8 bits"))
         mode.setObjectName("readonlyField")
-        mode.setToolTip("O OpenPix Studio edita em RGB de 8 bits por canal.")
+        mode.setToolTip(tr("O OpenPix Studio edita em RGB de 8 bits por canal."))
         self._field(grid, 3, 1, "Modo de cor", mode)
         grid.addWidget(self._background_picker(), 4, 0, 1, 2)
         grid.setRowStretch(5, 1)
@@ -349,9 +350,9 @@ class NewDocumentDialog(QDialog):
         row = QHBoxLayout(footer)
         row.setContentsMargins(16, 12, 16, 12)
         row.addStretch(1)
-        cancel = QPushButton("Cancelar")
+        cancel = QPushButton(tr("Cancelar"))
         cancel.clicked.connect(self.reject)
-        self.create = QPushButton("Criar")
+        self.create = QPushButton(tr("Criar"))
         self.create.setObjectName("primary")
         self.create.setDefault(True)
         self.create.clicked.connect(self.accept)
@@ -512,7 +513,7 @@ def size_dialog(parent, title, w=1920, h=1080, new=False):
         spin.setSuffix(" px")
         widths.append(spin)
         form.addRow(label, spin)
-    transparent = QCheckBox("Fundo transparente")
+    transparent = QCheckBox(tr("Fundo transparente"))
     if new:
         form.addRow("", transparent)
     layout.addLayout(form)
@@ -522,7 +523,7 @@ def size_dialog(parent, title, w=1920, h=1080, new=False):
     ok = buttons.button(QDialogButtonBox.StandardButton.Ok)
     ok.setText("Criar" if new else "Aplicar")
     ok.setObjectName("primary")
-    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancelar")
+    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Cancelar"))
     buttons.accepted.connect(d.accept)
     buttons.rejected.connect(d.reject)
     layout.addWidget(buttons)

@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ui.translations import tr
 from ui.native import (
     DEPTH16_FORMATS,
     EXPORT_FORMATS,
@@ -116,7 +117,7 @@ class ExportDialog(QDialog):
 
     def __init__(self, parent, engine, document, *, quality=90, light=False):
         super().__init__(parent)
-        self.setWindowTitle("Exportar")
+        self.setWindowTitle(tr("Exportar"))
         self.engine = engine
         self.document = document
         self.light = light
@@ -203,7 +204,7 @@ class ExportDialog(QDialog):
         quality_column.setContentsMargins(0, 2, 0, 0)
         quality_column.setSpacing(6)
         header = QHBoxLayout()
-        label = QLabel("Qualidade")
+        label = QLabel(tr("Qualidade"))
         label.setObjectName("fieldLabel")
         self.quality_value = QLabel()
         header.addWidget(label)
@@ -213,14 +214,14 @@ class ExportDialog(QDialog):
         self.quality = QSlider(Qt.Orientation.Horizontal)
         self.quality.setRange(1, 100)
         self.quality.setValue(max(1, min(100, int(quality))))
-        self.quality.setAccessibleName("Qualidade do JPEG")
+        self.quality.setAccessibleName(tr("Qualidade do JPEG"))
         self.quality.valueChanged.connect(self._changed)
         label.setBuddy(self.quality)
         quality_column.addWidget(self.quality)
         column.addWidget(self.quality_box)
-        self.transparent = QCheckBox("Manter transparência")
+        self.transparent = QCheckBox(tr("Manter transparência"))
         self.transparent.setChecked(True)
-        self.transparent.setToolTip("Desligada, a imagem é composta sobre branco.")
+        self.transparent.setToolTip(tr("Desligada, a imagem é composta sobre branco."))
         self.transparent.toggled.connect(self._changed)
         column.addWidget(self.transparent)
 
@@ -228,13 +229,13 @@ class ExportDialog(QDialog):
         depth_row = QHBoxLayout(self.depth_box)
         depth_row.setContentsMargins(0, 2, 0, 0)
         depth_row.setSpacing(10)
-        label = QLabel("Profundidade")
+        label = QLabel(tr("Profundidade"))
         label.setObjectName("fieldLabel")
         self.depth = QComboBox()
         self.depth.addItems([text for text, _ in DEPTHS])
-        self.depth.setAccessibleName("Bits por canal")
-        self.depth.setToolTip("A edição é em 8 bits por canal. 16 bits gravam cada valor expandido "
-                              "(255 vira 65535), para programas e fluxos que esperam arquivos de 16 bits.")
+        self.depth.setAccessibleName(tr("Bits por canal"))
+        self.depth.setToolTip(tr("A edição é em 8 bits por canal. 16 bits gravam cada valor expandido "
+                              "(255 vira 65535), para programas e fluxos que esperam arquivos de 16 bits."))
         self.depth.currentIndexChanged.connect(self._changed)
         label.setBuddy(self.depth)
         depth_row.addWidget(label)
@@ -272,7 +273,7 @@ class ExportDialog(QDialog):
             box.addWidget(widget)
             grid.addLayout(box, index // 2, index % 2)
         column.addLayout(grid)
-        note = QLabel("A largura e a altura mantêm a proporção do documento.")
+        note = QLabel(tr("A largura e a altura mantêm a proporção do documento."))
         note.setObjectName("settingHelp")
         note.setWordWrap(True)
         column.addWidget(note)
@@ -285,9 +286,9 @@ class ExportDialog(QDialog):
         row = QHBoxLayout(footer)
         row.setContentsMargins(16, 12, 16, 12)
         row.addStretch(1)
-        cancel = QPushButton("Cancelar")
+        cancel = QPushButton(tr("Cancelar"))
         cancel.clicked.connect(self.reject)
-        self.export_button = QPushButton("Exportar…")
+        self.export_button = QPushButton(tr("Exportar…"))
         self.export_button.setObjectName("primary")
         self.export_button.setDefault(True)
         self.export_button.clicked.connect(self.accept)
@@ -370,7 +371,7 @@ class ExportDialog(QDialog):
 
     def _size_label(self, value):
         """No diálogo estreito o rótulo encurta para caber ao lado do formato e das dimensões."""
-        self.size_note.setToolTip("Tamanho estimado do arquivo")
+        self.size_note.setToolTip(tr("Tamanho estimado do arquivo"))
         return ("Tamanho estimado " if self.width() >= 760 else "") + value
 
     def resizeEvent(self, event):
