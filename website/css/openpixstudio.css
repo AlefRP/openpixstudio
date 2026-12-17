@@ -2655,6 +2655,37 @@ body:has(.op-home),
 /* --------------------------------------------------------------------------
  * Responsivo
  * ------------------------------------------------------------------------ */
+/* O Material vira a navegação em gaveta abaixo de 76.25em (1220 px): põe a
+ * barra em `left: -242px` e o conteúdo dela em posição absoluta, contando que
+ * um botão de menu a deslize para dentro. Aqui ela só vira gaveta abaixo de
+ * 990 px (onde a .op-mobile-nav assume); entre 990 e 1219 px continua sendo
+ * coluna da grade, então desfazemos o deslocamento da gaveta. Sem isto a
+ * coluna aparece vazia, com a navegação fora da tela.
+ */
+/* O limite de cima é o mesmo do Material (76.25em), e não 1219px: numa
+ * janela de largura fracionária as duas consultas dele podem falhar ao
+ * mesmo tempo, e a coluna ficaria vazia justo nessa fresta. Onde as duas
+ * valem, estas regras dizem o mesmo que o modo de mesa já diria. */
+@media screen and (min-width: 990px) and (max-width: 76.25em) {
+  .md-main .md-sidebar--primary {
+    left: 0;
+    transform: none;
+  }
+
+  .md-main .md-sidebar--primary .md-nav,
+  .md-main .md-sidebar--primary .md-nav--primary,
+  .md-main .md-sidebar--primary .md-nav--primary .md-nav {
+    position: static;
+    width: auto;
+    height: auto;
+    background: transparent;
+  }
+
+  .md-main .md-sidebar--primary .md-nav__list {
+    overflow: visible;
+  }
+}
+
 @media screen and (max-width: 1279px) {
   .md-main .md-main__inner {
     grid-template-columns: 280px minmax(0, 1fr);
