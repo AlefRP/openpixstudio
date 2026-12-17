@@ -1335,6 +1335,14 @@ body {
   padding-right: 56px;
 }
 
+/* Numa tela estreita a tabela é mais larga que a página; é a caixa do Material
+   em volta dela que rola, e não a página inteira. */
+.md-typeset .md-typeset__table {
+  display: block;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
 /* Tabelas: um cartão contornado, cabeçalho em caixa-alta pequena. */
 .md-typeset table:not([class]) {
   display: table;
@@ -2931,7 +2939,7 @@ body:has(.op-home),
     display: none !important;
   }
 
-  .op-docs-article {
+  .md-content .op-docs-article {
     max-width: 876px;
   }
 
@@ -3024,7 +3032,7 @@ body:has(.op-home),
     padding-bottom: 100px;
   }
 
-  .op-docs-article {
+  .md-content .op-docs-article {
     padding: 32px 24px 56px;
   }
 }
