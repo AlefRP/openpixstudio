@@ -479,6 +479,60 @@ def command_installer(ws, args):
                            cwd=str(PROJECT))
 
 
+def changelog_section(version):
+    """Trecho do CHANGELOG.md da versão pedida, sem o título da seção.
+
+    O arquivo segue um formato simples: `## <versão> — <data>` abre a seção e o
+    próximo `## ` a fecha. Uma versão sem seção é erro: uma release sem nota é
+    uma página de download sem explicação.
+    """
+    path = PROJECT / "CHANGELOG.md"
+    if not path.exists():
+        fail("CHANGELOG.md não encontrado.")
+    linhas = path.read_text(encoding="utf-8").splitlines()
+    inicio = None
+    for i, linha in enumerate(linhas):
+        if linha.startswith("## ") and linha[3:].split("—")[0].strip() == version:
+            inicio = i + 1
+            break
+    if inicio is None:
+        fail(f"CHANGELOG.md não tem a seção da versão {version}.")
+    fim = len(linhas)
+    for i in range(inicio, len(linhas)):
+        if linhas[i].startswith("## "):
+            fim = i
+            break
+    return "\n".join(linhas[inicio:fim]).strip()
+
+
+def command_notes(ws, args):
+    """Notas da release: o trecho do CHANGELOG.md mais a tabela de download.
+
+    É o que o .github/workflows/release.yml passa ao `gh release create`, e o que
+    se lê na página da release. Rodar aqui mostra o texto antes de criar a tag.
+    """
+    version = args.version or app_version()
+    partes = [f"OpenPix Studio {version} for Windows, macOS and Linux.", "",
+              changelog_section(version), "",
+              "## Download", "",
+              "| System | File |",
+              "| --- | --- |",
+              f"| Windows | `OpenPixStudio-Setup-{version}.exe` (wizard), or the `.zip` |",
+              "| macOS | the `.dmg`: drag the application to Applications |",
+              "| Linux | the `.tar.gz`: `instalar.sh` copies it to `~/.local` |",
+              "",
+              "`SHA256SUMS.txt` carries the checksum of every file above.", ""]
+    text = "\n".join(partes)
+    if args.output:
+        Path(args.output).write_text(text, encoding="utf-8")
+        print(f"Notas em {args.output}")
+    else:
+        # Markdown com acentos e setas: o console do Windows não é UTF-8 por padrão.
+        sys.stdout.buffer.write(text.encode("utf-8"))
+        sys.stdout.buffer.flush()
+    return 0
+
+
 def command_docs(ws, args):
     """Site da documentação (MkDocs Material) em inglês, português e espanhol.
 
@@ -532,6 +586,7 @@ COMMANDS = {
     "installer": (command_installer, "instalador do Windows (só no Windows)"),
     "docs": (command_docs, "gera o site da documentação (--serve para a prévia)"),
     "paths": (command_paths, "mostra os caminhos da área externa"),
+    "notes": (command_notes, "notas da release (CHANGELOG.md da versão)"),
 }
 
 
@@ -561,6 +616,9 @@ def parser():
     docs.add_argument("--output", help="pasta de saída (padrão: artifacts/site na área externa)")
     subparsers.choices["paths"].add_argument("--format", default="text",
                                              choices=("text", "powershell", "sh", "env", "json"))
+    notes = subparsers.choices["notes"]
+    notes.add_argument("--version", help="padrão: a APP_VERSION de ui/brand.py")
+    notes.add_argument("--output", help="grava num arquivo em vez da saída padrão")
     return root
 
 

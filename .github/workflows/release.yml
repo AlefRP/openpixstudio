@@ -52,6 +52,9 @@ jobs:
             echo "::error::a tag $GITHUB_REF_NAME nao combina com a versao $versao de ui/brand.py"
             exit 1
           fi
+          # Sem a secao no CHANGELOG a release sairia sem nota nenhuma; para aqui,
+          # antes de uma hora de compilacao nos tres sistemas.
+          python -B tools/openpixstudio.py notes --version "$versao" > /dev/null
 
   windows:
     needs: versao
@@ -188,6 +191,15 @@ jobs:
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
+      - name: Notas da release
+        env:
+          VERSAO: ${{ needs.versao.outputs.versao }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B tools/openpixstudio.py notes --version "$VERSAO" --output notas.md
+          cat notas.md
+
       - name: Publicar o rascunho da release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -197,21 +209,11 @@ jobs:
           set -euo pipefail
           tag="${GITHUB_REF_TYPE:-}"
           if [ "$tag" = "tag" ]; then tag="$GITHUB_REF_NAME"; else tag="v$VERSAO"; fi
-          notas=$(cat <<TXT
-          OpenPix Studio $VERSAO, para Windows, macOS e Linux.
-
-          | Sistema | Arquivo |
-          | --- | --- |
-          | Windows | \`OpenPixStudio-Setup-$VERSAO.exe\` (assistente) ou o \`.zip\` |
-          | macOS | o \`.dmg\`: arraste o aplicativo para Aplicativos |
-          | Linux | o \`.tar.gz\`: \`instalar.sh\` copia para \`~/.local\` |
-
-          \`SHA256SUMS.txt\` traz a soma de cada arquivo.
-          TXT
-          )
+          titulo="OpenPix Studio $VERSAO"
           if gh release view "$tag" >/dev/null 2>&1; then
+            gh release edit "$tag" --title "$titulo" --notes-file notas.md
             gh release upload "$tag" saida/* --clobber
           else
             gh release create "$tag" saida/* \
-              --draft --title "OpenPix Studio $VERSAO" --notes "$notas"
+              --draft --title "$titulo" --notes-file notas.md
           fi
