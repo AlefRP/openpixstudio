@@ -1205,8 +1205,14 @@ body {
   display: none;
 }
 
+/* Dentro de uma aba, o primeiro bloco encosta no topo; os seguintes ficam
+   separados, senão dois comandos em sequência viram um bloco só. */
 .md-typeset .tabbed-block > .highlight {
-  margin: 0;
+  margin: 10px 0 0;
+}
+
+.md-typeset .tabbed-block > .highlight:first-child {
+  margin-top: 0;
 }
 
 .md-typeset .tabbed-block > .highlight pre {
@@ -2683,6 +2689,12 @@ body:has(.op-home),
 
   .md-main .md-sidebar--primary .md-nav__list {
     overflow: visible;
+  }
+
+  /* A gaveta separa os itens com um traço em cada um; na coluna isso vira
+     uma grade de linhas. */
+  .md-main .md-sidebar--primary .md-nav__item {
+    border-top: 0;
   }
 }
 
