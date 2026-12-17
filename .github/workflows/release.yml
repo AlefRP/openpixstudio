@@ -4,12 +4,14 @@
 #
 # O fluxo e o mesmo do `ci`, com dois acrescimos: confere que a tag combina com a versao
 # declarada em ui/brand.py (uma tag errada para a release inteira antes de compilar
-# qualquer coisa) e, no fim, junta os arquivos dos tres sistemas num rascunho de release
+# qualquer coisa) e, no fim, junta os arquivos dos tres sistemas numa release
 # com os SHA-256 ao lado.
 #
-# A release nasce como rascunho: alguem abre, le as notas e publica. Enquanto for
-# rascunho ela nao aparece em /releases/latest, entao o site so passa a oferecer os
-# arquivos quando a pessoa publicar.
+# A release sai publicada. E /releases/latest que os botoes de download do site
+# consultam, e um rascunho nao aparece la nem para quem esta de fora: enquanto a
+# release fosse rascunho, o site continuaria sem nada para oferecer. A conferencia
+# vem antes, no job `publicar`, que recusa uma release sem o pacote dos tres
+# sistemas e sem o assistente.
 #
 # Como lancar: acerte APP_VERSION em ui/brand.py e a versao do CMakeLists.txt, commite,
 # e entao `git tag v0.1.0 && git push origin v0.1.0`.
@@ -209,7 +211,7 @@ jobs:
           python3 -B tools/openpixstudio.py notes --version "$VERSAO" --output notas.md
           cat notas.md
 
-      - name: Publicar o rascunho da release
+      - name: Publicar a release
         env:
           GH_TOKEN: ${{ github.token }}
           VERSAO: ${{ needs.versao.outputs.versao }}
@@ -220,9 +222,10 @@ jobs:
           if [ "$tag" = "tag" ]; then tag="$GITHUB_REF_NAME"; else tag="v$VERSAO"; fi
           titulo="OpenPix Studio $VERSAO"
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release edit "$tag" --title "$titulo" --notes-file notas.md
+            # --draft=false publica tambem uma release que ja existia como rascunho.
+            gh release edit "$tag" --draft=false --title "$titulo" --notes-file notas.md
             gh release upload "$tag" saida/* --clobber
           else
             gh release create "$tag" saida/* \
-              --draft --title "$titulo" --notes-file notas.md
+              --title "$titulo" --notes-file notas.md
           fi
