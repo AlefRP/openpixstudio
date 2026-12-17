@@ -10,7 +10,6 @@ from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QIcon, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import QHBoxLayout, QListWidgetItem, QVBoxLayout, QWidget
 
-from ui.translations import tr
 from ui.components.common import tool_button
 from ui.components.empty_list import EmptyStateList
 from ui.style import checker_brush, icon
@@ -63,7 +62,7 @@ class ChannelsPanel(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(7, 8, 7, 5)
         layout.setSpacing(7)
-        self.list = EmptyStateList(tr("Abra uma imagem para ver os canais."))
+        self.list = EmptyStateList("Abra uma imagem para ver os canais.")
         self.list.setIconSize(QSize(THUMB, THUMB))
         self.list.setSpacing(0)
         self.list.itemDoubleClicked.connect(lambda item: self.loadRequested.emit(self.list.row(item)))
@@ -71,10 +70,10 @@ class ChannelsPanel(QWidget):
         layout.addWidget(self.list, 1)
         row = QHBoxLayout()
         row.setSpacing(0)
-        self.load_button = tool_button("square-dashed", tr("Carregar canal como seleção"),
+        self.load_button = tool_button("square-dashed", "Carregar canal como seleção",
                                        lambda: self.loadRequested.emit(self.list.currentRow()), light=light)
-        self.save_button = tool_button("plus", tr("Salvar seleção como canal"), self.saveRequested.emit, light=light)
-        self.delete_button = tool_button("trash", tr("Excluir canal alfa"),
+        self.save_button = tool_button("plus", "Salvar seleção como canal", self.saveRequested.emit, light=light)
+        self.delete_button = tool_button("trash", "Excluir canal alfa",
                                          lambda: self.deleteRequested.emit(self.list.currentRow() - len(COMPOSITE)),
                                          light=light)
         for button in (self.load_button, self.save_button, self.delete_button):
@@ -114,8 +113,8 @@ class ChannelsPanel(QWidget):
             self.list.clear()
             if document:
                 thumbs = channel_thumbnails(image, self.light)
-                hints = (tr("Duplo clique: seleção pela luminosidade"),) + (
-                    tr("Duplo clique: seleção pela intensidade do canal"),) * 3
+                hints = ("Duplo clique: seleção pela luminosidade",) + (
+                    "Duplo clique: seleção pela intensidade do canal",) * 3
                 for index, name in enumerate(COMPOSITE):
                     item = QListWidgetItem(QIcon(thumbs[index]), name)
                     item.setToolTip(hints[index])
@@ -124,7 +123,7 @@ class ChannelsPanel(QWidget):
                 alpha = icon("square-dashed", self.light)
                 for name in names:
                     item = QListWidgetItem(alpha, name)
-                    item.setToolTip(tr("Canal alfa · duplo clique: carregar como seleção"))
+                    item.setToolTip("Canal alfa · duplo clique: carregar como seleção")
                     item.setSizeHint(QSize(100, THUMB + 8))
                     self.list.addItem(item)
                 if 0 <= row < self.list.count():

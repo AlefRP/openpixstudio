@@ -4,15 +4,14 @@ from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPen, QPolygonF
 from PySide6.QtWidgets import QWidget
 
-from ui.translations import tr
 from ui.themes import tokens
 
 IDENTITY = [(0.0, 0.0), (1.0, 1.0)]
 # Predefinições do diálogo Curvas (aplicadas ao canal mostrado), em 0..1.
 CURVE_PRESETS = (
-    (tr("Padrão"), IDENTITY),
-    (tr("Contraste médio"), [(0.0, 0.0), (0.25, 0.2), (0.75, 0.8), (1.0, 1.0)]),
-    (tr("Contraste forte"), [(0.0, 0.0), (0.25, 0.15), (0.75, 0.85), (1.0, 1.0)]),
+    ("Padrão", IDENTITY),
+    ("Contraste médio", [(0.0, 0.0), (0.25, 0.2), (0.75, 0.8), (1.0, 1.0)]),
+    ("Contraste forte", [(0.0, 0.0), (0.25, 0.15), (0.75, 0.85), (1.0, 1.0)]),
     ("Clarear", [(0.0, 0.0), (0.5, 0.62), (1.0, 1.0)]),
     ("Escurecer", [(0.0, 0.0), (0.5, 0.38), (1.0, 1.0)]),
     ("Negativo", [(0.0, 1.0), (1.0, 0.0)]),
@@ -67,7 +66,7 @@ class CurveEditor(QWidget):
         self.setMinimumSize(280, 280)
         self.setMouseTracking(True)
         self.setCursor(Qt.CursorShape.CrossCursor)
-        self.setAccessibleName(tr("Gráfico da curva de tons"))
+        self.setAccessibleName("Gráfico da curva de tons")
 
     def set_channel(self, index):
         self.channel = index
@@ -243,7 +242,7 @@ class TonalBar(QWidget):
         super().__init__(parent)
         self.editor = editor
         self.setFixedHeight(6)
-        self.setAccessibleName(tr("Escala de tons de 0 a 255"))
+        self.setAccessibleName("Escala de tons de 0 a 255")
         editor.selectionChanged.connect(self.update)
 
     def paintEvent(self, event):

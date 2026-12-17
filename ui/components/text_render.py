@@ -11,7 +11,7 @@ from PySide6.QtGui import QColor, QFont, QFontMetricsF, QImage, QPainter
 PADDING = 4  # folga em volta do texto, para o antisserrilhado não ser cortado
 ALIGNMENTS = (Qt.AlignmentFlag.AlignLeft, Qt.AlignmentFlag.AlignHCenter, Qt.AlignmentFlag.AlignRight)
 DEFAULTS = {
-    "kind": "text", "text": "", "family": tr("Segoe UI"), "size": 72,
+    "kind": "text", "text": "", "family": "Segoe UI", "size": 72,
     "bold": False, "italic": False, "color": "#000000", "align": 0,
 }
 
@@ -47,4 +47,4 @@ def render_text(spec):
 
 
 def text_layer_name(spec):
-    return " ".join(spec["text"].split())[:40] or tr("Texto")
+    return " ".join(spec["text"].split())[:40] or "Texto"

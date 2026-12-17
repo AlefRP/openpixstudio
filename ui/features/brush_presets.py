@@ -12,7 +12,6 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QInputDialog
 
-from ui.translations import tr
 from ui.features.libraries import library_dir
 
 FILE_NAME = "predefinicoes-pincel.json"
@@ -64,9 +63,9 @@ class BrushPresets:
                 menu.addSeparator()
             menu.addAction(name, lambda i=index: self.apply(i))
         menu.addSeparator()
-        menu.addAction(tr("Salvar o pincel atual…"), self.ask_save)
+        menu.addAction("Salvar o pincel atual…", self.ask_save)
         if self.user:
-            remove = menu.addMenu(tr("Remover"))
+            remove = menu.addMenu("Remover")
             for index, (name, _) in enumerate(self.user):
                 remove.addAction(name, lambda i=index: self.remove(i))
 

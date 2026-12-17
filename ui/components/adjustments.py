@@ -13,10 +13,10 @@ ADJUSTMENT_GROUP = 0  # PX_FXG_ADJUST
 # Título do grupo que começa em cada ajuste (os grupos seguem as seções do catálogo).
 SECTION_TITLES = {
     "brightness_contrast": "TOM",
-    "vibrance": tr("COR"),
-    "invert": tr("CONVERSÃO"),
-    "desaturate": tr("CORREÇÃO"),
-    "auto_tone": tr("AUTOMÁTICOS"),
+    "vibrance": "COR",
+    "invert": "CONVERSÃO",
+    "desaturate": "CORREÇÃO",
+    "auto_tone": "AUTOMÁTICOS",
 }
 ROLE_COMMAND = Qt.ItemDataRole.UserRole
 ROLE_ICON = Qt.ItemDataRole.UserRole + 1
@@ -39,12 +39,11 @@ class AdjustmentList(QListWidget):
             if title or (effect["section"] and self.count()):
                 self._add_header(title or "OUTROS")
             name = "adj-" + effect["id"]
-            item = QListWidgetItem(icon(name, light), tr(effect["label"]))
+            item = QListWidgetItem(icon(name, light), effect["label"])
             item.setData(ROLE_COMMAND, effect["command"])
             item.setData(ROLE_ICON, name)
             item.setSizeHint(QSize(100, 28))
-            item.setToolTip(tr(effect["label"])
-                            + (tr("…  (abre com prévia)") if effect["params"] or effect["curves"] else ""))
+            item.setToolTip(effect["label"] + ("…  (abre com prévia)" if effect["params"] or effect["curves"] else ""))
             self.addItem(item)
         self.itemClicked.connect(self._clicked)
 

@@ -13,7 +13,6 @@ from PySide6.QtWidgets import (
     QPushButton, QSpinBox, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from ui.translations import tr
 from ui.components.effect_controls import ColorControl, NumberControl
 from ui.native import GRADIENT_KINDS, STYLE_KINDS
 
@@ -120,7 +119,7 @@ class LayerStyleDialog(QDialog):
         self.effects = QListWidget()
         self.effects.setObjectName("styleEffects")
         self.effects.setFixedWidth(210)
-        self.effects.setAccessibleName(tr("Efeitos"))
+        self.effects.setAccessibleName("Efeitos")
         head = QListWidgetItem(HEAD)
         head.setData(Qt.ItemDataRole.UserRole, None)
         self.effects.addItem(head)
@@ -140,17 +139,17 @@ class LayerStyleDialog(QDialog):
 
         actions = QVBoxLayout()
         actions.setSpacing(6)
-        ok = QPushButton(tr("OK"))
+        ok = QPushButton("OK")
         ok.setObjectName("primary")
         ok.setDefault(True)
         ok.clicked.connect(self.accept)
-        cancel = QPushButton(tr("Cancelar"))
+        cancel = QPushButton("Cancelar")
         cancel.clicked.connect(self.reject)
-        self.reset_button = QPushButton(tr("Padrões do efeito"))
-        self.reset_button.setToolTip(tr("Volta o efeito mostrado aos valores iniciais"))
+        self.reset_button = QPushButton("Padrões do efeito")
+        self.reset_button.setToolTip("Volta o efeito mostrado aos valores iniciais")
         self.reset_button.clicked.connect(self.reset_current)
-        self.clear_button = QPushButton(tr("Desligar todos"))
-        self.clear_button.setToolTip(tr("Desliga os efeitos; as opções de mesclagem voltam ao neutro"))
+        self.clear_button = QPushButton("Desligar todos")
+        self.clear_button.setToolTip("Desliga os efeitos; as opções de mesclagem voltam ao neutro")
         self.clear_button.clicked.connect(self.clear_all)
         for button in (ok, cancel):
             button.setMinimumWidth(130)
@@ -281,7 +280,7 @@ class LayerStyleDialog(QDialog):
                     lambda s=spin, r=row, c=column: self._quiet(s, int(self._style["blend_if"][r][c])))
                 ranges.addWidget(spin, row + 1, column + 1)
         ranges.setColumnStretch(5, 1)
-        heading = QLabel(tr("Mesclar por luminosidade"))
+        heading = QLabel("Mesclar por luminosidade")
         heading.setObjectName("sectionTitle")
         grid.addWidget(heading, grid.rowCount(), 0, 1, 2)
         grid.addLayout(ranges, grid.rowCount(), 0, 1, 2)

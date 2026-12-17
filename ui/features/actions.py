@@ -35,7 +35,6 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ui.translations import tr
 from ui.automation.batch import OUTPUT_FORMATS, input_files, output_path, process
 from ui.automation.commands.common import CURVE_CHANNELS, hex_color
 from ui.automation.schema import CommandError, validate
@@ -285,7 +284,7 @@ class ActionsDialog(QDialog):
         self.store = store
         self.recorder = recorder
         self.session = AutomationSession(window.engine, live=True)  # só para rótulos e conferência
-        self.setWindowTitle(tr("Ações"))
+        self.setWindowTitle("Ações")
         self.setModal(False)
         self.setMinimumSize(640, 380)
         self.resize(700, 440)
@@ -298,19 +297,19 @@ class ActionsDialog(QDialog):
         grid.setContentsMargins(16, 14, 16, 12)
         grid.setHorizontalSpacing(14)
         grid.setVerticalSpacing(8)
-        title = QLabel(tr("AÇÕES"))
+        title = QLabel("AÇÕES")
         title.setObjectName("groupTitle")
         grid.addWidget(title, 0, 0)
-        self.steps_title = QLabel(tr("PASSOS"))
+        self.steps_title = QLabel("PASSOS")
         self.steps_title.setObjectName("groupTitle")
         grid.addWidget(self.steps_title, 0, 1)
         self.list = QListWidget()
-        self.list.setAccessibleName(tr("Ações"))
+        self.list.setAccessibleName("Ações")
         self.list.currentRowChanged.connect(self._show_steps)
         self.list.itemDoubleClicked.connect(lambda _: self.run_current())
         grid.addWidget(self.list, 1, 0)
         self.steps = QListWidget()
-        self.steps.setAccessibleName(tr("Passos da ação"))
+        self.steps.setAccessibleName("Passos da ação")
         grid.addWidget(self.steps, 1, 1)
         grid.setColumnStretch(0, 2)
         grid.setColumnStretch(1, 3)
@@ -319,15 +318,15 @@ class ActionsDialog(QDialog):
         left = QHBoxLayout()
         left.setSpacing(6)
         left.addWidget(_button("Nova", self.new_action, "Nova ação vazia"))
-        more = QPushButton(tr("Mais"))
+        more = QPushButton("Mais")
         more.setAutoDefault(False)
         menu = QMenu(more)
-        menu.addAction(tr("Duplicar"), self.duplicate)
-        menu.addAction(tr("Renomear…"), self.rename)
-        menu.addAction(tr("Excluir…"), self.delete)
+        menu.addAction("Duplicar", self.duplicate)
+        menu.addAction("Renomear…", self.rename)
+        menu.addAction("Excluir…", self.delete)
         menu.addSeparator()
-        menu.addAction(tr("Importar…"), self.import_file)
-        menu.addAction(tr("Exportar…"), self.export_file)
+        menu.addAction("Importar…", self.import_file)
+        menu.addAction("Exportar…", self.export_file)
         more.setMenu(menu)
         self.more_menu = menu  # testes
         left.addWidget(more)
@@ -357,7 +356,7 @@ class ActionsDialog(QDialog):
         row.setSpacing(8)
         row.addStretch(1)
         row.addWidget(_button("Lote…", self.open_batch, "Executa a ação em todas as imagens de uma pasta"))
-        self.run_button = QPushButton(tr("Executar"))
+        self.run_button = QPushButton("Executar")
         self.run_button.setObjectName("primary")
         self.run_button.clicked.connect(self.run_current)
         row.addWidget(self.run_button)
@@ -396,7 +395,7 @@ class ActionsDialog(QDialog):
         keep = self.steps.currentRow()
         self.steps.clear()
         if index is None:
-            self.steps_title.setText(tr("PASSOS"))
+            self.steps_title.setText("PASSOS")
             self._sync_record()
             return
         steps = self.store.actions[index]["steps"]
@@ -423,7 +422,7 @@ class ActionsDialog(QDialog):
             self.note.setText(f"Gravando em “{name}”: comandos, ajustes, filtros, tamanho da imagem e consulta de "
                               "cores confirmados na janela viram passos. Pinceladas e seleções à mão não são gravadas.")
         elif not self.store.load_error:
-            self.note.setText(tr("Executar aplica os passos ao documento aberto; Lote, a cada imagem de uma pasta."))
+            self.note.setText("Executar aplica os passos ao documento aberto; Lote, a cada imagem de uma pasta.")
 
     def new_action(self):
         name, ok = QInputDialog.getText(self, "Nova ação", "Nome:", text=self.store.unique_name("Ação"))
@@ -574,13 +573,13 @@ def edit_steps_dialog(parent, session, name, steps):
     d.setWindowTitle(f"Passos de “{name}”")
     d.resize(560, 420)
     layout = QVBoxLayout(d)
-    help_text = QLabel(tr("Um passo por objeto: {\"id\": comando, \"params\": {...}}. Os comandos são os de "
-                       "openpixstudio-cli commands."))
+    help_text = QLabel("Um passo por objeto: {\"id\": comando, \"params\": {...}}. Os comandos são os de "
+                       "openpixstudio-cli commands.")
     help_text.setObjectName("settingHelp")
     help_text.setWordWrap(True)
     layout.addWidget(help_text)
     editor = QPlainTextEdit(json.dumps(steps, ensure_ascii=False, indent=2))
-    editor.setAccessibleName(tr("Passos em JSON"))
+    editor.setAccessibleName("Passos em JSON")
     layout.addWidget(editor, 1)
     error = QLabel()
     error.setObjectName("settingHelp")
@@ -588,9 +587,9 @@ def edit_steps_dialog(parent, session, name, steps):
     layout.addWidget(error)
     row = QHBoxLayout()
     row.addStretch(1)
-    cancel = QPushButton(tr("Cancelar"))
+    cancel = QPushButton("Cancelar")
     cancel.clicked.connect(d.reject)
-    ok = QPushButton(tr("OK"))
+    ok = QPushButton("OK")
     ok.setObjectName("primary")
     row.addWidget(cancel)
     row.addWidget(ok)
@@ -632,7 +631,7 @@ class BatchDialog(QDialog):
         self.session = None
         self.queue = []
         self.done_count = self.failed = 0
-        self.setWindowTitle(tr("Lote"))
+        self.setWindowTitle("Lote")
         self.setMinimumWidth(520)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -652,11 +651,11 @@ class BatchDialog(QDialog):
         self.source = QLineEdit()
         self.target = QLineEdit()
         self.format = QComboBox()
-        self.format.addItem(tr("Mesmo do original"), None)
+        self.format.addItem("Mesmo do original", None)
         for key in OUTPUT_FORMATS:
             self.format.addItem(FORMAT_LABELS[key], key)
         self.suffix = QLineEdit()
-        self.suffix.setPlaceholderText(tr("ex.: -web"))
+        self.suffix.setPlaceholderText("ex.: -web")
         self.suffix.setMaxLength(40)
         rows = (("Ação", self.action, None), ("Pasta de entrada", self.source, self.source),
                 ("Pasta de saída", self.target, self.target), ("Formato", self.format, None),
@@ -675,12 +674,12 @@ class BatchDialog(QDialog):
         form.addWidget(self.progress, len(rows), 0, 1, 3)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
-        self.log.setAccessibleName(tr("Resultado do lote"))
+        self.log.setAccessibleName("Resultado do lote")
         self.log.setMaximumBlockCount(5000)
         self.log.hide()
         form.addWidget(self.log, len(rows) + 1, 0, 1, 3)
-        self.summary = QLabel(tr("Cada imagem abre, recebe a ação, é gravada na pasta de saída e fecha; os originais "
-                              "não mudam."))
+        self.summary = QLabel("Cada imagem abre, recebe a ação, é gravada na pasta de saída e fecha; os originais "
+                              "não mudam.")
         self.summary.setObjectName("settingHelp")
         self.summary.setWordWrap(True)
         form.addWidget(self.summary, len(rows) + 2, 0, 1, 3)
@@ -691,7 +690,7 @@ class BatchDialog(QDialog):
         buttons.setContentsMargins(16, 10, 16, 10)
         buttons.addStretch(1)
         self.close_button = _button("Fechar", self.reject)
-        self.start_button = QPushButton(tr("Executar"))
+        self.start_button = QPushButton("Executar")
         self.start_button.setObjectName("primary")
         self.start_button.clicked.connect(self.start)
         buttons.addWidget(self.close_button)
@@ -727,7 +726,7 @@ class BatchDialog(QDialog):
         self.progress.show()
         self.log.clear()
         self.log.show()
-        self.start_button.setText(tr("Parar"))
+        self.start_button.setText("Parar")
         self.close_button.setEnabled(False)
         for widget in (self.action, self.source, self.target, self.format, self.suffix):
             widget.setEnabled(False)
@@ -795,7 +794,7 @@ class BatchDialog(QDialog):
         text += " (interrompido)." if stopped else "."
         self.summary.setText(text)
         self.window.statusBar().showMessage(f"Lote: {text}", 10000)
-        self.start_button.setText(tr("Executar"))
+        self.start_button.setText("Executar")
         self.close_button.setEnabled(True)
         for widget in (self.action, self.source, self.target, self.format, self.suffix):
             widget.setEnabled(True)

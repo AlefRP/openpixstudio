@@ -2,7 +2,6 @@
 
 from PySide6.QtWidgets import QCheckBox, QDialog, QFormLayout, QLabel, QSpinBox, QVBoxLayout
 
-from ui.translations import tr
 from ui.dialogs.basic_editing import _buttons
 
 MAX_FACTOR = 2  # PX_SEAM_MAX_FACTOR (src/core/px_content.h)
@@ -13,7 +12,7 @@ class ContentScaleDialog(QDialog):
 
     def __init__(self, parent, size, *, has_selection=False):
         super().__init__(parent)
-        self.setWindowTitle(tr("Escala sensível ao conteúdo"))
+        self.setWindowTitle("Escala sensível ao conteúdo")
         self.setMinimumWidth(340)
         width, height = size
         layout = QVBoxLayout(self)
@@ -33,8 +32,8 @@ class ContentScaleDialog(QDialog):
         self.height.setSuffix(" px")
         form.addRow("Largura", self.width)
         form.addRow("Altura", self.height)
-        self.protect = QCheckBox(tr("Proteger a seleção"))
-        self.protect.setToolTip(tr("As costuras evitam o que está selecionado"))
+        self.protect = QCheckBox("Proteger a seleção")
+        self.protect.setToolTip("As costuras evitam o que está selecionado")
         self.protect.setEnabled(has_selection)
         self.protect.setChecked(has_selection)
         form.addRow(self.protect)

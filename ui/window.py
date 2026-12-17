@@ -16,7 +16,6 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QInputDialog,
 )
-from ui.translations import tr
 from ui.native import CMD, DIALOG_EFFECT, DIALOG_MESSAGE, EXPORT_FORMATS, MAX_DIMENSION, THUMB_SIZE
 from ui.dialogs.document import new_document_dialog, size_dialog
 from ui.dialogs.export import export_dialog
@@ -482,7 +481,7 @@ class Window(QMainWindow):
         if transform is None or not transform.active:
             return True
         answer = QMessageBox.question(
-            self, tr("Transformação em andamento"), tr("Aplicar a transformação antes de continuar?"),
+            self, "Transformação em andamento", "Aplicar a transformação antes de continuar?",
             QMessageBox.StandardButton.Apply | QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Apply,
         )
@@ -526,7 +525,7 @@ class Window(QMainWindow):
         if ses["dirty"]:
             answer = QMessageBox.question(
                 self,
-                tr("Salvar alterações?"),
+                "Salvar alterações?",
                 f'Salvar as alterações em “{ses["name"]}”?',
                 QMessageBox.StandardButton.Save
                 | QMessageBox.StandardButton.Discard
@@ -595,10 +594,10 @@ class Window(QMainWindow):
                 if c["key"]
             )
             box = QMessageBox(self)
-            box.setWindowTitle(tr("Atalhos"))
+            box.setWindowTitle("Atalhos")
             box.setText(
-                tr("Ferramentas: V M L W C I B E G S P T U H Z (repita a tecla para alternar no grupo)\n"
-                "Espaço: mover a vista · X: trocar cores · D: cores padrão · Ctrl+Shift+P: paleta de comandos")
+                "Ferramentas: V M L W C I B E G S P T U H Z (repita a tecla para alternar no grupo)\n"
+                "Espaço: mover a vista · X: trocar cores · D: cores padrão · Ctrl+Shift+P: paleta de comandos"
             )
             box.setDetailedText(text)
             box.exec()

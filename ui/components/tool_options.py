@@ -28,7 +28,6 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ui.translations import tr
 from ui.components.gradient_editor import gradient_icon, two_colors, unit
 from ui.components.toolbox import TOOL_LAYOUT
 from ui.native import (
@@ -139,9 +138,9 @@ class ToolChip(ChevronButton):
         self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self.setIcon(icon(symbol, light))
         self.setIconSize(QSize(17, 17))
-        self.setText(tr(name))
-        self.setToolTip(f"{tr(name)} ({key})")
-        self.setAccessibleName(tr("Ferramenta: {nome}").format(nome=tr(name)))
+        self.setText(name)
+        self.setToolTip(f"{name} ({key})")
+        self.setAccessibleName(f"Ferramenta: {name}")
         self.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
 
 
@@ -183,7 +182,7 @@ class ScrubLabel(QLabel):
         self.spin = spin
         self.setObjectName("optionLabel")
         self.setCursor(Qt.CursorShape.SizeHorCursor)
-        self.setToolTip(tr("Arraste para os lados para ajustar"))
+        self.setToolTip("Arraste para os lados para ajustar")
         self._start_x = None
         self._start_value = 0
 
@@ -405,7 +404,7 @@ class ToolOptionsBar(QToolBar):
     def _tip_panel(self, tool, settings, light, library):
         """Ponta (forma, ângulo e redondeza), suavização do traço e o que a pressão da caneta controla."""
         panel = self.popup("Ponta", "Ponta, suavização e pressão da caneta", light)
-        shapes = [tr("Redonda")] + [tr("Ponta {n}").format(n=n) for n in range(1, library["tips"] + 1)]
+        shapes = ["Redonda"] + [f"Ponta {n}" for n in range(1, library["tips"] + 1)]
         icons = [None] + [self.tip_icon(n) if self.tip_icon else None for n in range(1, library["tips"] + 1)]
         self.combo("tip", shapes, settings, label="Forma", panel=panel, icons=icons)
         self.number("angle", "Ângulo", settings, unit="°", panel=panel)
@@ -414,9 +413,7 @@ class ToolOptionsBar(QToolBar):
         self.check("pressure_size", "Pressão controla o tamanho", settings, panel=panel)
         self.number("min_size", "Tamanho mínimo", settings, percent=True, panel=panel)
         strength = STRENGTH[tool][1] if tool in STRENGTH else "a opacidade"
-        # O rótulo já vem traduzido: check() não traduziria a frase montada.
-        self.check("pressure_opacity", tr("Pressão controla {forca}").format(forca=tr(strength)),
-                   settings, panel=panel)
+        self.check("pressure_opacity", f"Pressão controla {strength}", settings, panel=panel)
 
     def _pattern_choice(self, settings, library):
         """Padrão do carimbo de padrão; sem nenhum, a dica de como definir."""
@@ -431,9 +428,9 @@ class ToolOptionsBar(QToolBar):
         """Menu de predefinições do pincel; o conteúdo vem do coordenador a cada abertura."""
         button = ChevronButton(light)
         button.setObjectName("optionPopup")
-        button.setText(tr("Predefinições"))
-        button.setToolTip(tr("Predefinições de pincel"))
-        button.setAccessibleName(tr("Predefinições de pincel"))
+        button.setText("Predefinições")
+        button.setToolTip("Predefinições de pincel")
+        button.setAccessibleName("Predefinições de pincel")
         button.setFixedHeight(FIELD_HEIGHT)
         menu = QMenu(button)
         menu.aboutToShow.connect(lambda: (menu.clear(), self.preset_menu(menu, tool)))
@@ -450,8 +447,8 @@ class ToolOptionsBar(QToolBar):
         button.setObjectName("gradientPreview")
         button.setIconSize(QSize(64, 16))
         button.setFixedHeight(FIELD_HEIGHT)
-        button.setToolTip(tr("Editar degradê…"))
-        button.setAccessibleName(tr("Editar degradê"))
+        button.setToolTip("Editar degradê…")
+        button.setAccessibleName("Editar degradê")
         button.clicked.connect(self.gradientEditRequested)
         box, row = self._group()
         row.addWidget(button)
@@ -462,9 +459,9 @@ class ToolOptionsBar(QToolBar):
         """Botão da barra que abre um painel suspenso; devolve o painel para receber campos."""
         button = ChevronButton(light)
         button.setObjectName("optionPopup")
-        button.setText(tr(text))
-        button.setToolTip(tr(tooltip))
-        button.setAccessibleName(tr(tooltip))
+        button.setText(text)
+        button.setToolTip(tooltip)
+        button.setAccessibleName(tooltip)
         button.setFixedHeight(FIELD_HEIGHT)
         panel = OptionsPanel(button)
         button.clicked.connect(lambda: panel.open_below(button))
@@ -482,7 +479,7 @@ class ToolOptionsBar(QToolBar):
         action = self.actions_by_id[CMD["EXPORT"]]
         button = QToolButton()
         button.setObjectName("primaryTool")
-        button.setText(tr("Exportar"))  # rótulo curto do design; a ação mantém o nome completo do menu
+        button.setText("Exportar")  # rótulo curto do design; a ação mantém o nome completo do menu
         shortcut = action.shortcut().toString()
         button.setToolTip(action.text() + (f" ({shortcut})" if shortcut else ""))
         button.setFixedHeight(26)
@@ -530,13 +527,13 @@ class ToolOptionsBar(QToolBar):
         spin.setSuffix(" %" if percent else unit)
         spin.setValue(round(settings[key] * multiplier))
         spin.valueChanged.connect(lambda value: self.settingChanged.emit(key, value / multiplier))
-        spin.setAccessibleName(tr(label))
-        self._place((ScrubLabel(tr(label), spin), spin), panel)
+        spin.setAccessibleName(label)
+        self._place((ScrubLabel(label, spin), spin), panel)
         self.controls[key] = (spin, multiplier)
 
     def check(self, key, label, settings, *, panel=None):
         self._info(key, ("bool",))
-        control = QCheckBox(tr(label))
+        control = QCheckBox(label)
         control.setChecked(bool(settings[key]))
         control.toggled.connect(lambda value: self.settingChanged.emit(key, float(value)))
         self._place((control,), panel)
@@ -549,24 +546,24 @@ class ToolOptionsBar(QToolBar):
         for index, value in enumerate(values):
             item_icon = icons[index] if icons and index < len(icons) else None
             if item_icon is not None:
-                control.addItem(item_icon, tr(value))
+                control.addItem(item_icon, value)
             else:
-                control.addItem(tr(value))
+                control.addItem(value)
         control.setFixedHeight(FIELD_HEIGHT)
         control.setCurrentIndex(settings[key])
         control.currentIndexChanged.connect(lambda value: self.settingChanged.emit(key, float(value)))
         widgets = (control,)
         if label:
-            caption = QLabel(tr(label))
+            caption = QLabel(label)
             caption.setObjectName("optionCaption")
-            control.setAccessibleName(tr(label))
+            control.setAccessibleName(label)
             widgets = (caption, control)
         self._place(widgets, panel)
         self.controls[key] = (control, 1)
 
     def hint(self, text):
         box, row = self._group()
-        label = QLabel(tr(text))
+        label = QLabel(text)
         label.setObjectName("muted")
         row.addWidget(label)
         self.addWidget(box)

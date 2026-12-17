@@ -20,7 +20,6 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
-from ui.translations import tr
 from ui import brand
 from ui.components.canvas_gl import make_canvas
 from ui.components.toolbox import ToolPalette
@@ -31,18 +30,18 @@ from ui.themes import METRICS, SPACE, tokens
 # Tela inicial do design: barra lateral com Novo/Abrir e navegação, e à direita o
 # nome do programa com a tabela de arquivos recentes.
 SIDEBAR_ACTIONS = (
-    (tr("Novo…"), "NEW", True),
-    (tr("Abrir…"), "OPEN", False),
+    ("Novo…", "NEW", True),
+    ("Abrir…", "OPEN", False),
 )
 RECENT_COLUMNS = (
     ("Nome", 38, Qt.AlignmentFlag.AlignLeft),
     ("Pasta", 32, Qt.AlignmentFlag.AlignLeft),
     ("Modificado", 16, Qt.AlignmentFlag.AlignLeft),
-    (tr("Tamanho"), 14, Qt.AlignmentFlag.AlignRight),
+    ("Tamanho", 14, Qt.AlignmentFlag.AlignRight),
 )
 RECENT_SHOWN = 12
-WEEKDAYS = ("segunda-feira", tr("terça-feira"), "quarta-feira", "quinta-feira",
-            "sexta-feira", tr("sábado"), "domingo")
+WEEKDAYS = ("segunda-feira", "terça-feira", "quarta-feira", "quinta-feira",
+            "sexta-feira", "sábado", "domingo")
 MONTHS = ("jan.", "fev.", "mar.", "abr.", "maio", "jun.",
           "jul.", "ago.", "set.", "out.", "nov.", "dez.")
 
@@ -158,12 +157,12 @@ class WelcomePage(QWidget):
         self.nav_items = []
         nav = QVBoxLayout()
         nav.setSpacing(SPACE.x1 // 2)
-        home = SidebarItem(tr("Início"), "house")
+        home = SidebarItem("Início", "house")
         home.setChecked(True)
-        home.setToolTip(tr("Tela inicial"))
+        home.setToolTip("Tela inicial")
         nav.addWidget(home)
         learn = SidebarItem("Aprender", "graduation-cap")
-        learn.setToolTip(tr("Atalhos de teclado"))
+        learn.setToolTip("Atalhos de teclado")
         # "Aprender" abre a lista de atalhos, que é a ajuda que o programa tem hoje.
         learn.clicked.connect(
             lambda: (learn.setChecked(False), self.commandRequested.emit(CMD["SHORTCUTS"]))
@@ -205,13 +204,13 @@ class WelcomePage(QWidget):
 
         head = QHBoxLayout()
         head.setContentsMargins(0, 0, 0, 0)
-        heading = QLabel(tr("Recentes"))
+        heading = QLabel("Recentes")
         heading.setObjectName("homeSection")
         head.addWidget(heading)
         head.addStretch(1)
         self.filter = QLineEdit()
-        self.filter.setPlaceholderText(tr("Filtrar arquivos recentes"))
-        self.filter.setAccessibleName(tr("Filtrar arquivos recentes"))
+        self.filter.setPlaceholderText("Filtrar arquivos recentes")
+        self.filter.setAccessibleName("Filtrar arquivos recentes")
         self.filter.setFixedWidth(METRICS.filter_field)
         self.filter.setClearButtonEnabled(True)
         self.filter.textChanged.connect(self._apply_filter)
@@ -238,7 +237,7 @@ class WelcomePage(QWidget):
         self.recent.itemDoubleClicked.connect(self._open_recent)
         column.addWidget(self.recent)
 
-        self.hint = QLabel(tr("Arraste imagens para esta janela para abri-las."))
+        self.hint = QLabel("Arraste imagens para esta janela para abri-las.")
         self.hint.setObjectName("homeHint")
         column.addSpacing(SPACE.x4 + 2)
         column.addWidget(self.hint)
@@ -280,8 +279,8 @@ class WelcomePage(QWidget):
             shown += 1
         if not shown:  # sem linhas a tabela vira uma faixa com a explicação
             empty = QTreeWidgetItem([
-                tr("Nenhum recente com esse nome.") if self.recent_paths
-                else tr("Nenhum arquivo recente ainda."), "", "", "",
+                "Nenhum recente com esse nome." if self.recent_paths
+                else "Nenhum arquivo recente ainda.", "", "", "",
             ])
             empty.setFlags(Qt.ItemFlag.NoItemFlags)
             self.recent.addTopLevelItem(empty)

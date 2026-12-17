@@ -7,7 +7,6 @@ copiada pela área de desenho e o painel Canais carrega um canal como seleção.
 
 from PySide6.QtGui import QImage
 
-from ui.translations import tr
 from ui import native
 from ui.components.channels_panel import COMPOSITE, ChannelsPanel
 from ui.components.navigator import NavigatorPanel, image_point
@@ -32,7 +31,7 @@ def install(window):
     engine, canvas = window.engine, window.canvas
     navigator = NavigatorPanel(light=window.light)
     channels = ChannelsPanel(light=window.light)
-    window.studio.color_tabs.addTab(navigator, tr("Navegador"))
+    window.studio.color_tabs.addTab(navigator, "Navegador")
     window.studio.document_tabs.insertTab(1, channels, "Canais")
     window.navigator, window.channels_panel = navigator, channels
     theme = {"light": window.light}

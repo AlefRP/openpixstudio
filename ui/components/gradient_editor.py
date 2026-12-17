@@ -10,7 +10,6 @@ from PySide6.QtWidgets import (
     QColorDialog, QHBoxLayout, QLabel, QPushButton, QSpinBox, QToolButton, QVBoxLayout, QWidget,
 )
 
-from ui.translations import tr
 from ui.style import checker_tile
 from ui.themes import SPACE, tokens
 
@@ -18,12 +17,12 @@ MAX_STOPS = 16  # PX_GRADIENT_MAX_STOPS
 
 # Predefinições: (nome, paradas). None = cores da frente e do fundo no momento do uso.
 PRESETS = (
-    (tr("Frente → fundo"), None),
-    (tr("Preto → branco"), [[0, 0, 0, 0, 1], [1, 1, 1, 1, 1]]),
-    (tr("Cor → transparente"), "fg-clear"),
-    (tr("Arco-íris"), [[0, 1, 0, 0, 1], [0.2, 1, 0.85, 0, 1], [0.4, 0, 0.8, 0.2, 1], [0.6, 0, 0.75, 1, 1],
+    ("Frente → fundo", None),
+    ("Preto → branco", [[0, 0, 0, 0, 1], [1, 1, 1, 1, 1]]),
+    ("Cor → transparente", "fg-clear"),
+    ("Arco-íris", [[0, 1, 0, 0, 1], [0.2, 1, 0.85, 0, 1], [0.4, 0, 0.8, 0.2, 1], [0.6, 0, 0.75, 1, 1],
                    [0.8, 0.2, 0.2, 1, 1], [1, 0.8, 0, 1, 1]]),
-    (tr("Pôr do sol"), [[0, 0.16, 0.05, 0.35, 1], [0.45, 0.85, 0.2, 0.3, 1], [0.75, 1, 0.55, 0.15, 1],
+    ("Pôr do sol", [[0, 0.16, 0.05, 0.35, 1], [0.45, 0.85, 0.2, 0.3, 1], [0.75, 1, 0.55, 0.15, 1],
                     [1, 1, 0.9, 0.55, 1]]),
     ("Cobre", [[0, 0.35, 0.13, 0.05, 1], [0.4, 0.85, 0.5, 0.3, 1], [0.6, 1, 0.82, 0.65, 1],
                [1, 0.45, 0.2, 0.08, 1]]),
@@ -126,9 +125,9 @@ class GradientBar(QWidget):
         self._removing = False
         self.setMinimumSize(300, self.BAR + self.MARK + 14)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self.setAccessibleName(tr("Paradas do degradê"))
-        self.setToolTip(tr("Clique na faixa para criar uma parada · arraste para mover · "
-                        "arraste para baixo ou Delete remove · clique duplo escolhe a cor"))
+        self.setAccessibleName("Paradas do degradê")
+        self.setToolTip("Clique na faixa para criar uma parada · arraste para mover · "
+                        "arraste para baixo ou Delete remove · clique duplo escolhe a cor")
 
     def sizeHint(self):
         return QSize(360, self.BAR + self.MARK + 16)
@@ -291,7 +290,7 @@ class GradientEditor(QWidget):
 
         presets = QHBoxLayout()
         presets.setSpacing(4)
-        caption = QLabel(tr("Predefinições"))
+        caption = QLabel("Predefinições")
         caption.setObjectName("muted")
         presets.addWidget(caption)
         self.preset_buttons = []
@@ -314,19 +313,19 @@ class GradientEditor(QWidget):
         row = QHBoxLayout()
         row.setSpacing(6)
         self.color = QPushButton()
-        self.color.setAccessibleName(tr("Cor da parada"))
+        self.color.setAccessibleName("Cor da parada")
         self.color.clicked.connect(self.choose_color)
         self.alpha = QSpinBox()
         self.alpha.setRange(0, 100)
         self.alpha.setSuffix(" %")
-        self.alpha.setAccessibleName(tr("Opacidade da parada"))
+        self.alpha.setAccessibleName("Opacidade da parada")
         self.position = QSpinBox()
         self.position.setRange(0, 100)
         self.position.setSuffix(" %")
-        self.position.setAccessibleName(tr("Posição da parada"))
-        self.remove = QPushButton(tr("Remover"))
+        self.position.setAccessibleName("Posição da parada")
+        self.remove = QPushButton("Remover")
         self.remove.clicked.connect(self.bar.remove_current)
-        for label, widget in ((tr("Cor"), self.color), (tr("Opacidade"), self.alpha), (tr("Posição"), self.position)):
+        for label, widget in (("Cor", self.color), ("Opacidade", self.alpha), ("Posição", self.position)):
             text = QLabel(label)
             text.setBuddy(widget)
             row.addWidget(text)
@@ -351,7 +350,7 @@ class GradientEditor(QWidget):
 
     def choose_color(self):
         stop = self.bar.current()
-        color = QColorDialog.getColor(qcolor([0, *stop[1:4], 1]), self, tr("Cor da parada"))
+        color = QColorDialog.getColor(qcolor([0, *stop[1:4], 1]), self, "Cor da parada")
         if color.isValid():
             self.bar.update_current(color=(color.redF(), color.greenF(), color.blueF()))
 

@@ -7,7 +7,6 @@ from PySide6.QtCore import QObject, QPointF, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton
 
-from ui.translations import tr
 from ui.themes import tokens
 
 
@@ -59,17 +58,17 @@ class CanvasTransform(QObject):
         row.setContentsMargins(6, 4, 6, 4)
         self.label = QLabel()
         row.addWidget(self.label)
-        self.apply_button = QPushButton(tr("Aplicar"))
+        self.apply_button = QPushButton("Aplicar")
         self.apply_button.setObjectName("primary")
-        self.apply_button.setToolTip(tr("Aplicar transformação (Enter)"))
+        self.apply_button.setToolTip("Aplicar transformação (Enter)")
         self.apply_button.clicked.connect(self.commit)
         self.mode_box = QComboBox()
         self.mode_box.addItems(MODES)
-        self.mode_box.setToolTip(tr("Livre: escala e giro (Ctrl + canto distorce, Ctrl + lateral inclina)"))
+        self.mode_box.setToolTip("Livre: escala e giro (Ctrl + canto distorce, Ctrl + lateral inclina)")
         self.mode_box.currentIndexChanged.connect(lambda _: self.canvas.setFocus())
         row.addWidget(self.mode_box)
-        cancel = QPushButton(tr("Cancelar"))
-        cancel.setToolTip(tr("Cancelar transformação (Esc)"))
+        cancel = QPushButton("Cancelar")
+        cancel.setToolTip("Cancelar transformação (Esc)")
         cancel.clicked.connect(self.cancel)
         row.addWidget(self.apply_button)
         row.addWidget(cancel)
@@ -117,8 +116,8 @@ class CanvasTransform(QObject):
         self.preview = self.canvas.image.copy()
         self.preview_full = True  # o primeiro quadro vem inteiro: a moldura do motor pode ser de antes
         self.label.setText({"selection": "Transformar seleção", "shape": "Transformar forma"}.get(target, "Transformar"))
-        self.bar.setToolTip(tr("Arraste os cantos ou laterais. Shift mantém proporções; a alça circular gira. "
-                            "Ctrl + canto distorce; Ctrl + lateral inclina."))
+        self.bar.setToolTip("Arraste os cantos ou laterais. Shift mantém proporções; a alça circular gira. "
+                            "Ctrl + canto distorce; Ctrl + lateral inclina.")
         self.bar.show()
         self.layout_bar()
         self.canvas.setFocus()

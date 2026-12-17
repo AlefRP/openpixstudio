@@ -17,7 +17,6 @@ from pathlib import Path
 
 from PySide6.QtCore import QLockFile, QObject, QStandardPaths, QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
-from ui.translations import tr
 
 DEFAULT_MINUTES = 2
 MAX_MINUTES = 60
@@ -184,9 +183,9 @@ class Recovery(QObject):
             return
         names = "\n".join(f"• {entry.get('name') or name}" for _, name, entry in orphans[:12])
         box = QMessageBox(self.window)
-        box.setWindowTitle(tr("Recuperar documentos"))
+        box.setWindowTitle("Recuperar documentos")
         box.setIcon(QMessageBox.Icon.Question)
-        box.setText(tr("O OpenPix Studio foi fechado sem salvar estes documentos. Recuperar as cópias automáticas?"))
+        box.setText("O OpenPix Studio foi fechado sem salvar estes documentos. Recuperar as cópias automáticas?")
         box.setInformativeText(names + ("\n…" if len(orphans) > 12 else ""))
         recover = box.addButton("Recuperar", QMessageBox.ButtonRole.AcceptRole)
         discard = box.addButton("Descartar", QMessageBox.ButtonRole.DestructiveRole)

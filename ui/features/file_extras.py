@@ -4,7 +4,6 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 
-from ui.translations import tr
 from ui.brand import APP_NAME
 
 RECENT_LIMIT = 10
@@ -54,9 +53,9 @@ def install(window):
             action.triggered.connect(lambda checked=False, p=path: window.open_files([p]))
         if recent:
             menu.addSeparator()
-            menu.addAction(tr("Limpar lista"), clear_recent)
+            menu.addAction("Limpar lista", clear_recent)
         else:
-            menu.addAction(tr("Nenhum arquivo recente")).setEnabled(False)
+            menu.addAction("Nenhum arquivo recente").setEnabled(False)
 
     menu.aboutToShow.connect(rebuild)
     rebuild()
@@ -79,7 +78,7 @@ def install(window):
         if not session or not session["path"] or not window._resolve_transform():
             return
         answer = QMessageBox.question(
-            window, tr("Reverter"), f'Descartar as alterações e reabrir “{session["name"]}” do disco?',
+            window, "Reverter", f'Descartar as alterações e reabrir “{session["name"]}” do disco?',
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel, QMessageBox.StandardButton.Cancel)
         if answer != QMessageBox.StandardButton.Yes:
             return

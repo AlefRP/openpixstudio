@@ -1,7 +1,6 @@
 """Grupos e camadas de ajuste: ações desktop sobre transações nativas."""
 
 from PySide6.QtWidgets import QInputDialog, QMenu
-from ui.translations import tr
 
 
 def _active(state):
@@ -112,12 +111,12 @@ def install(window):
             return
         layer = doc["layers"][index]
         menu = QMenu(window)
-        rename = menu.addAction(tr("Renomear…"))
+        rename = menu.addAction("Renomear…")
         rename.triggered.connect(
             lambda: window.studio.layerRenameRequested.emit(index, layer["name"])
         )
         if layer.get("kind", 0) == 1:
-            toggle = menu.addAction(tr("Recolher/expandir grupo"))
+            toggle = menu.addAction("Recolher/expandir grupo")
             toggle.triggered.connect(lambda: window.studio.toggle_group(index))
         if layer.get("kind", 0) == 2:
             menu.addAction(window.actions["adjustment.edit"])
@@ -134,7 +133,7 @@ def install(window):
         for key in ("group.create", "group.ungroup", "group.move_into", "group.move_out"):
             menu.addAction(window.actions[key])
         menu.addSeparator()
-        submenu = menu.addMenu(tr("Nova camada de ajuste"))
+        submenu = menu.addMenu("Nova camada de ajuste")
         for action in window.editor_menu.menus[new_adjustment_menu].actions():
             submenu.addAction(action)
         menu.exec(position)

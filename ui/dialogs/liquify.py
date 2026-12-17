@@ -17,7 +17,6 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ui.translations import tr
 from ui.components.common import tool_button
 from ui.components.effect_controls import NumberControl
 from ui.dialogs.basic_editing import _buttons
@@ -77,7 +76,7 @@ class LiquifyView(QWidget):
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setCursor(Qt.CursorShape.CrossCursor)
         self.setMinimumSize(280, 220)
-        self.setAccessibleName(tr("Prévia do Liquefazer"))
+        self.setAccessibleName("Prévia do Liquefazer")
         self.reload()
 
     # ---- prévia ----
@@ -273,7 +272,7 @@ class LiquifyDialog(QDialog):
 
     def __init__(self, parent, engine, area, doc_size, *, light=False, tool="push", brush=None):
         super().__init__(parent)
-        self.setWindowTitle(tr("Liquefazer"))
+        self.setWindowTitle("Liquefazer")
         self.setMinimumSize(600, 420)
         if parent is not None:
             self.resize(max(600, int(parent.width() * 0.85)), max(420, int(parent.height() * 0.85)))
@@ -308,7 +307,7 @@ class LiquifyDialog(QDialog):
         column = QVBoxLayout(side)
         column.setContentsMargins(0, 0, 0, 0)
         column.setSpacing(6)
-        heading = QLabel(tr("Opções do pincel"))
+        heading = QLabel("Opções do pincel")
         heading.setObjectName("sectionTitle")
         column.addWidget(heading)
         self.controls = {}
@@ -325,17 +324,17 @@ class LiquifyDialog(QDialog):
             column.addWidget(text)
             column.addWidget(control)
         column.addSpacing(8)
-        heading = QLabel(tr("Reconstruir"))
+        heading = QLabel("Reconstruir")
         heading.setObjectName("sectionTitle")
         column.addWidget(heading)
-        self.reset_button = QPushButton(tr("Reconstruir tudo"))
-        self.reset_button.setToolTip(tr("Volta a camada inteira ao original, sem fechar a janela"))
+        self.reset_button = QPushButton("Reconstruir tudo")
+        self.reset_button.setToolTip("Volta a camada inteira ao original, sem fechar a janela")
         self.reset_button.setAutoDefault(False)  # Enter aplica, não reconstrói
         self.reset_button.clicked.connect(self.reset)
         column.addWidget(self.reset_button)
         column.addSpacing(8)
-        note = QLabel(tr("Alt inverte girar, contrair e inflar. [ e ] mudam o tamanho. Roda do mouse aproxima; "
-                      "espaço ou botão do meio movem a vista; Ctrl+0 encaixa. Aplicar grava um estado no histórico."))
+        note = QLabel("Alt inverte girar, contrair e inflar. [ e ] mudam o tamanho. Roda do mouse aproxima; "
+                      "espaço ou botão do meio movem a vista; Ctrl+0 encaixa. Aplicar grava um estado no histórico.")
         note.setObjectName("settingHelp")
         note.setWordWrap(True)
         column.addWidget(note)

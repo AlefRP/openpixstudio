@@ -2,7 +2,6 @@
 
 from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QInputDialog
-from ui.translations import tr
 from ui.components.histogram import HistogramPanel
 
 
@@ -13,7 +12,7 @@ class ViewAids(QObject):
         self.histogram = HistogramPanel()
         self.key = None
         tabs = window.studio.document_tabs
-        self.tab_index = tabs.addTab(self.histogram, tr("Histograma"))
+        self.tab_index = tabs.addTab(self.histogram, "Histograma")
         self.histogram.sourceChanged.connect(self.update_histogram)
         tabs.currentChanged.connect(self.update_histogram)
         window.stateRefreshed.connect(self.sync)

@@ -24,7 +24,6 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ui.translations import tr
 from ui.style import icon
 from ui.themes import ACCENTS, tokens
 
@@ -106,7 +105,7 @@ class PreferencesDialog(QDialog):
 
     def __init__(self, values, *, light=False, parent=None):
         super().__init__(parent)
-        self.setWindowTitle(tr("Preferências"))
+        self.setWindowTitle("Preferências")
         self.light = light
         self.values = dict(values)
         self.resize(820, 580)
@@ -120,8 +119,8 @@ class PreferencesDialog(QDialog):
         top_column.setContentsMargins(28, 16, 28, 12)
         self.search = QLineEdit()
         self.search.setObjectName("settingsSearch")
-        self.search.setPlaceholderText(tr("Pesquisar configurações"))
-        self.search.setAccessibleName(tr("Pesquisar configurações"))
+        self.search.setPlaceholderText("Pesquisar configurações")
+        self.search.setAccessibleName("Pesquisar configurações")
         self.search.setClearButtonEnabled(True)
         self.search.addAction(icon("search", light), QLineEdit.ActionPosition.LeadingPosition)
         self.search.textChanged.connect(self.filter)
@@ -158,7 +157,7 @@ class PreferencesDialog(QDialog):
         self._build_canvas()
         self._build_files()
         self._build_automation()
-        self.empty = QLabel(tr("Nenhuma configuração encontrada."))
+        self.empty = QLabel("Nenhuma configuração encontrada.")
         self.empty.setObjectName("settingHelp")
         self.empty.setContentsMargins(14, 18, 14, 0)
         self.empty.hide()
@@ -178,11 +177,11 @@ class PreferencesDialog(QDialog):
         footer.setObjectName("dialogFooter")
         row = QHBoxLayout(footer)
         row.setContentsMargins(16, 12, 16, 12)  # .dlg-foot do design
-        note = QLabel(tr("As mudanças valem na hora."))
+        note = QLabel("As mudanças valem na hora.")
         note.setObjectName("settingHelp")
         row.addWidget(note)
         row.addStretch(1)
-        close = QPushButton(tr("Fechar"))
+        close = QPushButton("Fechar")
         close.setDefault(True)
         close.clicked.connect(self.accept)
         row.addWidget(close)
@@ -281,7 +280,7 @@ class PreferencesDialog(QDialog):
         quality.setFixedWidth(90)
         quality.setValue(int(self.values.get("jpeg_quality", 90)))
         quality.setKeyboardTracking(False)
-        quality.setAccessibleName(tr("Qualidade JPEG padrão"))
+        quality.setAccessibleName("Qualidade JPEG padrão")
         quality.valueChanged.connect(lambda value: self.changed.emit("jpeg_quality", int(value)))
         self.quality = quality
         quality_box = QWidget()
@@ -292,7 +291,7 @@ class PreferencesDialog(QDialog):
         recent = QWidget()
         row = QHBoxLayout(recent)
         row.setContentsMargins(0, 0, 0, 0)
-        self.clear_recent = QPushButton(tr("Limpar lista"))
+        self.clear_recent = QPushButton("Limpar lista")
         count = int(self.values.get("recent_count", 0))
         self.clear_recent.setEnabled(count > 0)
         self.clear_recent.clicked.connect(self._clear_recent)
@@ -300,12 +299,12 @@ class PreferencesDialog(QDialog):
         row.addStretch(1)
         autosave = QSpinBox()
         autosave.setRange(0, 60)
-        autosave.setSpecialValueText(tr("Desligado"))
+        autosave.setSpecialValueText("Desligado")
         autosave.setSuffix(" min")
         autosave.setFixedWidth(110)
         autosave.setValue(int(self.values.get("autosave_minutes", 2)))
         autosave.setKeyboardTracking(False)
-        autosave.setAccessibleName(tr("Intervalo das cópias para recuperação"))
+        autosave.setAccessibleName("Intervalo das cópias para recuperação")
         autosave.valueChanged.connect(lambda value: self.changed.emit("autosave_minutes", int(value)))
         self.autosave = autosave
         autosave_box = QWidget()

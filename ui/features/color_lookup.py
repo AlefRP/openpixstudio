@@ -20,7 +20,6 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from ui.translations import tr
 from ui.features.content_aware import paintable
 
 CUBE_FILTER = "Tabelas de cor (*.cube);;Todos os arquivos (*)"
@@ -33,7 +32,7 @@ class ColorLookupDialog(QDialog):
     def __init__(self, window, name, size):
         super().__init__(window)
         self.window = window
-        self.setWindowTitle(tr("Consulta de cores"))
+        self.setWindowTitle("Consulta de cores")
         self.setMinimumWidth(340)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -50,7 +49,7 @@ class ColorLookupDialog(QDialog):
         info.setObjectName("settingHelp")
         column.addWidget(info)
         header = QHBoxLayout()
-        label = QLabel(tr("Intensidade"))
+        label = QLabel("Intensidade")
         label.setObjectName("fieldLabel")
         self.value = QLabel()
         header.addWidget(label)
@@ -60,10 +59,10 @@ class ColorLookupDialog(QDialog):
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.setRange(0, 100)
         self.slider.setValue(100)
-        self.slider.setAccessibleName(tr("Intensidade da consulta de cores"))
+        self.slider.setAccessibleName("Intensidade da consulta de cores")
         label.setBuddy(self.slider)
         column.addWidget(self.slider)
-        self.preview_toggle = QCheckBox(tr("Prévia"))
+        self.preview_toggle = QCheckBox("Prévia")
         self.preview_toggle.setChecked(True)
         column.addWidget(self.preview_toggle)
         outer.addWidget(body)
@@ -72,9 +71,9 @@ class ColorLookupDialog(QDialog):
         row = QHBoxLayout(footer)
         row.setContentsMargins(16, 12, 16, 12)
         row.addStretch(1)
-        cancel = QPushButton(tr("Cancelar"))
+        cancel = QPushButton("Cancelar")
         cancel.clicked.connect(self.reject)
-        apply = QPushButton(tr("Aplicar"))
+        apply = QPushButton("Aplicar")
         apply.setObjectName("primary")
         apply.clicked.connect(self.accept)
         row.addWidget(cancel)
