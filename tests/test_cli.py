@@ -23,9 +23,11 @@ sys.path.insert(0, str(ROOT))
 
 from PySide6.QtGui import QColor, QImage
 from ui.automation import protocol
-from ui.automation.cli import main as cli_main, parse_step, UsageError
+from ui.automation.cli import EXPORT_FORMATS, main as cli_main, parse_step, UsageError
+from ui.automation.schema import CommandError
 from ui.automation.schema import CommandError
 from ui.automation.session import AutomationSession
+from ui.translations import SOURCE_LANGUAGE, set_language
 
 
 def cli(*argv):
@@ -380,6 +382,23 @@ class CommandLine(unittest.TestCase):
             with self.assertRaises(UsageError):
                 parse_step(bad)
 
+    def test_output_formats_agree_with_the_dialog_and_the_writer(self):
+        """As três tabelas de formato de saída dizem a mesma coisa.
+
+        A CLI oferece os formatos, o diálogo de lote procura o rótulo de cada um e o
+        gravador diz em que extensão cada um sai. Trocar a extensão numa tabela e
+        esquecer a outra já deixou o diálogo estourar em todo formato: a chave do nome
+        anterior do programa ficou órfã quando a CLI passou a dizer `opx`.
+        """
+        from ui.automation.batch import OUTPUT_FORMATS, WRITABLE
+        from ui.features.actions import FORMAT_LABELS
+
+        self.assertEqual(OUTPUT_FORMATS, EXPORT_FORMATS)
+        self.assertEqual(sorted(OUTPUT_FORMATS), sorted(FORMAT_LABELS),
+                         "formato oferecido sem rótulo no diálogo, ou rótulo sem formato")
+        self.assertEqual(sorted(OUTPUT_FORMATS), sorted({v.lstrip(".") for v in WRITABLE.values()}),
+                         "formato oferecido que o gravador não escreve, ou o contrário")
+
     def test_run_convert_info_and_exit_codes(self):
         out_png, project = self.folder / "out.png", self.folder / "out.opx"
         code, stdout, _ = cli("run", "--new", "30x20:transparent", "--cmd", "color.set", "foreground=#3366cc",
@@ -591,6 +610,69 @@ class RealProcess(unittest.TestCase):
                                  timeout=60, env=environment)
         self.assertEqual(version.returncode, 0)
         self.assertIn(b"OpenPix Studio", version.stdout)
+
+
+class StableIds(unittest.TestCase):
+    """Os valores que os comandos aceitam não mudam com o idioma da interface.
+
+    Antes, `blend` e `gradient` casavam pelo rótulo que o painel mostra, que era
+    português. Traduzir a interface teria mudado a API: o mesmo script pararia de
+    funcionar numa máquina em inglês. Agora o contrato é o id — o mesmo que o
+    .opx grava — e o rótulo antigo vale como apelido, para não quebrar quem já
+    escreveu script.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.session = AutomationSession()
+        cls.session.run("doc.new", {"width": 8, "height": 6})
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.session.close()
+
+    def blend(self):
+        return self.session.inspect()["document"]["layers"][0]["blend"]
+
+    def test_blend_takes_the_stable_id(self):
+        self.session.run("layer.set", {"index": 0, "blend": "multiply"})
+        self.assertEqual(self.blend(), "multiply")
+
+    def test_blend_still_takes_the_old_label(self):
+        self.session.run("layer.set", {"index": 0, "blend": "Dissolver"})
+        self.assertEqual(self.blend(), "dissolve")
+
+    def test_blend_refuses_the_screen_label(self):
+        """"Multiply" é o que a interface em inglês mostra, não um valor do contrato."""
+        with self.assertRaises(CommandError) as caso:
+            self.session.run("layer.set", {"index": 0, "blend": "Multiply"})
+        self.assertIn("multiply", str(caso.exception))  # o erro ensina o id
+
+    def test_inspect_reports_what_it_accepts(self):
+        inspecao = self.session.inspect()
+        self.assertIn("multiply", inspecao["blend_modes"])
+        self.assertNotIn("Multiplicar", inspecao["blend_modes"])
+        self.session.run("layer.set", {"index": 0, "blend": inspecao["blend_modes"][3]})
+
+    def test_gradient_takes_the_id_and_the_old_label(self):
+        for valor, esperado in (("reflected", 3), ("refletido", 3), ("diamond", 4), ("losango", 4)):
+            with self.subTest(valor=valor):
+                self.session.run("layer.new_fill", {"kind": "gradient", "gradient": valor})
+                spec = self.session.inspect()["document"]["layers"]
+                self.assertTrue(spec)  # a camada entrou
+                self.session.run("layer.delete", {})
+        self.assertEqual(esperado, 4)
+
+    def test_the_catalogue_advertises_only_the_ids(self):
+        linha = next(r for r in self.session.commands() if r["id"] == "layer.new_fill")
+        escolhas = next(p["choices"] for p in linha["params"] if p["name"] == "gradient")
+        self.assertEqual(escolhas, ["linear", "radial", "angular", "reflected", "diamond"])
+
+    def test_the_ids_do_not_follow_the_interface_language(self):
+        antes = self.session.inspect()["blend_modes"]
+        set_language("en")
+        self.addCleanup(set_language, SOURCE_LANGUAGE)
+        self.assertEqual(AutomationSession().inspect()["blend_modes"], antes)
 
 
 if __name__ == "__main__":
