@@ -7,6 +7,15 @@
 
 **[Features](#features)** · **[Install](#install-and-run)** · **[Architecture](#modular-architecture)** · **[Tests](#build-and-test)** · **[Contracts](specs/README.md)** · **[Documentation](https://openpixstudio.org/)**
 
+[![Build](https://github.com/AlefRP/openpixstudio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AlefRP/openpixstudio/actions/workflows/ci.yml)
+[![Documentation](https://github.com/AlefRP/openpixstudio/actions/workflows/docs.yml/badge.svg?branch=main)](https://openpixstudio.org/)
+[![Latest release](https://img.shields.io/github/v/release/AlefRP/openpixstudio?label=release&color=6246ea)](https://github.com/AlefRP/openpixstudio/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/AlefRP/openpixstudio/total?color=6246ea)](https://github.com/AlefRP/openpixstudio/releases)
+[![Platforms](https://img.shields.io/badge/platforms-Windows%20%7C%20macOS%20%7C%20Linux-6246ea)](https://openpixstudio.org/install/)
+[![Engine](https://img.shields.io/badge/engine-C11-6246ea)](docs/architecture.md)
+[![Interface](https://img.shields.io/badge/interface-Qt%206%20(PySide6)-6246ea)](ui/)
+[![License](https://img.shields.io/github/license/AlefRP/openpixstudio?color=6246ea)](LICENSE)
+
 </div>
 
 OpenPix Studio is a desktop image editor: pixel processing lives in a **C11 engine** and the
