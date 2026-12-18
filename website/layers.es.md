@@ -29,12 +29,15 @@ definida; Diferencia, Exclusión, Restar y Dividir; y Tono, Saturación, Color y
 openpixstudio-cli run foto.opx --cmd layer.set index=1 opacity=0.6 blend=Multiplicar
 ```
 
-!!! note "Los modos se llaman como los llama la interfaz"
+!!! note "Los nombres de los modos son identificadores, no palabras que traducir"
 
-    `layer.set blend=` acepta la etiqueta que muestra el panel, hoy la portuguesa —
-    `Multiplicar`, `Sobrepor`, `Luz suave`. El motor también guarda un identificador estable
-    para cada modo (`multiply`, `overlay`, `soft_light`), pero el comando todavía no lo acepta.
-    Ejecute `openpixstudio-cli describe layer.set` para ver la lista que acepta su versión.
+    `layer.set blend=` acepta `Multiplicar`, nunca `Multiply` — y lo acepta así también en
+    inglés y en español. Esos nombres son identificadores fijos que por casualidad están en
+    portugués, guardados en una tabla de constantes que la capa de automatización nunca
+    traduce, así que un script sigue funcionando en cualquier idioma de la interfaz. El motor
+    también guarda un id en minúsculas para cada modo (`multiply`, `overlay`, `soft_light`),
+    que el comando todavía no acepta. Ejecute `openpixstudio-cli describe layer.set` para ver
+    la lista de su versión.
 
 ## Grupos
 
@@ -112,9 +115,9 @@ El degradado tiene cinco formas — lineal, radial, angular, reflejado y rombo �
 izquierda a derecha, 90° de abajo arriba), escala del 10% al 1000%, hasta 16 paradas de color y
 un interruptor para invertir.
 
-`layer.new_fill` acepta `gradient=linear|radial|angular|refletido|losango` — la misma historia
-que los modos de fusión de arriba: los valores vienen de las etiquetas de la interfaz, así que
-reflejado es `refletido` y rombo es `losango`.
+`layer.new_fill` acepta `gradient=linear|radial|angular|refletido|losango` — identificadores
+otra vez, de idioma mezclado e iguales en todas partes: reflejado es `refletido` y rombo es
+`losango`.
 
 La capa de relleno tiene siempre el tamaño del lienzo. Para la composición, las miniaturas y las
 fusiones cuenta como capa de píxeles, pero pintar, los efectos, mover y transformar la rechazan

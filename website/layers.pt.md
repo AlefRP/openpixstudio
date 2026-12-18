@@ -29,12 +29,14 @@ Dividir; e Matiz, Saturação, Cor e Luminosidade.
 openpixstudio-cli run foto.opx --cmd layer.set index=1 opacity=0.6 blend=Multiplicar
 ```
 
-!!! note "Os modos se chamam como a interface os chama"
+!!! note "Os nomes dos modos são identificadores, não palavras a traduzir"
 
-    `layer.set blend=` aceita o rótulo que o painel mostra, hoje o português — `Multiplicar`,
-    `Sobrepor`, `Luz suave`. O motor também guarda um identificador estável para cada modo
-    (`multiply`, `overlay`, `soft_light`), mas o comando ainda não o aceita. Rode
-    `openpixstudio-cli describe layer.set` para ver a lista que a sua versão aceita.
+    `layer.set blend=` aceita `Multiplicar`, nunca `Multiply` — e aceita assim também em inglês
+    e em espanhol. Esses nomes são identificadores fixos que por acaso estão em português,
+    guardados numa tabela de constantes que a camada de automação nunca traduz, então um script
+    continua funcionando em qualquer idioma da interface. O motor também guarda um id em
+    minúsculas para cada modo (`multiply`, `overlay`, `soft_light`), que o comando ainda não
+    aceita. Rode `openpixstudio-cli describe layer.set` para ver a lista da sua versão.
 
 ## Grupos
 
@@ -111,8 +113,8 @@ O degradê tem cinco formas — linear, radial, angular, refletido e losango —
 esquerda para a direita, 90° de baixo para cima), escala de 10% a 1000%, até 16 paradas de cor e
 um interruptor para inverter.
 
-`layer.new_fill` aceita `gradient=linear|radial|angular|refletido|losango` — a mesma história dos
-modos de mistura acima: os valores vêm dos rótulos da interface.
+`layer.new_fill` aceita `gradient=linear|radial|angular|refletido|losango` — identificadores de
+novo, de idioma misturado e iguais em toda parte.
 
 A camada de preenchimento tem sempre o tamanho da tela. Para a composição, as miniaturas e as
 fusões ela conta como camada de pixels, mas pintura, efeitos, mover e transformar a recusam —

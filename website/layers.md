@@ -29,12 +29,14 @@ and Divide; and Hue, Saturation, Colour and Luminosity.
 openpixstudio-cli run photo.opx --cmd layer.set index=1 opacity=0.6 blend=Multiplicar
 ```
 
-!!! note "Blend modes are named as the interface names them"
+!!! note "The blend names are identifiers, not words to translate"
 
-    `layer.set blend=` takes the label shown in the panel, which today is the Portuguese one —
-    `Multiplicar`, `Sobrepor`, `Luz suave`. The engine also keeps a stable identifier for each
-    mode (`multiply`, `overlay`, `soft_light`), but the command does not accept it yet. Run
-    `openpixstudio-cli describe layer.set` to get the list your build takes.
+    `layer.set blend=` takes `Multiplicar`, never `Multiply` — and it takes it in English and
+    in Spanish too. These names are fixed identifiers that happen to be Portuguese, held in a
+    constant table the automation layer never translates, so a script keeps working whatever
+    language the interface is running in. The engine also keeps a lowercase id for each mode
+    (`multiply`, `overlay`, `soft_light`), which the command does not accept yet. Run
+    `openpixstudio-cli describe layer.set` for the list your build takes.
 
 ## Groups
 
@@ -113,9 +115,8 @@ A gradient has five shapes — linear, radial, angular, reflected and diamond �
 left to right, 90° bottom to top), a scale from 10% to 1000%, up to 16 colour stops, and a
 reverse switch.
 
-`layer.new_fill` takes `gradient=linear|radial|angular|refletido|losango` — the same story as
-the blend modes above: the values come from the interface's labels, so reflected is `refletido`
-and diamond is `losango`.
+`layer.new_fill` takes `gradient=linear|radial|angular|refletido|losango` — identifiers again,
+mixed in language and the same everywhere: reflected is `refletido` and diamond is `losango`.
 
 A fill layer is always the size of the canvas. For compositing, thumbnails and merges it counts
 as a pixel layer, but painting, effects, moving and transforming refuse it — `layer.rasterize`
