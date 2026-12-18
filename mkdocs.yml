@@ -283,6 +283,7 @@ plugins:
             Adjustments and filters: Ajustes e filtros
             Keyboard shortcuts: Atalhos de teclado
             Command line: Linha de comando
+            Automation and AI agents: Automação e agentes de IA
             File formats: Formatos de arquivo
             Contributing: Contribuir
         - locale: es
@@ -306,6 +307,7 @@ plugins:
             Adjustments and filters: Ajustes y filtros
             Keyboard shortcuts: Atajos de teclado
             Command line: Línea de comandos
+            Automation and AI agents: Automatización y agentes de IA
             File formats: Formatos de archivo
             Contributing: Contribuir
 
@@ -321,6 +323,7 @@ nav:
       - Adjustments and filters: effects.md
       - Keyboard shortcuts: shortcuts.md
       - Command line: cli.md
+      - Automation and AI agents: automation.md
       - File formats: formats.md
   - Project:
       - Contributing: contributing.md
