@@ -544,6 +544,20 @@ body {
   text-decoration: none;
 }
 
+.op-mobile-nav__section {
+  padding: 10px 10px 2px;
+  color: var(--op-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 14px;
+  text-transform: uppercase;
+}
+
+.op-mobile-nav nav > .op-mobile-nav__section:first-child {
+  padding-top: 2px;
+}
+
 .op-mobile-nav nav a:hover,
 .op-mobile-nav nav a[aria-current="page"] {
   background: var(--op-soft);
@@ -700,14 +714,14 @@ body {
   color: var(--op-strong);
 }
 
-.md-sidebar--primary .md-nav__item--active > .md-nav__link,
+.md-sidebar--primary .md-nav__item--active:not(.md-nav__item--section) > .md-nav__link,
 .md-sidebar--primary .md-nav__item > .md-nav__link--active {
   background: var(--op-accent-soft);
   color: var(--op-strong);
   font-weight: 500;
 }
 
-.md-sidebar--primary .md-nav__item--active > .md-nav__link svg {
+.md-sidebar--primary .md-nav__item--active:not(.md-nav__item--section) > .md-nav__link svg {
   color: var(--op-primary);
 }
 
@@ -812,6 +826,21 @@ body {
   opacity: 1;
   transform: none;
   transition: none;
+}
+
+@media screen and (min-width: 76.25em) {
+  .md-sidebar--primary .md-nav--primary .md-nav--secondary {
+    display: none !important;
+  }
+}
+
+/* Os títulos de gaveta do Material (o "← Nome da seção") não têm uso onde a
+   navegação está toda aberta; quem nomeia a seção é o rótulo dela. No celular a
+   gaveta é de verdade e esse título é a única saída de um nível, então fica. */
+@media screen and (min-width: 990px) {
+  .md-sidebar--primary .md-nav__title {
+    display: none;
+  }
 }
 
 .md-sidebar--primary .md-nav--secondary .md-nav__title {

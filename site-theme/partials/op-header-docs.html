@@ -35,8 +35,17 @@
           <span>{{ ui.menu }}</span>
         </summary>
         <nav aria-label="{{ ui.documentation }}">
+          {# Uma seção não é uma página: ela nomeia o grupo, e quem leva a algum
+             lugar são as páginas dentro dela. #}
           {% for item in nav.items %}
-            <a href="{{ item.url | url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.title }}</a>
+            {% if item.children %}
+              <span class="op-mobile-nav__section">{{ item.title }}</span>
+              {% for filho in item.children %}
+                <a href="{{ filho.url | url }}"{% if filho.active %} aria-current="page"{% endif %}>{{ filho.title }}</a>
+              {% endfor %}
+            {% else %}
+              <a href="{{ item.url | url }}"{% if item.active %} aria-current="page"{% endif %}>{{ item.title }}</a>
+            {% endif %}
           {% endfor %}
         </nav>
       </details>
