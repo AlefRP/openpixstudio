@@ -285,6 +285,7 @@ plugins:
             Command line: Linha de comando
             Automation and AI agents: Automação e agentes de IA
             File formats: Formatos de arquivo
+            Your workspace: O seu espaço de trabalho
             Contributing: Contribuir
         - locale: es
           name: Español
@@ -309,6 +310,7 @@ plugins:
             Command line: Línea de comandos
             Automation and AI agents: Automatización y agentes de IA
             File formats: Formatos de archivo
+            Your workspace: Su espacio de trabajo
             Contributing: Contribuir
 
 nav:
@@ -325,5 +327,6 @@ nav:
       - Command line: cli.md
       - Automation and AI agents: automation.md
       - File formats: formats.md
+      - Your workspace: workspace.md
   - Project:
       - Contributing: contributing.md
