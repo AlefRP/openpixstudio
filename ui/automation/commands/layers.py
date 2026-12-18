@@ -6,12 +6,12 @@ vincular e mover para um grupo; máscara de camada, texto e camadas de preenchim
 e de ajuste.
 """
 
-from ui.automation.commands.common import EXPORT_EXTENSIONS, MAX_SIDE, OPEN_EXTENSIONS, hex_color, native_command
+from ui.automation.commands.common import EXPORT_EXTENSIONS, GRADIENT_ALIASES, MAX_SIDE, OPEN_EXTENSIONS, hex_color, index_of, native_command
 from ui.automation.commands.effects import effect_command
 from ui.automation.schema import Command, CommandError, Param, validate
 from ui.native import (
     CMD,
-    GRADIENT_KINDS,
+    GRADIENT_IDS,
     LAYERS_ALIGN,
     LAYERS_DELETE,
     LAYERS_DISTRIBUTE,
@@ -87,6 +87,8 @@ def path_spec(values):
 
 
 def build(session):
+    estado = session.state()
+    blend_ids, blend_labels = tuple(estado["blend_ids"]), tuple(estado["blends"])
     """Os comandos desta família, na ordem do catálogo."""
     group = "camada"
     for command_id, name, label in (
@@ -125,13 +127,12 @@ def build(session):
 
     def set_props(session, v):
         index = active_index(session, v)
-        blends = session.state()["blends"]
-        if "blend" in v and v["blend"] not in blends:
-            raise CommandError(f"`blend` = {v['blend']!r}; use um de: {', '.join(blends)}")
+        state = session.state()
+        blend = index_of(v["blend"], state["blend_ids"], state["blends"], "blend") if "blend" in v else 0
         for key, op, value in (("visible", LAYER_VISIBLE, lambda x: float(x)),
                                ("locked", LAYER_LOCKED, lambda x: float(x)),
                                ("opacity", LAYER_OPACITY, float),
-                               ("blend", LAYER_BLEND, lambda x: float(blends.index(x)))):
+                               ("blend", LAYER_BLEND, lambda _x: float(blend))):
             if key in v:
                 session.engine.call("layer", index, op, value(v[key]), None)
         if "name" in v:
@@ -147,7 +148,7 @@ def build(session):
         Param("index", "int", "camada (padrão: a ativa)", minimum=0), Param("name", "string", "novo nome"),
         Param("visible", "bool", "visível"), Param("locked", "bool", "bloqueada"),
         Param("opacity", "number", "opacidade de 0 a 1", minimum=0, maximum=1),
-        Param("blend", "string", "modo de mesclagem (veja doc.inspect.blend_modes)")), group=group)
+        Param("blend", "enum", "modo de mesclagem", choices=blend_ids, aliases=blend_labels)), group=group)
     def place(session, v):
         path = session._path(v["path"], write=False, extensions=OPEN_EXTENSIONS)
         center = "x" not in v and "y" not in v
@@ -323,7 +324,7 @@ def build(session):
             if key in v:
                 spec[key] = [c / 255 for c in v[key]] + [1.0]
         if "gradient" in v:
-            spec["gradient"] = [g.lower() for g in GRADIENT_KINDS].index(v["gradient"])
+            spec["gradient"] = index_of(v["gradient"], GRADIENT_IDS, GRADIENT_ALIASES, "gradient")
         for key in ("angle", "scale", "reverse"):
             if key in v:
                 spec[key] = v[key]
@@ -335,7 +336,7 @@ def build(session):
               choices=("solid", "gradient", "pattern")),
         Param("pattern", "int", "padrão da biblioteca (padrão: o do carimbo de padrão)", minimum=0),
         Param("color", "color", "cor (padrão: a da frente)"), Param("color2", "color", "segunda cor do degradê"),
-        Param("gradient", "enum", "tipo de degradê", choices=tuple(g.lower() for g in GRADIENT_KINDS)),
+        Param("gradient", "enum", "tipo de degradê", choices=GRADIENT_IDS, aliases=GRADIENT_ALIASES),
         Param("angle", "number", "ângulo do degradê", minimum=-360, maximum=360),
         Param("scale", "number", "escala do degradê (%)", minimum=10, maximum=1000),
         Param("reverse", "bool", "inverter o degradê")), group=group)
@@ -357,7 +358,7 @@ def build(session):
     style_variants = {
         "inner_glow": ("edge", "center"), "bevel": ("inner", "outer", "emboss", "pillow"),
         "stroke": ("outside", "inside", "center"),
-        "gradient_overlay": tuple(g.lower() for g in GRADIENT_KINDS),
+        "gradient_overlay": GRADIENT_IDS,
     }
 
     def style(session, v):
@@ -382,17 +383,16 @@ def build(session):
             kind = v["effect"]
             fx = current["effects"][kind]
             fx["enabled"] = v.get("enabled", True)
-            blends = session.state()["blends"]
+            state = session.state()
             for key, target in (("mode", "blend"), ("mode2", "blend2")):
                 if key in v:
-                    if v[key] not in blends:
-                        raise CommandError(f"`{key}` = {v[key]!r}; use um de: {', '.join(blends)}")
-                    fx[target] = blends.index(v[key])
+                    fx[target] = index_of(v[key], state["blend_ids"], state["blends"], key)
             if "variant" in v:
                 choices = style_variants.get(kind, ())
-                if v["variant"] not in choices:
-                    raise CommandError(f"`variant` de {kind}: use um de: {', '.join(choices) or '(nenhuma)'}")
-                fx["variant"] = choices.index(v["variant"])
+                if not choices:
+                    raise CommandError(f"`variant` de {kind}: use um de: (nenhuma)")
+                apelidos = GRADIENT_ALIASES if kind == "gradient_overlay" else choices
+                fx["variant"] = index_of(v["variant"], choices, apelidos, "variant")
             for key in ("opacity", "angle", "distance", "spread", "size", "depth", "altitude", "opacity2",
                         "invert", "soften"):
                 if key in v:
@@ -415,11 +415,12 @@ def build(session):
         Param("index", "int", "camada (padrão: a ativa)", minimum=0),
         Param("effect", "enum", "efeito a ligar ou ajustar", choices=STYLE_KINDS),
         Param("enabled", "bool", "liga (padrão) ou desliga o efeito"),
-        Param("mode", "string", "modo de mesclagem do efeito (luz, no chanfro)"),
+        Param("mode", "enum", "modo de mesclagem do efeito (luz, no chanfro)",
+              choices=blend_ids, aliases=blend_labels),
         Param("opacity", "number", "opacidade do efeito (luz, no chanfro)", minimum=0, maximum=1),
         Param("color", "color", "cor (luz no chanfro; inicial no degradê)"),
         Param("color2", "color", "sombra do chanfro; cor final do degradê"),
-        Param("mode2", "string", "modo da sombra do chanfro"),
+        Param("mode2", "enum", "modo da sombra do chanfro", choices=blend_ids, aliases=blend_labels),
         Param("opacity2", "number", "opacidade da sombra do chanfro", minimum=0, maximum=1),
         Param("angle", "number", "ângulo da luz em graus", minimum=-360, maximum=360),
         Param("distance", "number", "distância em px (sombras e cetim)", minimum=0, maximum=1000),

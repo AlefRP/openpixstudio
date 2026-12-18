@@ -124,7 +124,10 @@ ALIGN_LEFT, ALIGN_HCENTER, ALIGN_RIGHT, ALIGN_TOP, ALIGN_VCENTER, ALIGN_BOTTOM =
 SEL_REPLACE, SEL_ADD, SEL_SUBTRACT, SEL_INTERSECT = range(4)
 TARGET_PIXELS, TARGET_MASK = range(2)
 FILL_SOLID, FILL_GRADIENT, FILL_PATTERN = range(3)
+# Rótulos para a tela (ui/translations.py os traduz) e, na mesma ordem, os ids
+# estáveis que a linha de comando aceita: o id não muda com o idioma.
 GRADIENT_KINDS = ("Linear", "Radial", "Angular", "Refletido", "Losango")
+GRADIENT_IDS = ("linear", "radial", "angular", "reflected", "diamond")
 GRADIENT_MAX_STOPS = 16  # PX_GRADIENT_MAX_STOPS (src/core/px_fill.h)
 # kind, gradient, reverse, color[4], color2[4], angle, scale, padrão, nº de paradas, 16 × (posição, RGBA)
 FILL_STOP_FIRST = 15

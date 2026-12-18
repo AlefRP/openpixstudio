@@ -309,7 +309,8 @@ class AutomationSession:
                           for i, s in enumerate(state["sessions"])],
             "foreground": hex_color(state["fg"]), "background": hex_color(state["bg"]),
             "tool": TOOL_IDS[state["tool"]], "settings": state["settings"],
-            "blend_modes": state["blends"], "document": None,
+            # Os ids, não os rótulos da tela: é o que `layer.set blend=` aceita de volta.
+            "blend_modes": state["blend_ids"], "document": None,
         }
         doc = state.get("doc")
         if doc:
@@ -320,7 +321,7 @@ class AutomationSession:
                 "history": doc["history"], "history_index": doc["history_index"],
                 "guides": doc.get("guides", []), "channels": doc.get("channels", []),
                 "quick_mask": bool(doc.get("quick_mask")),
-                "layers": [self._layer_row(i, layer, state["blends"]) for i, layer in enumerate(doc["layers"])],
+                "layers": [self._layer_row(i, layer, state["blend_ids"]) for i, layer in enumerate(doc["layers"])],
             }
         return out
 

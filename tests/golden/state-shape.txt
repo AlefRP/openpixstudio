@@ -2,6 +2,8 @@ state: object
 state.active: number
 state.bg: list
 state.bg[]: number
+state.blend_ids: list
+state.blend_ids[]: string
 state.blends: list
 state.blends[]: string
 state.clipboard: object

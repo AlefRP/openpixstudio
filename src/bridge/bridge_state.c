@@ -224,6 +224,13 @@ static void emit_commands(Bridge *b, Editor *e) {
         separator(b, i);
         quoted(b, px_blend_name((PxBlendMode)i));
     }
+    /* O rótulo acima é para a tela e muda de idioma; o id é o que a linha de
+       comando aceita e o que o .opx grava. Mesma ordem, mesmo índice. */
+    text(b, "],\"blend_ids\":[");
+    for (int i = 0; i < PX_BLEND_COUNT; i++) {
+        separator(b, i);
+        quoted(b, px_blend_id((PxBlendMode)i));
+    }
     emit(b, "],\"effect_first\":%d", CMD_EFFECT_FIRST);
 }
 

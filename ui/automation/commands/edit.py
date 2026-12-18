@@ -4,11 +4,13 @@ Recortar, copiar, colar, apagar a seleção e preencher com a cor de frente ou d
 (repassados ao motor), copiar a imagem mesclada, preencher com opções e traçar um contorno.
 """
 
-from ui.automation.commands.common import native_command
+from ui.automation.commands.common import index_of, native_command
 from ui.automation.schema import Command, CommandError, Param
 
 
 def build(session):
+    estado = session.state()
+    blend_ids, blend_labels = tuple(estado["blend_ids"]), tuple(estado["blends"])
     """Os comandos desta família, na ordem do catálogo."""
     group = "editar"
     for command_id, name, label in (
@@ -19,11 +21,9 @@ def build(session):
         yield native_command(command_id, name, label, group)
     yield Command("edit.copy_merged", "Copiar mesclado", lambda s, v: s.engine.call("copy_merged"), group=group)
 
-    def blend_index(session, label):
-        blends = session.state()["blends"]
-        if label not in blends:
-            raise CommandError(f"`mode` = {label!r}; use um de: {', '.join(blends)}")
-        return blends.index(label)
+    def blend_index(session, value):
+        state = session.state()
+        return index_of(value, state["blend_ids"], state["blends"], "mode")
 
     def fill(session, v):
         r, g, b = v.get("color") or session.state()["fg"][:3]
@@ -40,7 +40,8 @@ def build(session):
 
     common = (Param("color", "color", "cor (padrão: a da frente)"),
               Param("opacity", "number", "opacidade de 0 a 1", default=1.0, minimum=0, maximum=1),
-              Param("mode", "string", "modo de mesclagem (veja doc.inspect.blend_modes)", default="Normal"),
+              Param("mode", "enum", "modo de mesclagem", default="normal",
+                    choices=blend_ids, aliases=blend_labels),
               Param("preserve_alpha", "bool", "só onde já há pixels", default=False))
     yield Command("edit.fill", "Preencher (seleção ou camada)", fill, common, group=group)
     yield Command("edit.stroke", "Contornar a seleção", stroke, (

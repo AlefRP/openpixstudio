@@ -29,6 +29,9 @@ class Param:
     minimum: float | None = None
     maximum: float | None = None
     choices: tuple = ()
+    # Valores também aceitos, mas fora de `choices`: são os nomes antigos, de antes
+    # dos ids estáveis, mantidos para não quebrar script nem ação já gravada.
+    aliases: tuple = ()
 
     def describe(self):
         out = {"name": self.name, "type": self.type, "required": self.required, "description": self.description}
@@ -168,7 +171,7 @@ def _check(param, value):
     if kind == "color":
         return parse_color(value, param.name)
     if kind == "enum":
-        if value not in param.choices:
+        if value not in param.choices and value not in param.aliases:
             raise CommandError(f"`{param.name}` = {value!r}; use um de: {', '.join(map(str, param.choices))}")
         return value
     if kind == "point":

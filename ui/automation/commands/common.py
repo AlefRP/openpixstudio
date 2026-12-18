@@ -11,8 +11,8 @@ Os números acompanham os enums do motor (ui/native.py e src/editor/tools/tool.h
 `native_command()` monta o comando que só repassa um CMD ao motor.
 """
 
-from ui.automation.schema import Command
-from ui.native import CMD, TOOLS
+from ui.automation.schema import Command, CommandError
+from ui.native import CMD, GRADIENT_KINDS, TOOLS
 
 
 TOOL_IDS = (
@@ -54,3 +54,22 @@ def native_command(command_id, name, label, group, *, description="", needs_docu
         session.engine.call("command", CMD[name])
     return Command(command_id, label, run, group=group, native=CMD[name], description=description,
                    needs_document=needs_document)
+
+
+# Os valores que `gradient` aceitava antes dos ids: o rótulo da tela em minúsculas,
+# com "refletido" e "losango" em português. Continuam valendo como apelido.
+GRADIENT_ALIASES = tuple(kind.lower() for kind in GRADIENT_KINDS)
+
+
+def index_of(value, ids, labels, field):
+    """Índice de `value` numa lista, pelo id estável ou pelo rótulo antigo.
+
+    O id é o contrato (`specs/20`): não muda com o idioma da interface nem com o
+    idioma em que o rótulo foi escrito. O rótulo em português continua valendo
+    como apelido, porque script e ação gravados antes dos ids o usam; ele não
+    entra em `choices`, então quem lê o catálogo encontra só os ids.
+    """
+    for lista in (ids, labels):
+        if value in lista:
+            return list(lista).index(value)
+    raise CommandError(f"`{field}` = {value!r}; use um de: {', '.join(ids)}")

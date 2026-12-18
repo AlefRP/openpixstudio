@@ -33,6 +33,26 @@ vista e o encaixe do usuário voltam como estavam. Ferramentas são acionadas co
 janela (`tool.stroke`, `tool.click`, `tool.key`), então pincéis, seleções e retoque se comportam
 igual nos dois caminhos.
 
+## Identificadores **[A]**
+
+Todo valor que um comando aceita é um identificador estável: não muda com o idioma
+da interface nem com o idioma em que o rótulo da tela foi escrito. O mesmo script
+roda igual em qualquer máquina.
+
+Modo de mesclagem é o id do motor (`normal`, `multiply`, `color-burn`), o mesmo que
+o `.opx` grava. `describe` lista os 27 em `choices`, para quem lê o catálogo não
+precisar de uma segunda chamada, e `doc.inspect` devolve tanto a lista
+(`blend_modes`) quanto o blend de cada camada nesse formato, pronto para voltar
+em `layer.set blend=`. Tipo de
+degradê é `linear|radial|angular|reflected|diamond`. Variante de estilo segue a
+mesma regra (`edge|center`, `inner|outer|emboss|pillow`, `outside|inside|center`).
+
+Antes dos ids, `blend` e `gradient` casavam pelo rótulo em português. Esses nomes
+(`Multiplicar`, `refletido`, `losango`) continuam aceitos como apelido, para não
+quebrar script nem ação gravada, e ficam fora de `choices`: quem lê o catálogo
+encontra só os ids. O rótulo traduzido que o painel mostra nunca foi valor de
+comando e não é aceito — "Multiply" é recusado, e o erro ensina `multiply`.
+
 ## Subcomandos **[A]**
 
 | Subcomando | Faz |
@@ -126,7 +146,7 @@ Exemplo de agente na janela aberta:
 ## Estilos de camada (ficha 23) **[A]**
 
 `layer.style` muda um efeito por chamada e mantém os outros: `effect` (id do efeito), `enabled`
-(padrão true), `mode`/`mode2` (nomes de `doc.inspect.blend_modes`), `opacity`/`opacity2` 0..1,
+(padrão true), `mode`/`mode2` (ids de `doc.inspect.blend_modes`), `opacity`/`opacity2` 0..1,
 `color`/`color2`, `angle`, `distance`, `spread`, `size`, `variant` (brilho interno `edge|center`;
 chanfro `inner|outer|emboss|pillow`; traçado `outside|inside|center`; degradê o tipo), `depth`,
 `altitude`, `soften`, `invert`. Sem `effect` valem só `fill_opacity`, `blend_if_self` e
