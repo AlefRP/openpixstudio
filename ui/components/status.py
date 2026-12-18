@@ -6,7 +6,7 @@ ui/themes.py; aqui ficam só os textos e o estado."""
 
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QStatusBar, QPushButton, QLabel
-from ui.translations import tr, tr_name
+from ui.translations import tr, tr_message, tr_name
 
 
 class DocumentStatusBar(QStatusBar):
@@ -48,4 +48,5 @@ class DocumentStatusBar(QStatusBar):
         self.dimensions.setVisible(bool(document))
         self.mode.setVisible(bool(document))
         self.zoom.setEnabled(bool(document))
-        self.message.setText(state.get("status") or tr("Pronto"))
+        message = tr_message(state.get("status"), state.get("status_format"), state.get("status_args") or [])
+        self.message.setText(message or tr("Pronto"))

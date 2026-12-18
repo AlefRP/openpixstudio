@@ -68,8 +68,10 @@ bool editor_open_path(Editor *ed, const char *path) {
     }
     bool project = px_path_has_ext(path, PX_PROJECT_EXT); /* .phx antigo: salvar pede um .opx novo */
     editor_add_session(ed, d, project ? path : NULL, px_path_basename(path), "Abrir");
-    editor_status(ed, "Aberto: %s (%d × %d px, %d camada%s)%s%s", px_path_basename(path), d->width, d->height,
-                  d->layer_count, d->layer_count == 1 ? "" : "s", note[0] ? " — " : "", note);
+    editor_status(ed,
+                  d->layer_count == 1 ? "Aberto: %s (%d × %d px, %d camada)%s%s"
+                                      : "Aberto: %s (%d × %d px, %d camadas)%s%s",
+                  px_path_basename(path), d->width, d->height, d->layer_count, note[0] ? " — " : "", note);
     return true;
 }
 

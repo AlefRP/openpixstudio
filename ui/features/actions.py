@@ -50,7 +50,7 @@ NAME_MAX = 60
 FORMAT_LABELS = {"png": "PNG", "jpg": "JPEG", "tif": "TIFF", "bmp": "BMP", "tga": "TGA", "psd": "PSD (camadas)",
                  "pcx": "PCX", "wbmp": "WBMP", "pbm": "PBM", "pgm": "PGM", "ppm": "PPM", "pnm": "PNM", "pam": "PAM",
                  "pfm": "PFM", "hdr": "Radiance HDR", "pic": "Radiance HDR", "pxr": "Pixar", "cin": "Cineon",
-                 "dpx": "DPX", "apx": "Projeto .opx"}
+                 "dpx": "DPX", "opx": "Projeto .opx"}
 
 
 def clean_steps(data):
@@ -667,7 +667,7 @@ class BatchDialog(QDialog):
         self.suffix.setPlaceholderText(tr("ex.: -web"))
         self.suffix.setMaxLength(40)
         rows = ((tr("Ação"), self.action, None), (tr("Pasta de entrada"), self.source, self.source),
-                (tr("Pasta de saída"), self.target, self.target), ("Formato", self.format, None),
+                (tr("Pasta de saída"), self.target, self.target), (tr("Formato"), self.format, None),
                 (tr("Sufixo do nome"), self.suffix, None))
         for row, (text, control, folder) in enumerate(rows):
             label = QLabel(text)

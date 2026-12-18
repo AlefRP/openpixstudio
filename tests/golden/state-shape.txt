@@ -106,6 +106,8 @@ state.library.patterns: list
 state.library.patterns[]: string
 state.library.tips: number
 state.message: string
+state.message_args: list
+state.message_format: string
 state.overlays: list
 state.overlays[]: object
 state.overlays[].kind: number
@@ -163,6 +165,9 @@ state.settings.tip: number
 state.settings.tolerance: number
 state.settings.transparent: number
 state.status: string
+state.status_args: list
+state.status_args[]: string
+state.status_format: string
 state.tool: number
 state.view: object
 state.view.grid_step: number

@@ -23,10 +23,19 @@ sys.path.insert(0, str(ROOT))
 from PySide6.QtWidgets import QApplication
 from ui.locale import CATALOGS
 from ui.native import TOOLS, Engine
-from ui.translations import DEFAULT_LANGUAGE, LANGUAGES, SOURCE_LANGUAGE, requested, set_language
+from ui.translations import (
+    DEFAULT_LANGUAGE,
+    LANGUAGES,
+    SOURCE_LANGUAGE,
+    requested,
+    set_language,
+    tr_message,
+)
 
 APP = QApplication.instance() or QApplication([])
 CAMPOS = re.compile(r"\{(\w+)")  # os nomes que .format() vai preencher
+# Os especificadores das mensagens do motor (src/editor/editor.c: capture_parts).
+ESPECIFICADORES = re.compile(r"%[-+ #0]*[0-9]*(?:\.[0-9]+)?[dsf]|%%")
 
 
 class Catalogs(unittest.TestCase):
@@ -51,6 +60,19 @@ class Catalogs(unittest.TestCase):
             for chave, texto in CATALOGS[code].items():
                 with self.subTest(idioma=code, chave=chave):
                     self.assertEqual(set(CAMPOS.findall(chave)), set(CAMPOS.findall(texto)))
+
+    def test_translations_keep_the_format_specifiers(self):
+        """Nas mensagens do motor, cada %s/%d recebe um argumento pela ordem.
+
+        `tr_message` põe os argumentos na ordem em que estão, então a tradução
+        precisa ter os mesmos especificadores, nos mesmos lugares: um a menos
+        deixa um argumento sobrando e um a mais pede um que não existe — nos dois
+        casos a mensagem volta à língua de origem em vez de sair errada.
+        """
+        for code, _name, _qt in LANGUAGES:
+            for chave, texto in CATALOGS[code].items():
+                with self.subTest(idioma=code, chave=chave):
+                    self.assertEqual(ESPECIFICADORES.findall(chave), ESPECIFICADORES.findall(texto))
 
     def test_no_empty_translation(self):
         for code, _name, _qt in LANGUAGES:
@@ -202,6 +224,92 @@ class Installer(unittest.TestCase):
             faltando = sorted(pedidas - set(CATALOGS[code]))
             self.assertEqual(faltando, [], f"{code}: {len(faltando)} chaves do instalador sem tradução")
         set_language(SOURCE_LANGUAGE)
+
+
+class EngineMessages(unittest.TestCase):
+    """As mensagens que o motor manda (barra de status, diálogos) têm tradução.
+
+    O motor manda o formato junto com os argumentos já convertidos, e o formato é
+    a chave: um `editor_status` novo em C sem a entrada correspondente nos
+    catálogos aparece em português no meio da interface em inglês. Procurar os
+    literais no C pega isso sem precisar percorrer o caminho que os produz.
+    """
+
+    CHAMADA = re.compile(r"editor_(?:status|message)\s*\(\s*[^,]+,\s*")
+
+    @staticmethod
+    def formatos(texto, inicio):
+        """Os literais do primeiro argumento: um só, ou os ramos de um ternário.
+
+        Varre ciente de literais: há mensagens com vírgula no meio da frase, e
+        cortar na primeira vírgula partiria a chave.
+        """
+        achados, atual, i, nivel = [], [], inicio, 0
+        while i < len(texto):
+            c = texto[i]
+            if c == '"':
+                j, pedaco = i + 1, []
+                while j < len(texto) and texto[j] != '"':
+                    if texto[j] == "\\":
+                        pedaco.append(texto[j : j + 2])
+                        j += 2
+                    else:
+                        pedaco.append(texto[j])
+                        j += 1
+                atual.append("".join(pedaco))
+                i = j + 1
+                continue
+            if c in "([":
+                nivel += 1
+            elif c in ")]":
+                if nivel == 0:
+                    break
+                nivel -= 1
+            elif nivel == 0 and c == ",":
+                break
+            elif nivel == 0 and c in "?:" and atual:
+                achados.append("".join(atual))
+                atual = []
+            i += 1
+        if atual:
+            achados.append("".join(atual))
+        return achados
+
+    def test_every_engine_message_is_translated(self):
+        mensagens = {}
+        for arquivo in sorted((ROOT / "src").rglob("*.c")):
+            texto = arquivo.read_text(encoding="utf-8")
+            for chamada in self.CHAMADA.finditer(texto):
+                for cru in self.formatos(texto, chamada.end()):
+                    chave = cru.encode().decode("unicode_escape").encode("latin1").decode("utf-8")
+                    mensagens.setdefault(chave, arquivo.relative_to(ROOT).as_posix())
+        self.assertGreater(len(mensagens), 100, "a varredura do C não achou as mensagens")
+        for code, _name, _qt in LANGUAGES:
+            if code == SOURCE_LANGUAGE:
+                continue
+            faltando = sorted(f"{onde}: {chave}" for chave, onde in mensagens.items() if chave not in CATALOGS[code])
+            self.assertEqual(faltando, [], f"{code}: {len(faltando)} mensagens do motor sem tradução")
+
+    def test_arguments_go_back_into_the_translated_message(self):
+        set_language("en")
+        self.addCleanup(set_language, SOURCE_LANGUAGE)
+        montado = tr_message(
+            "Aberto: a.png (4 × 2 px, 1 camada)", "Aberto: %s (%d × %d px, %d camada)%s%s",
+            ["a.png", "4", "2", "1", "", ""])
+        self.assertEqual(montado, "Opened: a.png (4 × 2 px, 1 layer)")
+
+    def test_the_assembled_text_stands_in_when_the_parts_do_not_fit(self):
+        set_language("en")
+        self.addCleanup(set_language, SOURCE_LANGUAGE)
+        montado = "texto já montado"
+        self.assertEqual(tr_message(montado, "", []), montado)
+        # a tradução espera dois argumentos e o motor mandou um
+        self.assertEqual(tr_message(montado, "Aberto: %s (%d × %d px, %d camada)%s%s", ["a.png"]), montado)
+        # e o contrário: argumentos sobrando
+        self.assertEqual(tr_message(montado, "Salvo: %s", ["a.png", "b.png"]), montado)
+
+    def test_a_per_cent_sign_is_not_an_argument(self):
+        self.assertEqual(tr_message("", "100%% de %s", ["tinta"]), "100% de tinta")
 
 
 if __name__ == "__main__":

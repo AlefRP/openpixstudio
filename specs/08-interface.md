@@ -48,6 +48,33 @@ Preferências de tema, geometria, painéis e amostras usam QSettings na chave
 `OpenPixStudio/OpenPixStudio`. Se ela estiver vazia, as preferências da chave antiga
 `PhotoX/Studio` são copiadas uma vez.
 
+## Idioma da interface [A]
+
+A interface abre em inglês, português ou espanhol. As chaves são os próprios
+literais em português do código — a língua de origem — e `ui/locale/{en,es}.py`
+guarda os catálogos; `tr()` troca um texto e `tr_name()` os nomes que o motor
+inventa ("Fundo", "Camada 2", "Sem título-1"). Um nome escrito pelo usuário não
+passa por tradução.
+
+Caminho de menu ("Camada/Máscara de camada") é identidade, nunca texto traduzido:
+só o título que aparece passa por `tr()`, uma vez, em `ActionRegistry.register()`.
+Nada chama `tr()` no nível do módulo, porque o idioma só é escolhido depois do
+import; tabelas de constantes guardam a chave e quem consome traduz. Frase montada
+tem a frase inteira por chave, com `.format()` pondo o que varia.
+
+As mensagens do motor (barra de status, diálogos) vêm do C com três partes: o
+texto já montado, que a linha de comando lê (`specs/20`), o formato — a chave —
+e cada argumento já convertido. A interface traduz o formato e põe os argumentos
+de volta na ordem, então uma tradução precisa manter os mesmos `%s`/`%d`. Partes
+que não combinam deixam o texto montado aparecer: a mensagem pode sair na língua
+de origem, nunca pela metade.
+
+A escolha vale na abertura seguinte (Preferências › Interface › Idioma), porque
+menus, painéis e diálogos são montados uma vez; sem preferência gravada vale o
+idioma do sistema, e `--lang` resolve uma execução. `tests/test_i18n.py` confere
+os catálogos entre si, cada `tr("texto")` do código, cada mensagem do motor e a
+janela montada em inglês.
+
 ## Interação [A]
 
 Ações, atalhos e habilitação são compartilhados entre menus e ferramentas pelo

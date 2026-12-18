@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QFileDialog, QMessageBox
 
-from ui.translations import tr
+from ui.translations import tr, tr_message
 from ui.brand import APP_NAME
 
 RECENT_LIMIT = 10
@@ -86,7 +86,9 @@ def install(window):
         path = session["path"]
         engine.call("close", window.data["active"], 1)
         if not engine.call("open", path):
-            QMessageBox.warning(window, APP_NAME, engine.state()["message"])
+            state = engine.state()
+            QMessageBox.warning(window, APP_NAME, tr_message(
+                state["message"], state.get("message_format"), state.get("message_args") or []))
         window.refresh()
 
     def place(path=None):

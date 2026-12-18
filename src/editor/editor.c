@@ -184,19 +184,57 @@ int editor_modified_count(const Editor *ed) {
  * Mensagens, ferramentas
  * ------------------------------------------------------------------------- */
 
+/* Guarda o formato e cada argumento já convertido, para a interface montar a
+ * mensagem no idioma dela (veja EditorMessageParts). Só %s, %d e %.0f, que são
+ * os especificadores das mensagens; diante de qualquer outro, ou de argumentos
+ * demais, devolve -1 em `count` e a interface usa o texto já montado. Consome
+ * `ap`, então quem chama passa uma cópia. */
+static void capture_parts(EditorMessageParts *parts, const char *fmt, va_list ap) {
+    snprintf(parts->format, sizeof parts->format, "%s", fmt);
+    parts->count = 0;
+    for (const char *p = fmt; *p; p++) {
+        if (*p != '%') continue;
+        p++;
+        if (*p == '%') continue; /* %% é um por cento, não um argumento */
+        char spec[8] = "%";
+        size_t len = 1;
+        while (*p && strchr(".0123456789", *p) && len + 2 < sizeof spec) spec[len++] = *p++;
+        if (!*p || len + 2 > sizeof spec || parts->count >= EDITOR_MSG_ARGS) {
+            parts->count = -1;
+            return;
+        }
+        spec[len++] = *p;
+        spec[len] = 0;
+        char *slot = parts->args[parts->count];
+        switch (*p) {
+        case 's': snprintf(slot, EDITOR_MSG_ARG_MAX, spec, va_arg(ap, const char *)); break;
+        case 'd': snprintf(slot, EDITOR_MSG_ARG_MAX, spec, va_arg(ap, int)); break;
+        case 'f': snprintf(slot, EDITOR_MSG_ARG_MAX, spec, va_arg(ap, double)); break;
+        default: parts->count = -1; return;
+        }
+        parts->count++;
+    }
+}
+
 void editor_status(Editor *ed, const char *fmt, ...) {
-    va_list ap;
+    va_list ap, copy;
     va_start(ap, fmt);
+    va_copy(copy, ap);
     vsnprintf(ed->status, sizeof ed->status, fmt, ap);
     va_end(ap);
+    capture_parts(&ed->status_parts, fmt, copy);
+    va_end(copy);
     ed->status_seq++;
 }
 
 void editor_message(Editor *ed, const char *fmt, ...) {
-    va_list ap;
+    va_list ap, copy;
     va_start(ap, fmt);
+    va_copy(copy, ap);
     vsnprintf(ed->message, sizeof ed->message, fmt, ap);
     va_end(ap);
+    capture_parts(&ed->message_parts, fmt, copy);
+    va_end(copy);
     editor_host_dialog(ed, ED_DIALOG_MESSAGE);
 }
 

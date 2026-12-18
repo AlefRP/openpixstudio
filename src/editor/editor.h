@@ -146,6 +146,24 @@ typedef struct LiquifyState {
     PxLiquify *field;
 } LiquifyState;
 
+/* Partes de uma mensagem do editor, para a interface mostrá-la no idioma dela.
+ *
+ * `format` é o texto como está escrito no código, em português: é a chave da
+ * tradução. `args` traz cada argumento já convertido pelo motor, na ordem em que
+ * aparece, então a interface só põe cada um no lugar do especificador
+ * correspondente do formato traduzido. `count` em -1 diz que o formato usa algo
+ * fora do suportado (%s, %d e %.0f); aí a interface mostra o texto já montado.
+ * O texto montado continua em `status`/`message`: é o que a linha de comando lê
+ * (especificacao/20). */
+#define EDITOR_MSG_ARGS 8       /* argumentos que uma mensagem pode carregar */
+#define EDITOR_MSG_ARG_MAX 192  /* bytes de um argumento convertido, com o zero final */
+
+typedef struct EditorMessageParts {
+    char format[256];
+    char args[EDITOR_MSG_ARGS][EDITOR_MSG_ARG_MAX];
+    int count;
+} EditorMessageParts;
+
 typedef struct Editor {
     EditorHost host;
 
@@ -196,7 +214,9 @@ typedef struct Editor {
 
     char status[256];
     uint32_t status_seq; /* muda a cada mensagem nova */
+    EditorMessageParts status_parts; /* a mesma mensagem em partes, para a interface traduzir */
     char message[512];   /* texto do diálogo de mensagem */
+    EditorMessageParts message_parts;
     int close_index;     /* documento aguardando confirmação para fechar */
 } Editor;
 

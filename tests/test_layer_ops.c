@@ -273,12 +273,61 @@ static void test_apx_file_with_mask(void) {
     editor_free(&ed);
 }
 
+/* ---------------------------------------------------------------------------
+ * Mensagens em partes
+ * ------------------------------------------------------------------------- */
+
+/* A interface mostra a mensagem no idioma dela a partir do formato e dos
+ * argumentos; `status` continua montado, que é o que a linha de comando lê. */
+static void test_status_carries_format_and_arguments(void) {
+    Editor ed;
+    setup(&ed, 8, 4);
+
+    editor_status(&ed, "Aberto: %s (%d × %d px, %d camada)%s%s", "a.png", 1600, 1067, 1, "", "");
+    CHECK(strcmp(ed.status, "Aberto: a.png (1600 × 1067 px, 1 camada)") == 0);
+    CHECK(strcmp(ed.status_parts.format, "Aberto: %s (%d × %d px, %d camada)%s%s") == 0);
+    CHECK(ed.status_parts.count == 6);
+    CHECK(strcmp(ed.status_parts.args[0], "a.png") == 0);
+    CHECK(strcmp(ed.status_parts.args[1], "1600") == 0);
+    CHECK(strcmp(ed.status_parts.args[3], "1") == 0);
+    CHECK(ed.status_parts.args[5][0] == 0);
+
+    /* sem argumentos: o formato é a mensagem inteira */
+    editor_status(&ed, "A camada está vazia.");
+    CHECK(ed.status_parts.count == 0);
+    CHECK(strcmp(ed.status_parts.format, ed.status) == 0);
+
+    /* por cento literal não consome argumento */
+    editor_status(&ed, "%d%% de %s", 40, "tinta");
+    CHECK(strcmp(ed.status, "40% de tinta") == 0);
+    CHECK(ed.status_parts.count == 2);
+    CHECK(strcmp(ed.status_parts.args[1], "tinta") == 0);
+
+    /* arredondamento: o argumento sai como o formato pede */
+    editor_status(&ed, "Use uma largura entre 1 e %.0f pixels.", 300.4);
+    CHECK(strcmp(ed.status_parts.args[0], "300") == 0);
+
+    /* especificador fora do suportado: a interface usa o texto montado */
+    editor_status(&ed, "%u canais", 3u);
+    CHECK(strcmp(ed.status, "3 canais") == 0);
+    CHECK(ed.status_parts.count < 0);
+
+    /* o diálogo de mensagem guarda as partes do mesmo jeito */
+    editor_message(&ed, "Não foi possível abrir \"%s\".\n\n%s", "a.png", "arquivo truncado");
+    CHECK(ed.message_parts.count == 2);
+    CHECK(strcmp(ed.message_parts.args[1], "arquivo truncado") == 0);
+
+    editor_free(&ed);
+}
+
 int main(void) {
     run_test("seleção: difusão, expandir, contrair, borda e histórico", test_selection_operations);
     run_test("máscara de camada: operações do editor e histórico", test_layer_mask_operations);
     run_test("camadas: mesclar visíveis e rasterizar", test_merge_visible_and_rasterize);
     run_test("projeto .opx v2: máscara e camada gerada", test_apx_layer_extras_roundtrip);
     run_test("projeto .opx v2: arquivo com máscara", test_apx_file_with_mask);
+    run_test("mensagens: formato e argumentos para a interface traduzir",
+             test_status_carries_format_and_arguments);
     printf("\n%d verificações, %d falhas\n", g_checks, g_failures);
     return g_failures ? 1 : 0;
 }

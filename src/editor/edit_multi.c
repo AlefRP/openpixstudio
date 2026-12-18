@@ -366,7 +366,11 @@ bool edit_layers_delete(Editor *ed) {
         return false;
     }
     session_commit(s, deleted > 1 ? "Excluir camadas" : "Excluir camada");
-    if (skipped) editor_status(ed, "%d camada%s bloqueada%s ficou no documento.", skipped, skipped > 1 ? "s" : "",
-                               skipped > 1 ? "s" : "");
+    /* Uma frase por número: o sufixo "s" não serve de plural em outro idioma. */
+    if (skipped)
+        editor_status(ed,
+                      skipped == 1 ? "%d camada bloqueada ficou no documento."
+                                   : "%d camadas bloqueadas ficaram no documento.",
+                      skipped);
     return true;
 }

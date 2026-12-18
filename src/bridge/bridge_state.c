@@ -178,6 +178,20 @@ const char *bridge_catalog_json(Bridge *b) {
  * Estado do editor
  * ------------------------------------------------------------------------- */
 
+/* A mensagem em partes, ao lado do texto já montado: "<nome>_format" é a chave da
+ * tradução e "<nome>_args" os argumentos na ordem. Formato não suportado
+ * (count < 0) sai como chave vazia, e a interface mostra o texto montado. */
+static void emit_message_parts(Bridge *b, const char *name, const EditorMessageParts *parts) {
+    emit(b, ",\"%s_format\":", name);
+    quoted(b, parts->count < 0 ? "" : parts->format);
+    emit(b, ",\"%s_args\":[", name);
+    for (int i = 0; i < parts->count; i++) {
+        if (i) text(b, ",");
+        quoted(b, parts->args[i]);
+    }
+    text(b, "]");
+}
+
 static void emit_sessions(Bridge *b, const Editor *e) {
     text(b, ",\"sessions\":[");
     for (int i = 0; i < e->session_count; i++) {
@@ -390,8 +404,10 @@ const char *bridge_state_json(Bridge *b) {
     b->used = 0;
     emit(b, "{\"active\":%d,\"tool\":%d,\"status\":", e->active, e->tool);
     quoted(b, e->status);
+    emit_message_parts(b, "status", &e->status_parts);
     text(b, ",\"message\":");
     quoted(b, e->message);
+    emit_message_parts(b, "message", &e->message_parts);
     emit(b, ",\"fg\":[%d,%d,%d],\"bg\":[%d,%d,%d]", e->ts.fg.r, e->ts.fg.g, e->ts.fg.b, e->ts.bg.r, e->ts.bg.g,
          e->ts.bg.b);
     /* a interface espelha a área de transferência no sistema quando o serial muda */

@@ -34,6 +34,9 @@ _language = DEFAULT_LANGUAGE
 _catalog = CATALOGS[DEFAULT_LANGUAGE]
 _requested = set()  # toda chave pedida nesta execução; só o teste de cobertura lê
 
+# Os especificadores que as mensagens do motor usam (editor.c: capture_parts).
+_SPECIFIER = re.compile(r"%[-+ #0]*[0-9]*(?:\.[0-9]+)?[dsf]|%%")
+
 # Nomes que o motor monta sozinho (px_document.c, editor_files.c), por ordem de
 # tentativa: o sufixo de cópia é o último porque envolve os outros.
 _GENERATED_NAMES = (
@@ -105,6 +108,39 @@ def tr_name(name):
                       for chave, valor in match.groupdict().items()}
             return tr(molde).format(**partes)
     return tr(name) if name in _catalog else name
+
+
+def tr_message(text, fmt, args):
+    """A mensagem do motor (barra de status, diálogo) no idioma da interface.
+
+    O motor manda três coisas: o texto já montado, que é o que a linha de comando
+    lê (`specs/20`), o formato — o texto como está escrito no C, que é a chave da
+    tradução — e cada argumento já convertido, na ordem. Aqui o formato traduzido
+    recebe os argumentos de volta, um por especificador.
+
+    Qualquer desencontro devolve o texto montado: sem formato, com uma tradução
+    que mudou a quantidade de especificadores, ou com um formato que o motor não
+    soube separar. A mensagem pode sair na língua de origem, mas nunca some nem
+    aparece pela metade. Os argumentos entram na ordem em que estão, então uma
+    tradução não pode trocá-los de lugar — `tests/test_i18n.py` confere isso.
+    """
+    if not fmt:
+        return text
+    translated = tr(fmt)
+    pieces, remaining, end = [], list(args), 0
+    for match in _SPECIFIER.finditer(translated):
+        pieces.append(translated[end:match.start()])
+        if match.group() == "%%":
+            pieces.append("%")
+        elif remaining:
+            pieces.append(remaining.pop(0))
+        else:
+            return text
+        end = match.end()
+    if remaining:
+        return text
+    pieces.append(translated[end:])
+    return "".join(pieces)
 
 
 def requested():

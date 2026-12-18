@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QInputDialog,
 )
-from ui.translations import tr, tr_name
+from ui.translations import tr, tr_message, tr_name
 from ui.native import CMD, DIALOG_EFFECT, DIALOG_MESSAGE, EXPORT_FORMATS, MAX_DIMENSION, THUMB_SIZE
 from ui.dialogs.document import new_document_dialog, size_dialog
 from ui.dialogs.export import export_dialog
@@ -318,7 +318,8 @@ class Window(QMainWindow):
                 self.engine.call("modal", 0)
             self.refresh()
         elif event == DIALOG_MESSAGE:
-            QMessageBox.warning(self, APP_NAME, self.data["message"])
+            QMessageBox.warning(self, APP_NAME, tr_message(
+                self.data["message"], self.data.get("message_format"), self.data.get("message_args") or []))
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
