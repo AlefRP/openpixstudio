@@ -295,7 +295,7 @@ class LayerStyleDialog(QDialog):
         for field, label, *extra in FIELDS[kind]:
             if field in ("blend", "blend2"):
                 control = QComboBox()
-                control.addItems(self._blends)
+                control.addItems([tr(name) for name in self._blends])
                 control.setCurrentIndex(int(fx[field]))
                 control.currentIndexChanged.connect(lambda v, f=field: self._edit(kind, f, int(v)))
                 self._setters[(kind, field)] = lambda c=control, f=field: self._quiet(
@@ -307,7 +307,7 @@ class LayerStyleDialog(QDialog):
                     _rgb_int(self._style["effects"][kind][f]))
             elif field == "variant":
                 control = QComboBox()
-                control.addItems(list(extra[0]))
+                control.addItems([tr(name) for name in extra[0]])
                 control.setCurrentIndex(int(fx[field]))
                 control.currentIndexChanged.connect(lambda v: self._edit(kind, "variant", int(v)))
                 self._setters[(kind, field)] = lambda c=control: self._quiet(

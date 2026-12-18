@@ -145,7 +145,7 @@ class StudioDock(QDockWidget):
         layout.setSpacing(SPACE.x2 - 2)
         row = QHBoxLayout()
         self.blend = QComboBox()
-        self.blend.addItems(self.data["blends"])
+        self.blend.addItems([tr(name) for name in self.data["blends"]])
         self.blend.setMinimumWidth(90)
         self.blend.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.blend.setFixedHeight(LAYER_ROW_HEIGHT)

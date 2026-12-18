@@ -11,6 +11,7 @@ cada ferramenta, conferindo que nada visível ficou na língua de origem. O
 assistente de instalação e a escolha de idioma têm cada um o seu teste.
 """
 
+import ast
 import os
 import re
 import sys
@@ -224,6 +225,49 @@ class Installer(unittest.TestCase):
             faltando = sorted(pedidas - set(CATALOGS[code]))
             self.assertEqual(faltando, [], f"{code}: {len(faltando)} chaves do instalador sem tradução")
         set_language(SOURCE_LANGUAGE)
+
+
+class DisplayedLiterals(unittest.TestCase):
+    """Nada vai para a tela sem passar por tr().
+
+    `Coverage` só percorre a janela principal: um rótulo que mora num diálogo, ou
+    uma lista de nomes que o motor manda, não aparece lá e escapa. Procurar no
+    código os literais entregues às funções que mostram texto pega os dois casos
+    sem precisar abrir cada diálogo.
+    """
+
+    MOSTRAM = frozenset({
+        "setText", "setWindowTitle", "setToolTip", "setPlaceholderText", "setStatusTip", "setTitle",
+        "addItem", "addItems", "addTab", "insertTab", "addAction", "setHeaderLabels", "setItemText",
+        "addRow", "addButton", "setLabelText", "setButtonText", "setTabText", "setHeaderLabel",
+        "information", "warning", "question", "critical", "about", "setInformativeText",
+        "QLabel", "QPushButton", "QCheckBox", "QGroupBox", "QRadioButton", "QAction",
+        "setPrefix", "setSuffix",
+    })
+    # Unidades, símbolos e o nome do programa: iguais nos três idiomas.
+    IGUAIS = frozenset({" %", " px", " ppi", " min", " °", "#", "100%", "%", "·", "…", "—"})
+    CONSTANTES = frozenset({"APP_NAME"})
+
+    def test_no_literal_reaches_the_screen_untranslated(self):
+        crus = []
+        for arquivo in sorted((ROOT / "ui").rglob("*.py")):
+            relativo = arquivo.relative_to(ROOT)
+            # ui/locale é o catálogo e ui/automation é contrato de linha de comando, não tela.
+            if relativo.parts[1] in {"locale", "automation"}:
+                continue
+            for no in ast.walk(ast.parse(arquivo.read_text(encoding="utf-8"))):
+                if not isinstance(no, ast.Call):
+                    continue
+                nome = no.func.attr if isinstance(no.func, ast.Attribute) else getattr(no.func, "id", "")
+                if nome not in self.MOSTRAM:
+                    continue
+                for arg in no.args:
+                    if isinstance(arg, ast.Constant) and isinstance(arg.value, str):
+                        if arg.value.strip() and arg.value not in self.IGUAIS:
+                            crus.append(f"{relativo.as_posix()}:{arg.lineno}: {nome}({arg.value!r})")
+                    elif isinstance(arg, ast.Name) and arg.id.isupper() and arg.id not in self.CONSTANTES:
+                        crus.append(f"{relativo.as_posix()}:{arg.lineno}: {nome}({arg.id}) — tabela crua")
+        self.assertEqual(crus, [], f"{len(crus)} textos chegam à tela sem tr()")
 
 
 class EngineMessages(unittest.TestCase):

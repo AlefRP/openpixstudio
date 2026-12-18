@@ -84,9 +84,9 @@ class FillDialog(QDialog):
         self.opacity.setValue(100)
         self.opacity.setSuffix(" %")
         self.blend = QComboBox()
-        self.blend.addItems(state["blends"])
+        self.blend.addItems([tr(name) for name in state["blends"]])
         form.addRow(tr("Opacidade"), self.opacity)
-        form.addRow("Mesclagem", self.blend)
+        form.addRow(tr("Mesclagem"), self.blend)
         self.preserve = QCheckBox(tr("Preservar transparência"))
         form.addRow(self.preserve)
         if stroke:
@@ -124,7 +124,7 @@ class TrimDialog(QDialog):
         form = QFormLayout()
         self.basis = QComboBox()
         self.basis.addItems([tr("Pixels transparentes"), tr("Cor do canto superior esquerdo"), tr("Cor do canto inferior direito")])
-        form.addRow("Remover", self.basis)
+        form.addRow(tr("Remover"), self.basis)
         layout.addLayout(form)
         self.sides = []
         for label in (tr("Margem superior"), tr("Margem inferior"), tr("Margem esquerda"), tr("Margem direita")):
@@ -156,8 +156,8 @@ class ColorRangeDialog(QDialog):
         self.fuzziness.setRange(0, 200)
         self.fuzziness.setValue(40)
         self.invert = QCheckBox(tr("Inverter intervalo"))
-        form.addRow("Selecionar", self.kind)
-        form.addRow("Amostra", self.color)
+        form.addRow(tr("Selecionar"), self.kind)
+        form.addRow(tr("Amostra"), self.color)
         form.addRow(tr("Tolerância"), self.fuzziness)
         form.addRow(self.invert)
         layout.addLayout(form)

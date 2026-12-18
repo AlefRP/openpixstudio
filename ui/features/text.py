@@ -87,9 +87,9 @@ def text_dialog(window, spec):
 
     color.clicked.connect(pick_color)
     show_color()
-    form.addRow("Fonte", family)
+    form.addRow(tr("Fonte"), family)
     form.addRow(tr("Tamanho"), size)
-    form.addRow("Estilo", row)
+    form.addRow(tr("Estilo"), row)
     form.addRow(tr("Cor"), color)
     layout.addLayout(form)
 

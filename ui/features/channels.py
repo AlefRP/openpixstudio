@@ -43,7 +43,7 @@ class ChannelDialog(QDialog):
         self.name.setPlaceholderText(tr("Alfa {n}").format(n=len(channels) + 1))
         self.name.setMaxLength(63)
         if saving:
-            form.addRow("Nome", self.name)
+            form.addRow(tr("Nome"), self.name)
         self.operation = QComboBox()
         rotulos = tuple(tr(name) for name in OPERATIONS)
         self.operation.addItems((tr("Nova seleção"),) + rotulos[1:] if not saving else rotulos)
