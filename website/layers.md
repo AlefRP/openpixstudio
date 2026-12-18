@@ -26,17 +26,22 @@ Hard light, Vivid light, Linear light, Pin light and Hard mix; Difference, Exclu
 and Divide; and Hue, Saturation, Colour and Luminosity.
 
 ```sh
-openpixstudio-cli run photo.opx --cmd layer.set index=1 opacity=0.6 blend=Multiplicar
+openpixstudio-cli run photo.opx --cmd layer.set index=1 opacity=0.6 blend=multiply
 ```
 
-!!! note "The blend names are identifiers, not words to translate"
+!!! note "Blend modes go by id, not by the name on screen"
 
-    `layer.set blend=` takes `Multiplicar`, never `Multiply` — and it takes it in English and
-    in Spanish too. These names are fixed identifiers that happen to be Portuguese, held in a
-    constant table the automation layer never translates, so a script keeps working whatever
-    language the interface is running in. The engine also keeps a lowercase id for each mode
-    (`multiply`, `overlay`, `soft_light`), which the command does not accept yet. Run
-    `openpixstudio-cli describe layer.set` for the list your build takes.
+    `layer.set blend=` takes the engine's own id — `multiply`, `soft-light`, `color-burn`,
+    hyphenated — which is also what a project file stores, so it means the same thing in every
+    language the interface runs in. The name the panel shows is not a value: `blend=Multiply`
+    is refused, and the error lists the ids. `describe layer.set` lists all 27, and the same
+    set serves `edit.fill`, `edit.stroke` and the two blend settings of `layer.style`.
+
+    Mind the hyphen — `soft-light`, never `soft_light` — because a blend mode is one of the
+    few ids written into the project file **as text**, so the spelling is the format's and
+    cannot change without breaking files already saved. A layer style's id never reaches the
+    file (styles are stored as numbers), which is why that one keeps the underscore the rest
+    of the command surface uses: `drop_shadow`, `color_overlay`.
 
 ## Groups
 
@@ -115,8 +120,8 @@ A gradient has five shapes — linear, radial, angular, reflected and diamond �
 left to right, 90° bottom to top), a scale from 10% to 1000%, up to 16 colour stops, and a
 reverse switch.
 
-`layer.new_fill` takes `gradient=linear|radial|angular|refletido|losango` — identifiers again,
-mixed in language and the same everywhere: reflected is `refletido` and diamond is `losango`.
+`layer.new_fill` takes `gradient=linear|radial|angular|reflected|diamond` — ids again, and the
+same in every language.
 
 A fill layer is always the size of the canvas. For compositing, thumbnails and merges it counts
 as a pixel layer, but painting, effects, moving and transforming refuse it — `layer.rasterize`

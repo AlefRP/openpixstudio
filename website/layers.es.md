@@ -26,18 +26,22 @@ más claro; Superponer, Luz suave, Luz fuerte, Luz intensa, Luz lineal, Luz foca
 definida; Diferencia, Exclusión, Restar y Dividir; y Tono, Saturación, Color y Luminosidad.
 
 ```sh
-openpixstudio-cli run foto.opx --cmd layer.set index=1 opacity=0.6 blend=Multiplicar
+openpixstudio-cli run foto.opx --cmd layer.set index=1 opacity=0.6 blend=multiply
 ```
 
-!!! note "Los nombres de los modos son identificadores, no palabras que traducir"
+!!! note "Los modos van por id, no por el nombre en pantalla"
 
-    `layer.set blend=` acepta `Multiplicar`, nunca `Multiply` — y lo acepta así también en
-    inglés y en español. Esos nombres son identificadores fijos que por casualidad están en
-    portugués, guardados en una tabla de constantes que la capa de automatización nunca
-    traduce, así que un script sigue funcionando en cualquier idioma de la interfaz. El motor
-    también guarda un id en minúsculas para cada modo (`multiply`, `overlay`, `soft_light`),
-    que el comando todavía no acepta. Ejecute `openpixstudio-cli describe layer.set` para ver
-    la lista de su versión.
+    `layer.set blend=` acepta el id del propio motor — `multiply`, `soft-light`, `color-burn`,
+    con guion —, que es también lo que graba el archivo de proyecto, así que significa lo mismo
+    en cualquier idioma de la interfaz. El nombre que muestra el panel no es un valor:
+    `blend=Multiply` se rechaza, y el error lista los ids. `describe layer.set` lista los 27, y
+    el mismo conjunto sirve a `edit.fill`, `edit.stroke` y los dos modos de `layer.style`.
+
+    Fíjese en el guion — `soft-light`, nunca `soft_light` — porque el modo de fusión es uno de
+    los pocos ids grabados **como texto** dentro del archivo de proyecto, así que la grafía es
+    la del formato y no puede cambiar sin romper archivos ya guardados. El id de estilo de capa
+    nunca llega al archivo (los estilos van como números), y por eso conserva el guion bajo que
+    usa el resto de los comandos: `drop_shadow`, `color_overlay`.
 
 ## Grupos
 
@@ -115,9 +119,8 @@ El degradado tiene cinco formas — lineal, radial, angular, reflejado y rombo �
 izquierda a derecha, 90° de abajo arriba), escala del 10% al 1000%, hasta 16 paradas de color y
 un interruptor para invertir.
 
-`layer.new_fill` acepta `gradient=linear|radial|angular|refletido|losango` — identificadores
-otra vez, de idioma mezclado e iguales en todas partes: reflejado es `refletido` y rombo es
-`losango`.
+`layer.new_fill` acepta `gradient=linear|radial|angular|reflected|diamond` — ids otra vez, y
+los mismos en cualquier idioma: reflejado es `reflected` y rombo es `diamond`.
 
 La capa de relleno tiene siempre el tamaño del lienzo. Para la composición, las miniaturas y las
 fusiones cuenta como capa de píxeles, pero pintar, los efectos, mover y transformar la rechazan

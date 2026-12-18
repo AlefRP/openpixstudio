@@ -26,17 +26,22 @@ forte, Luz intensa, Luz linear, Luz pontual e Mistura rígida; Diferença, Exclu
 Dividir; e Matiz, Saturação, Cor e Luminosidade.
 
 ```sh
-openpixstudio-cli run foto.opx --cmd layer.set index=1 opacity=0.6 blend=Multiplicar
+openpixstudio-cli run foto.opx --cmd layer.set index=1 opacity=0.6 blend=multiply
 ```
 
-!!! note "Os nomes dos modos são identificadores, não palavras a traduzir"
+!!! note "Os modos vão por id, não pelo nome na tela"
 
-    `layer.set blend=` aceita `Multiplicar`, nunca `Multiply` — e aceita assim também em inglês
-    e em espanhol. Esses nomes são identificadores fixos que por acaso estão em português,
-    guardados numa tabela de constantes que a camada de automação nunca traduz, então um script
-    continua funcionando em qualquer idioma da interface. O motor também guarda um id em
-    minúsculas para cada modo (`multiply`, `overlay`, `soft_light`), que o comando ainda não
-    aceita. Rode `openpixstudio-cli describe layer.set` para ver a lista da sua versão.
+    `layer.set blend=` aceita o id do próprio motor — `multiply`, `soft-light`, `color-burn`,
+    com hífen —, que é também o que o arquivo de projeto grava, então significa o mesmo em
+    qualquer idioma da interface. O nome que o painel mostra não é valor: `blend=Multiply` é
+    recusado, e o erro lista os ids. O `describe layer.set` lista os 27, e o mesmo conjunto
+    serve ao `edit.fill`, ao `edit.stroke` e aos dois modos do `layer.style`.
+
+    Repare no hífen — `soft-light`, nunca `soft_light` — porque o modo de mesclagem é um dos
+    poucos ids gravados **como texto** dentro do arquivo de projeto, então a grafia é a do
+    formato e não pode mudar sem quebrar arquivo já salvo. O id de estilo de camada nunca
+    chega ao arquivo (os estilos vão como números), e por isso ele mantém o sublinhado que o
+    resto dos comandos usa: `drop_shadow`, `color_overlay`.
 
 ## Grupos
 
@@ -113,8 +118,8 @@ O degradê tem cinco formas — linear, radial, angular, refletido e losango —
 esquerda para a direita, 90° de baixo para cima), escala de 10% a 1000%, até 16 paradas de cor e
 um interruptor para inverter.
 
-`layer.new_fill` aceita `gradient=linear|radial|angular|refletido|losango` — identificadores de
-novo, de idioma misturado e iguais em toda parte.
+`layer.new_fill` aceita `gradient=linear|radial|angular|reflected|diamond` — ids de novo, e os
+mesmos em qualquer idioma: refletido é `reflected` e losango é `diamond`.
 
 A camada de preenchimento tem sempre o tamanho da tela. Para a composição, as miniaturas e as
 fusões ela conta como camada de pixels, mas pintura, efeitos, mover e transformar a recusam —
