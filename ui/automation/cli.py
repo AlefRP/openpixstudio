@@ -26,7 +26,7 @@ from ui.automation.schema import CommandError, parse_cli_value
 from ui.brand import APP_NAME, APP_VERSION
 
 EXPORT_FORMATS = ("png", "jpg", "tif", "bmp", "tga", "psd", "pcx", "wbmp", "pbm", "pgm", "ppm", "pnm", "pam",
-                  "pfm", "hdr", "pic", "pxr", "cin", "dpx", "apx")
+                  "pfm", "hdr", "pic", "pxr", "cin", "dpx", "opx")
 CONVERT_SUFFIXES = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".tga", ".psd", ".pcx", ".wbmp", ".pbm",
                     ".pgm", ".ppm", ".pnm", ".pam", ".pfm", ".hdr", ".pic", ".pxr", ".cin", ".dpx", ".opx"}
 from ui.automation.batch import INPUT_SUFFIXES, WRITABLE, input_files, output_path, process, save_step  # noqa: F401

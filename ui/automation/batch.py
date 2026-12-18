@@ -16,7 +16,7 @@ WRITABLE = {".png": ".png", ".jpg": ".jpg", ".jpeg": ".jpg", ".bmp": ".bmp", ".t
             ".ppm": ".ppm", ".pnm": ".pnm", ".pam": ".pam", ".pfm": ".pfm", ".hdr": ".hdr", ".pic": ".pic",
             ".pxr": ".pxr", ".cin": ".cin", ".dpx": ".dpx", ".opx": ".opx"}
 OUTPUT_FORMATS = ("png", "jpg", "tif", "bmp", "tga", "psd", "pcx", "wbmp", "pbm", "pgm", "ppm", "pnm", "pam",
-                  "pfm", "hdr", "pic", "pxr", "cin", "dpx", "apx")
+                  "pfm", "hdr", "pic", "pxr", "cin", "dpx", "opx")
 
 
 def input_files(folder):

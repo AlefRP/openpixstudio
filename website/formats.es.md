@@ -1,53 +1,101 @@
 ---
 description: >-
-  Formatos que OpenPix Studio lee y escribe: sus proyectos .opx, PSD y PSB con capas, PNG, JPEG, TIFF, HDR y DPX, con gestión de color en sRGB.
+  Formatos que OpenPix Studio lee y graba: sus proyectos .opx, PSD y PSB con capas, PNG, JPEG,
+  TIFF, HDR y DPX, paletas y tablas .cube, con gestión de color sRGB.
 ---
 
 # Formatos de archivo
 
+Dieciocho formatos abren y quince de ellos graban. La diferencia importa en un punto: el
+proyecto es el único archivo que guarda todo — las capas, las máscaras, el texto que todavía se
+edita — y todo lo demás es una imagen aplanada o un formato que deja algo por el camino.
+
+## Qué abre, qué graba
+
+| Formato | Extensión | Abre | Graba | |
+| --- | --- | :-: | :-: | --- |
+| Proyecto | `.opx` | ● | ● | Todo lo que tiene el documento |
+| Photoshop | `.psd` | ● | ● | Abre con capas; graba aplanado en píxeles |
+| Documento grande | `.psb` | ● | — | Abre con capas |
+| PNG | `.png` | ● | ● | 8 o 16 bits, con alfa |
+| JPEG | `.jpg`, `.jpeg` | ● | ● | La calidad es suya |
+| TIFF | `.tif`, `.tiff` | ● | ● | 8 o 16 bits |
+| GIF | `.gif` | ● | — | Primer fotograma |
+| BMP | `.bmp` | ● | ● | |
+| Targa | `.tga` | ● | ● | |
+| PCX | `.pcx` | ● | ● | |
+| Radiance HDR | `.hdr`, `.pic` | ● | ● | Alto rango dinámico |
+| Pixar | `.pxr` | ● | ● | |
+| Cineon | `.cin` | ● | ● | Escaneo de película |
+| DPX | `.dpx` | ● | ● | Cine y vídeo |
+| Netpbm | `.pbm`, `.pgm`, `.ppm`, `.pnm`, `.pam` | ● | ● | |
+| Portable float | `.pfm` | ● | ● | Coma flotante |
+| WBMP | `.wbmp` | ● | ● | Un bit |
+| Proyectos antiguos | `.apx`, `.phx` | ● | — | Se graban de vuelta como `.opx` |
+
 ## Proyectos
 
-Los proyectos de OpenPix Studio usan la extensión `.opx` y se escriben de forma **atómica**: un
-fallo al guardar nunca destruye el archivo anterior. El formato tiene versiones — la 2 añadió
-máscaras y texto, la 3 grupos y ajustes, la 4 recorte, capas de relleno, guías y canales, la 5
-bibliotecas y degradados, la 6 ajustes con más de ocho parámetros, la 7 estilos de capa, la 8
-trazados de forma y la 9 objetos inteligentes.
+Un proyecto se graba **atómicamente**: el archivo nuevo está completo antes de ocupar el lugar
+del viejo, así que una caída o un disco lleno nunca cuestan la versión que usted tenía.
 
-Los proyectos `.phx` antiguos siguen abriéndose y se guardan como `.opx`.
+El formato está versionado, y cada versión trajo algo:
 
-## Importar
+| Versión | Qué trajo |
+| --- | --- |
+| 1 | Capas de píxeles y la selección |
+| 2 | Máscara por capa, y el origen de una capa de texto |
+| 3 | Grupos y capas de ajuste |
+| 4 | Máscaras de recorte, capas de relleno, guías y canales alfa |
+| 5 | Degradados con varias paradas, y relleno de motivo |
+| 6 | Capas de ajuste con más de ocho ajustes |
+| 7 | Estilos de capa |
+| 8 | Los trazados de las capas de forma |
+| 9 | Objetos inteligentes, con sus esquinas y el original |
 
-PNG, JPEG, BMP, TGA, GIF, HDR, TIFF, PCX, WBMP, PNM/PAM/PFM, Pixar, Cineon/DPX y PSD/PSB.
+Al grabar se usa la **versión más antigua capaz de contener el documento**, para que un proyecto
+simple siga abriendo en una versión anterior del programa. Los archivos escritos bajo los dos
+nombres anteriores de este programa también abren, y se graban de vuelta como `.opx`.
 
-PSD y PSB entran **con sus capas**: posición, nombre, opacidad, visibilidad, modo de fusión
-(27 claves), recorte, bloqueo, máscaras de capa, grupos de hasta 64 niveles, capas de color
-sólido, máscaras vectoriales y canales alfa con nombre. Se aceptan RGB y escala de grises a 8
-o 16 bits por canal (16 se reduce a 8), comprimidos en RAW, RLE, ZIP o ZIP con predicción
-horizontal.
+## PSD y PSB
 
-El archivo se rechaza con un mensaje, en lugar de abrirse a medias, cuando la firma o la
-versión no son válidas, cuando el modo es CMYK, Lab, indexado, mapa de bits, duotono o
-multicanal, a 1 o 32 bits, o cuando un lado supera los 20000 px. Las capas de ajuste, los
-rellenos de degradado y de motivo sin píxeles y las máscaras de grupo se cuentan en el informe
-y quedan fuera.
+PSD y PSB entran **con las capas**: posición, nombre, opacidad, visibilidad, modo de fusión
+(27 claves), recorte, bloqueo, máscaras de capa, grupos hasta 64 niveles, capas de color sólido,
+máscaras vectoriales y canales alfa con nombre. RGB y escala de grises se aceptan a 8 o 16 bits
+por canal (16 se reduce a 8), comprimidos como RAW, RLE, ZIP o ZIP con predicción horizontal.
 
-Un **perfil ICC** encontrado en el archivo se convierte a sRGB al abrir, y la barra de estado
-lo indica.
+Un archivo se rechaza con un mensaje, en vez de abrirse a medias, cuando la firma o la versión
+no es válida, cuando el modo es CMYK, Lab, indexado, mapa de bits, duotono o multicanal, a 1 o
+32 bits, o cuando un lado pasa de 20000 px. Las capas de ajuste, los rellenos de degradado y de
+motivo sin píxeles, y las máscaras de grupo se cuentan en el informe y quedan fuera.
 
-## Exportar
+Exportar a PSD graba la versión 1, RGB, con las capas en RLE y una composición que los demás
+programas leen — 8 bits por canal, o 16 cuando usted los pide. El texto, los rellenos y las
+formas se graban como píxeles: el archivo no lleva el origen editable. Los estilos de capa se
+hornean en una copia de los píxeles, lo que deja intacto el documento abierto. Las capas de
+ajuste quedan fuera, ya que la composición muestra su efecto.
 
-PNG, JPEG, BMP, TGA, TIFF, PSD con capas, PCX, WBMP, PNM/PAM/PFM, HDR, Pixar, Cineon y DPX.
+!!! note "Grabar en PSD es exportar"
 
-Exportar a PSD escribe la versión 1, RGB, 8 bits, con las capas en RLE y una composición que
-las demás aplicaciones pueden leer. El texto, los rellenos y las formas se escriben como
-píxeles — el archivo no lleva el origen editable. Los estilos de capa se integran en una copia
-de los píxeles, lo que deja intacto el documento abierto. Las capas de ajuste quedan fuera, ya
-que la composición ya muestra su efecto.
+    El proyecto `.opx` sigue siendo el formato completo, y el documento no pasa a apuntar al
+    `.psd`. Si edita el PSD y graba de nuevo, está exportando de nuevo.
 
-Guardar en PSD es **exportar**: el proyecto `.opx` sigue siendo el formato completo y el
-documento no pasa a apuntar al `.psd`.
+## Paletas y tablas de color
+
+| Archivo | Extensión | Qué es |
+| --- | --- | --- |
+| Muestras | `.aco`, `.ase` | Paletas de colores, leídas y grabadas |
+| Tabla de consulta | `.cube` | Una LUT 1D o 3D, aplicada como corrección |
+
+Un archivo `.aco` lleva sus colores en el espacio en que fue escrito — RGB, HSB, CMYK, Lab o
+escala de grises — y cada uno se convierte a la entrada. Un `.cube` lo carga el ajuste
+**Consulta de colores**, así que una corrección hecha en otro sitio se aplica aquí.
 
 ## Color
 
-Los píxeles son RGBA8 con alfa no premultiplicado, y el espacio de trabajo es sRGB. Editar a
-16 bits por canal todavía no existe — los archivos de 16 bits se leen y se reducen a 8.
+Los píxeles son RGBA8 con alfa no premultiplicado, y el espacio de trabajo es sRGB. Un **perfil
+ICC** encontrado en un archivo se convierte a sRGB cuando el documento abre, y la barra de
+estado lo dice.
+
+Editar a 16 bits por canal todavía no existe: un archivo de 16 bits se lee y se reduce a 8. La
+profundidad que usted sí elige es la del archivo que graba — `--depth 16` en la
+[línea de comandos](cli.md), para `.png`, `.tif` y `.psd`.
