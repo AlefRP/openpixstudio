@@ -278,6 +278,8 @@ plugins:
             Install: Instalar
             User guide: Guia de uso
             Tools: Ferramentas
+            Layers and masks: Camadas e máscaras
+            Selections: Seleção
             Adjustments and filters: Ajustes e filtros
             Keyboard shortcuts: Atalhos de teclado
             Command line: Linha de comando
@@ -299,6 +301,8 @@ plugins:
             Install: Instalación
             User guide: Guía de uso
             Tools: Herramientas
+            Layers and masks: Capas y máscaras
+            Selections: Selección
             Adjustments and filters: Ajustes y filtros
             Keyboard shortcuts: Atajos de teclado
             Command line: Línea de comandos
@@ -312,6 +316,8 @@ nav:
   - Using the app:
       - User guide: user-guide.md
       - Tools: tools.md
+      - Layers and masks: layers.md
+      - Selections: selections.md
       - Adjustments and filters: effects.md
       - Keyboard shortcuts: shortcuts.md
       - Command line: cli.md
