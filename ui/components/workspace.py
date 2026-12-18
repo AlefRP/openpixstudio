@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from ui.translations import tr, tr_name
 from ui import brand
 from ui.components.canvas_gl import make_canvas
 from ui.components.toolbox import ToolPalette
@@ -141,6 +142,7 @@ class WelcomePage(QWidget):
         actions = QVBoxLayout()
         actions.setSpacing(SPACE.x2)
         for label, command, primary in SIDEBAR_ACTIONS:
+            label = tr(label)
             button = QPushButton(label)
             button.setFixedHeight(METRICS.home_row)
             button.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -157,12 +159,12 @@ class WelcomePage(QWidget):
         self.nav_items = []
         nav = QVBoxLayout()
         nav.setSpacing(SPACE.x1 // 2)
-        home = SidebarItem("Início", "house")
+        home = SidebarItem(tr("Início"), "house")
         home.setChecked(True)
-        home.setToolTip("Tela inicial")
+        home.setToolTip(tr("Tela inicial"))
         nav.addWidget(home)
-        learn = SidebarItem("Aprender", "graduation-cap")
-        learn.setToolTip("Atalhos de teclado")
+        learn = SidebarItem(tr("Aprender"), "graduation-cap")
+        learn.setToolTip(tr("Atalhos de teclado"))
         # "Aprender" abre a lista de atalhos, que é a ajuda que o programa tem hoje.
         learn.clicked.connect(
             lambda: (learn.setChecked(False), self.commandRequested.emit(CMD["SHORTCUTS"]))
@@ -204,13 +206,13 @@ class WelcomePage(QWidget):
 
         head = QHBoxLayout()
         head.setContentsMargins(0, 0, 0, 0)
-        heading = QLabel("Recentes")
+        heading = QLabel(tr("Recentes"))
         heading.setObjectName("homeSection")
         head.addWidget(heading)
         head.addStretch(1)
         self.filter = QLineEdit()
-        self.filter.setPlaceholderText("Filtrar arquivos recentes")
-        self.filter.setAccessibleName("Filtrar arquivos recentes")
+        self.filter.setPlaceholderText(tr("Filtrar arquivos recentes"))
+        self.filter.setAccessibleName(tr("Filtrar arquivos recentes"))
         self.filter.setFixedWidth(METRICS.filter_field)
         self.filter.setClearButtonEnabled(True)
         self.filter.textChanged.connect(self._apply_filter)
@@ -227,7 +229,7 @@ class WelcomePage(QWidget):
         self.recent.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.recent.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.recent.setIconSize(QSize(METRICS.icon, METRICS.icon))
-        self.recent.setHeaderLabels([name for name, _, _ in RECENT_COLUMNS])
+        self.recent.setHeaderLabels([tr(name) for name, _, _ in RECENT_COLUMNS])
         self.recent.header().setStretchLastSection(False)
         self.recent.header().setSectionResizeMode(QHeaderView.ResizeMode.Fixed)
         self.recent.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -237,7 +239,7 @@ class WelcomePage(QWidget):
         self.recent.itemDoubleClicked.connect(self._open_recent)
         column.addWidget(self.recent)
 
-        self.hint = QLabel("Arraste imagens para esta janela para abri-las.")
+        self.hint = QLabel(tr("Arraste imagens para esta janela para abri-las."))
         self.hint.setObjectName("homeHint")
         column.addSpacing(SPACE.x4 + 2)
         column.addWidget(self.hint)
@@ -279,8 +281,8 @@ class WelcomePage(QWidget):
             shown += 1
         if not shown:  # sem linhas a tabela vira uma faixa com a explicação
             empty = QTreeWidgetItem([
-                "Nenhum recente com esse nome." if self.recent_paths
-                else "Nenhum arquivo recente ainda.", "", "", "",
+                tr("Nenhum recente com esse nome.") if self.recent_paths
+                else tr("Nenhum arquivo recente ainda."), "", "", "",
             ])
             empty.setFlags(Qt.ItemFlag.NoItemFlags)
             self.recent.addTopLevelItem(empty)
@@ -376,8 +378,9 @@ class DocumentWorkspace(QWidget):
             while self.tabs.count() < len(sessions):
                 self.tabs.addTab("")
             for index, session in enumerate(sessions):
-                label = session["name"] + (" ●" if session["dirty"] else "")
-                tooltip = session["name"]
+                shown = tr_name(session["name"])
+                label = shown + (" ●" if session["dirty"] else "")
+                tooltip = shown
                 if document and index == state["active"]:
                     label += f'   {document["zoom"] * 100:.0f}%'
                     tooltip += f' @ {document["zoom"] * 100:.1f}% (RGB/8)'

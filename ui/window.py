@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QInputDialog,
 )
+from ui.translations import tr, tr_name
 from ui.native import CMD, DIALOG_EFFECT, DIALOG_MESSAGE, EXPORT_FORMATS, MAX_DIMENSION, THUMB_SIZE
 from ui.dialogs.document import new_document_dialog, size_dialog
 from ui.dialogs.export import export_dialog
@@ -266,7 +267,7 @@ class Window(QMainWindow):
 
     def rename_layer_at(self, index, current_name):
         name, ok = QInputDialog.getText(
-            self, "Renomear camada", "Nome:", text=current_name
+            self, tr("Renomear camada"), tr("Nome:"), text=current_name
         )
         if ok and name.strip():
             self.engine.call("layer", index, 5, 0, name.strip())
@@ -288,7 +289,7 @@ class Window(QMainWindow):
                 self._refresh_pending = False
                 self.data = self.engine.state()
                 sessions = self.data["sessions"]
-                name = sessions[self.data["active"]]["name"] if sessions else ""
+                name = tr_name(sessions[self.data["active"]]["name"]) if sessions else ""
                 self.setWindowTitle((name + " - " if name else "") + APP_NAME)
                 if self.title_bar:
                     dirty = bool(sessions) and sessions[self.data["active"]]["dirty"]
@@ -371,10 +372,10 @@ class Window(QMainWindow):
         self.refresh()
 
     def choose_foreground(self):
-        self._choose_color(0, "fg", "Cor de frente")
+        self._choose_color(0, "fg", tr("Cor de frente"))
 
     def choose_background(self):
-        self._choose_color(1, "bg", "Cor de fundo")
+        self._choose_color(1, "bg", tr("Cor de fundo"))
 
     def _choose_color(self, target, key, title):
         from PySide6.QtWidgets import QColorDialog
@@ -452,7 +453,7 @@ class Window(QMainWindow):
         folder = Path(session["path"]).parent if session["path"] else Path()
         suggested = folder / Path(session["name"]).with_suffix("." + extensions[0]).name
         path, _ = QFileDialog.getSaveFileName(
-            self, "Exportar imagem", str(suggested), f"{label} (" + " ".join("*." + e for e in extensions) + ")"
+            self, tr("Exportar imagem"), str(suggested), f"{label} (" + " ".join("*." + e for e in extensions) + ")"
         )
         if not path:
             return False
@@ -466,7 +467,7 @@ class Window(QMainWindow):
         if paths is None:
             paths, _ = QFileDialog.getOpenFileNames(
                 self,
-                "Abrir imagem",
+                tr("Abrir imagem"),
                 "",
                 "Imagens e projetos (*.opx *.apx *.phx *.png *.jpg *.jpeg *.bmp *.tga *.gif *.psd *.psb *.hdr *.tif *.tiff "
                 "*.pcx *.wbmp *.pbm *.pgm *.ppm *.pnm *.pam *.pfm *.pic *.pxr *.cin *.dpx);;Todos os arquivos (*)",
@@ -481,7 +482,7 @@ class Window(QMainWindow):
         if transform is None or not transform.active:
             return True
         answer = QMessageBox.question(
-            self, "Transformação em andamento", "Aplicar a transformação antes de continuar?",
+            self, tr("Transformação em andamento"), tr("Aplicar a transformação antes de continuar?"),
             QMessageBox.StandardButton.Apply | QMessageBox.StandardButton.Discard | QMessageBox.StandardButton.Cancel,
             QMessageBox.StandardButton.Apply,
         )
@@ -504,7 +505,8 @@ class Window(QMainWindow):
         path = ses["path"]
         if not path or save_as:
             path, _ = QFileDialog.getSaveFileName(
-                self, "Salvar projeto", str(Path(ses["name"]).with_suffix(".opx")), f"Projeto {APP_NAME} (*.opx)"
+                self, tr("Salvar projeto"), str(Path(ses["name"]).with_suffix(".opx")),
+            tr("Projeto {app} (*.opx)").format(app=APP_NAME)
             )
             if not path:
                 return False
@@ -525,8 +527,8 @@ class Window(QMainWindow):
         if ses["dirty"]:
             answer = QMessageBox.question(
                 self,
-                "Salvar alterações?",
-                f'Salvar as alterações em “{ses["name"]}”?',
+                tr("Salvar alterações?"),
+                tr("Salvar as alterações em “{nome}”?").format(nome=ses["name"]),
                 QMessageBox.StandardButton.Save
                 | QMessageBox.StandardButton.Discard
                 | QMessageBox.StandardButton.Cancel,
@@ -583,8 +585,8 @@ class Window(QMainWindow):
             QMessageBox.about(
                 self,
                 APP_NAME,
-                f"{APP_NAME}\nInterface Qt 6 · motor de edição em C\n\n"
-                "Pintura, camadas, máscaras, texto, seleção, ajustes e filtros.",
+                APP_NAME + "\n" + tr("Interface Qt 6 · motor de edição em C") + "\n\n"
+                + tr("Pintura, camadas, máscaras, texto, seleção, ajustes e filtros."),
             )
             return
         if cmd == CMD["SHORTCUTS"]:
@@ -594,10 +596,10 @@ class Window(QMainWindow):
                 if c["key"]
             )
             box = QMessageBox(self)
-            box.setWindowTitle("Atalhos")
+            box.setWindowTitle(tr("Atalhos"))
             box.setText(
-                "Ferramentas: V M L W C I B E G S P T U H Z (repita a tecla para alternar no grupo)\n"
-                "Espaço: mover a vista · X: trocar cores · D: cores padrão · Ctrl+Shift+P: paleta de comandos"
+                tr("Ferramentas: V M L W C I B E G S P T U H Z (repita a tecla para alternar no grupo)\n"
+                "Espaço: mover a vista · X: trocar cores · D: cores padrão · Ctrl+Shift+P: paleta de comandos")
             )
             box.setDetailedText(text)
             box.exec()

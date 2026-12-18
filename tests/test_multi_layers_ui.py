@@ -15,6 +15,13 @@ from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from ui import native
+from ui.translations import SOURCE_LANGUAGE, set_language
+
+# Os rótulos conferidos aqui são os do código, em português; a cobertura dos
+# catálogos fica em tests/test_i18n.py. Vale antes de importar a interface:
+# há tabelas montadas no import.
+set_language(SOURCE_LANGUAGE)
+
 from ui.components.channels_panel import channel_thumbnails
 from ui.components.navigator import slider_to_zoom, zoom_to_slider
 from ui.native import CMD, Engine

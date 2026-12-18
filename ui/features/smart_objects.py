@@ -8,6 +8,7 @@ Camada › Rasterizar camada, que já vale para texto e preenchimento.
 from pathlib import Path
 
 from PySide6.QtWidgets import QFileDialog
+from ui.translations import tr
 
 MENU = "Camada/Objeto inteligente"
 OPEN_FILTER = ("Imagens e projetos (*.png *.jpg *.jpeg *.bmp *.tga *.gif *.psd *.psb *.hdr *.tif *.tiff *.pcx "
@@ -61,7 +62,7 @@ def install(window):
         if not is_smart(window.data) or not window._resolve_transform():
             return False
         if path is None:
-            path, _ = QFileDialog.getOpenFileName(window, "Substituir conteúdo", "", OPEN_FILTER)
+            path, _ = QFileDialog.getOpenFileName(window, tr("Substituir conteúdo"), "", tr(OPEN_FILTER))
         if not path:
             return False
         ok = engine.smart_replace(path)
@@ -76,7 +77,7 @@ def install(window):
         if not layer or not layer.get("smart"):
             return False
         if path is None:
-            path, _ = QFileDialog.getSaveFileName(window, "Exportar conteúdo", layer["name"] + ".png", EXPORT_FILTER)
+            path, _ = QFileDialog.getSaveFileName(window, tr("Exportar conteúdo"), layer["name"] + ".png", tr(EXPORT_FILTER))
         if not path:
             return False
         ok = engine.smart_export(path)

@@ -2,6 +2,7 @@
 
 from PySide6.QtCore import QObject
 from PySide6.QtWidgets import QInputDialog
+from ui.translations import tr
 from ui.components.histogram import HistogramPanel
 
 
@@ -12,7 +13,7 @@ class ViewAids(QObject):
         self.histogram = HistogramPanel()
         self.key = None
         tabs = window.studio.document_tabs
-        self.tab_index = tabs.addTab(self.histogram, "Histograma")
+        self.tab_index = tabs.addTab(self.histogram, tr("Histograma"))
         self.histogram.sourceChanged.connect(self.update_histogram)
         tabs.currentChanged.connect(self.update_histogram)
         window.stateRefreshed.connect(self.sync)
@@ -32,7 +33,7 @@ class ViewAids(QObject):
         self.window.canvas.update()
 
     def grid_spacing(self):
-        step, ok = QInputDialog.getInt(self.window, "Grade", "Espaçamento (px):", self.window.canvas.grid_step, 1, 4096)
+        step, ok = QInputDialog.getInt(self.window, tr("Grade"), tr("Espaçamento (px):"), self.window.canvas.grid_step, 1, 4096)
         if ok:
             self.window.canvas.grid_step = step
             self.window.canvas.update()

@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ui.translations import tr
 from ui.components.common import tool_button
 from ui.native import (
     TOOLS,
@@ -130,7 +131,7 @@ class ToolGroupButton(QToolButton):
             self.group_menu = QMenu(self)
             for index in self.members:
                 name, _, key = TOOLS[index]
-                action = self.group_menu.addAction(f"{name}\t{key}")  # \t: só o texto do atalho
+                action = self.group_menu.addAction(f"{tr(name)}\t{key}")  # \t: só o texto do atalho
                 action.setCheckable(True)
                 action.setData(index)
                 action.triggered.connect(lambda checked=False, i=index: self.toolPicked.emit(i))
@@ -145,9 +146,11 @@ class ToolGroupButton(QToolButton):
         self.setProperty("iconName", symbol)
         self.setIcon(icon(symbol, self.light, True))
         others = len(self.members) - 1
-        hint = f"\nSegure ou clique com o botão direito: mais {others} ferramenta{'s' if others > 1 else ''}" if others else ""
-        self.setToolTip(f"{name} ({key}){hint}")
-        self.setAccessibleName(name)
+        hint = "\n" + (tr("Segure ou clique com o botão direito: mais {n} ferramenta") if others == 1
+                       else tr("Segure ou clique com o botão direito: mais {n} ferramentas")).format(
+            n=others) if others else ""
+        self.setToolTip(f"{tr(name)} ({key}){hint}")
+        self.setAccessibleName(tr(name))
         if self.group_menu:
             for action in self.group_menu.actions():
                 action.setChecked(action.data() == index)
@@ -232,7 +235,7 @@ class ToolPalette(QFrame):
         layout.addWidget(grid_widget, 0, Qt.AlignmentFlag.AlignHCenter)
         layout.addStretch()
         layout.addWidget(self._color_chips(), 0, Qt.AlignmentFlag.AlignHCenter)
-        self.swap = tool_button("arrow-left-right", "Trocar cores de frente e fundo (X)", self.swapRequested.emit, light=light, quiet=True)
+        self.swap = tool_button("arrow-left-right", tr("Trocar cores de frente e fundo (X)"), self.swapRequested.emit, light=light, quiet=True)
         self.swap.setFixedSize(METRICS.icon_button, SWAP_H)
         self.swap.setIconSize(QSize(METRICS.icon_small, METRICS.icon_small))
         layout.addWidget(self.swap, 0, Qt.AlignmentFlag.AlignHCenter)
@@ -247,13 +250,13 @@ class ToolPalette(QFrame):
         box.setFixedSize(CHIPS_W, CHIPS_H)
         self.background = QPushButton(box)
         self.background.setGeometry(CHIPS_W - CHIP, CHIPS_H - CHIP, CHIP, CHIP)
-        self.background.setToolTip("Cor de fundo")
-        self.background.setAccessibleName("Cor de fundo")
+        self.background.setToolTip(tr("Cor de fundo"))
+        self.background.setAccessibleName(tr("Cor de fundo"))
         self.background.clicked.connect(self.backgroundRequested.emit)
         self.foreground = QPushButton(box)
         self.foreground.setGeometry(0, 0, CHIP, CHIP)
-        self.foreground.setToolTip("Cor de frente")
-        self.foreground.setAccessibleName("Cor de frente")
+        self.foreground.setToolTip(tr("Cor de frente"))
+        self.foreground.setAccessibleName(tr("Cor de frente"))
         self.foreground.clicked.connect(self.foregroundRequested.emit)
         for chip in (self.background, self.foreground):
             chip.setCursor(Qt.CursorShape.PointingHandCursor)

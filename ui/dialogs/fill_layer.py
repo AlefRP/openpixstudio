@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout, QLabel, QVBoxLayout,
 )
 
+from ui.translations import tr
 from ui.components.gradient_editor import GradientEditor, two_colors
 from ui.dialogs.basic_editing import ColorButton
 from ui.native import FILL_GRADIENT, FILL_PATTERN, FILL_SOLID, GRADIENT_KINDS
@@ -33,8 +34,8 @@ class FillLayerDialog(QDialog):
         super().__init__(parent)
         self._spec = dict(spec)
         kind = spec["kind"]
-        title = TITLES.get(kind, TITLES[FILL_SOLID])
-        self.setWindowTitle(f"Editar {title.lower()}" if editing else title)
+        title = tr(TITLES.get(kind, TITLES[FILL_SOLID]))
+        self.setWindowTitle(tr("Editar {tipo}").format(tipo=title.lower()) if editing else title)
         self.setMinimumWidth(320 if kind == FILL_SOLID else 440)
         layout = QVBoxLayout(self)
         form = QFormLayout()
@@ -43,7 +44,7 @@ class FillLayerDialog(QDialog):
         self._keep_pattern = False
         if kind == FILL_SOLID:
             self.color = ColorButton(_rgb255(spec["color"]), self)
-            form.addRow("Cor", self.color)
+            form.addRow(tr("Cor"), self.color)
         elif kind == FILL_GRADIENT:
             stops = spec.get("stops") or two_colors(spec["color"], spec["color2"])
             self.gradient_editor = GradientEditor(stops, light, fg, bg, self)
@@ -56,15 +57,15 @@ class FillLayerDialog(QDialog):
             self.angle.setRange(-360, 360)
             self.angle.setSuffix(" °")
             self.angle.setValue(spec["angle"])
-            self.angle.setToolTip("0° vai da esquerda para a direita; 90°, de baixo para cima")
-            form.addRow("Ângulo", self.angle)
+            self.angle.setToolTip(tr("0° vai da esquerda para a direita; 90°, de baixo para cima"))
+            form.addRow(tr("Ângulo"), self.angle)
         else:
             self.pattern = QComboBox()
             self.pattern.setIconSize(QSize(24, 24))
             current = spec.get("pattern")
             if editing and current:
                 self._keep_pattern = True
-                self.pattern.addItem(f"Padrão atual ({current[0]} × {current[1]} px)")
+                self.pattern.addItem(tr("Padrão atual ({w} × {h} px)").format(w=current[0], h=current[1]))
             for index, name in enumerate(patterns):
                 icon = pattern_icon(index) if pattern_icon else None
                 if icon is not None:
@@ -74,9 +75,9 @@ class FillLayerDialog(QDialog):
             chosen = spec.get("pattern_index", -1)
             if not self._keep_pattern and 0 <= chosen < len(patterns):
                 self.pattern.setCurrentIndex(chosen)
-            form.addRow("Padrão", self.pattern)
+            form.addRow(tr("Padrão"), self.pattern)
             if not self.pattern.count():
-                hint = QLabel("Defina um padrão em Editar > Definir padrão")
+                hint = QLabel(tr("Defina um padrão em Editar > Definir padrão"))
                 hint.setObjectName("muted")
                 form.addRow(hint)
         if kind != FILL_SOLID:
@@ -86,16 +87,16 @@ class FillLayerDialog(QDialog):
             self.scale.setValue(spec["scale"] * 100)
             form.addRow("Escala", self.scale)
         if kind == FILL_GRADIENT:
-            self.reverse = QCheckBox("Inverter")
+            self.reverse = QCheckBox(tr("Inverter"))
             self.reverse.setChecked(bool(spec["reverse"]))
             form.addRow("", self.reverse)
         layout.addLayout(form)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         ok = buttons.button(QDialogButtonBox.StandardButton.Ok)
-        ok.setText("Aplicar")
+        ok.setText(tr("Aplicar"))
         ok.setObjectName("primary")
         ok.setEnabled(self.pattern is None or self.pattern.count() > 0)
-        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancelar")
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Cancelar"))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)

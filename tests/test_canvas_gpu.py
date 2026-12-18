@@ -17,6 +17,13 @@ from PySide6.QtGui import QColor
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
+from ui.translations import SOURCE_LANGUAGE, set_language
+
+# Os rótulos conferidos aqui são os do código, em português; a cobertura dos
+# catálogos fica em tests/test_i18n.py. Vale antes de importar a interface:
+# há tabelas montadas no import.
+set_language(SOURCE_LANGUAGE)
+
 from ui.components.canvas import Canvas, CanvasBase
 from ui.components.canvas_gl import CanvasGL, OFF_PLATFORMS, gpu_available, make_canvas
 from ui.native import CMD, Engine

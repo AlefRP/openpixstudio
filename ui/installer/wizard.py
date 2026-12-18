@@ -28,7 +28,7 @@ from ui.components.title_bar import NativeCaptionTheme, polish_native_frame
 from ui.installer import system
 from ui.style import theme
 from ui.themes import tokens
-from ui.translations import install_translations
+from ui.translations import install_translations, system_language, tr
 
 WIDTH, HEIGHT = 660, 500
 NEEDS_ADMIN_INSTALL = ("Sem a permissão de administrador não dá para instalar para todos os usuários. "
@@ -88,10 +88,10 @@ class Header(QWidget):
         self.title.setObjectName("windowTitle")
         row.addWidget(self.title)
         row.addStretch()
-        self.theme_button = tool_button("sun" if not light else "moon", "Alternar tema", window.toggle_theme,
+        self.theme_button = tool_button("sun" if not light else "moon", tr("Alternar tema"), window.toggle_theme,
                                         light=light)
         self.minimize = tool_button("minus", "Minimizar", window.showMinimized, light=light)
-        self.close_button = tool_button("x", "Fechar", window.close, light=light)
+        self.close_button = tool_button("x", tr("Fechar"), window.close, light=light)
         for button in (self.theme_button, self.minimize, self.close_button):
             button.setFixedSize(34, 30)
             row.addWidget(button)
@@ -174,7 +174,8 @@ class InstallerWindow(QWidget):
         return (locate or system.find_installation)()
 
     def _set_title(self):
-        title = ("Desinstalar " if self.uninstalling else "Instalar ") + brand.APP_NAME
+        title = (tr("Desinstalar {app}") if self.uninstalling else tr("Instalar {app}")).format(
+            app=brand.APP_NAME)
         self.setWindowTitle(title)
         self.header.title.setText(title)
 
@@ -224,49 +225,49 @@ class InstallerWindow(QWidget):
     def _options_page(self, default, all_users):
         body = QVBoxLayout()
         body.setSpacing(10)
-        subtitle = (f"Versão {self.version}. Editor de imagens com camadas, máscaras, ajustes e filtros.")
+        subtitle = tr("Versão {v}. Editor de imagens com camadas, máscaras, ajustes e filtros.").format(v=self.version)
         body.addLayout(self._hero(brand.APP_NAME, subtitle)[0])
         body.addSpacing(6)
-        body.addWidget(_label("INSTALAR PARA", "section"))
+        body.addWidget(_label(tr("INSTALAR PARA"), "section"))
         scope = QHBoxLayout()
         scope.setSpacing(28)
-        self.scope_all = QRadioButton("Todos os usuários (Arquivos de Programas)")
-        self.scope_all.setToolTip("Pede permissão de administrador")
-        self.scope_me = QRadioButton("Só para mim")
-        self.scope_me.setToolTip("Sem administrador, na pasta de programas do seu usuário")
+        self.scope_all = QRadioButton(tr("Todos os usuários (Arquivos de Programas)"))
+        self.scope_all.setToolTip(tr("Pede permissão de administrador"))
+        self.scope_me = QRadioButton(tr("Só para mim"))
+        self.scope_me.setToolTip(tr("Sem administrador, na pasta de programas do seu usuário"))
         (self.scope_all if all_users else self.scope_me).setChecked(True)
         scope.addWidget(self.scope_all)
         scope.addWidget(self.scope_me)
         scope.addStretch()
         body.addLayout(scope)
         body.addSpacing(4)
-        body.addWidget(_label("PASTA DE INSTALAÇÃO", "section"))
+        body.addWidget(_label(tr("PASTA DE INSTALAÇÃO"), "section"))
         row = QHBoxLayout()
         self.target_edit = QLineEdit(str(default))
         self.target_edit.setMinimumHeight(30)
-        browse = QPushButton("Alterar…")
+        browse = QPushButton(tr("Alterar…"))
         browse.clicked.connect(self._browse)
         row.addWidget(self.target_edit, 1)
         row.addWidget(browse)
         body.addLayout(row)
-        self.start_menu = QCheckBox("Atalho no menu Iniciar")
-        self.desktop = QCheckBox("Atalho na área de trabalho")
-        self.associate = QCheckBox("Abrir projetos .opx com o OpenPix Studio")
+        self.start_menu = QCheckBox(tr("Atalho no menu Iniciar"))
+        self.desktop = QCheckBox(tr("Atalho na área de trabalho"))
+        self.associate = QCheckBox(tr("Abrir projetos .opx com o OpenPix Studio"))
         for box in (self.start_menu, self.desktop, self.associate):
             box.setChecked(True)
             body.addWidget(box)
         self.note = _label("", "muted", wrap=True)
         body.addWidget(self.note)
         body.addStretch()
-        self.install_button = QPushButton("Instalar")
+        self.install_button = QPushButton(tr("Instalar"))
         self.install_button.setObjectName("primary")
         self.install_button.setMinimumWidth(110)
         self.install_button.clicked.connect(self.start_install)
-        cancel = QPushButton("Cancelar")
+        cancel = QPushButton(tr("Cancelar"))
         cancel.clicked.connect(self.close)
         left = []
         if self.existing:
-            self.remove_button = QPushButton("Desinstalar…")
+            self.remove_button = QPushButton(tr("Desinstalar…"))
             self.remove_button.setToolTip(f"Remover o {brand.APP_NAME} de {self.existing[0]}")
             self.remove_button.clicked.connect(self.show_uninstall)
             left.append(self.remove_button)
@@ -282,21 +283,22 @@ class InstallerWindow(QWidget):
         self.uninstall_target = Path(target)
         info = system.read_marker(target)
         version = f" {info.version}" if info and info.version else ""
-        body.addLayout(self._hero(f"Desinstalar o {brand.APP_NAME}",
-                                  f"O {brand.APP_NAME}{version} será removido de {target}. "
-                                  "Seus projetos (.opx) e imagens não são apagados.")[0])
+        body.addLayout(self._hero(tr("Desinstalar o {app}").format(app=brand.APP_NAME),
+                                  tr("O {app}{versao} será removido de {pasta}. "
+                                     "Seus projetos (.opx) e imagens não são apagados.").format(
+                                      app=brand.APP_NAME, versao=version, pasta=target))[0])
         body.addSpacing(8)
-        self.remove_preferences = QCheckBox("Apagar também as preferências (tema, painéis e arquivos recentes)")
+        self.remove_preferences = QCheckBox(tr("Apagar também as preferências (tema, painéis e arquivos recentes)"))
         body.addWidget(self.remove_preferences)
         if info and info.all_users:
-            body.addWidget(_label("Instalação para todos os usuários: o Windows pedirá permissão de administrador.",
+            body.addWidget(_label(tr("Instalação para todos os usuários: o Windows pedirá permissão de administrador."),
                                   "muted", wrap=True))
         body.addStretch()
-        self.uninstall_button = QPushButton("Desinstalar")
+        self.uninstall_button = QPushButton(tr("Desinstalar"))
         self.uninstall_button.setObjectName("primary")
         self.uninstall_button.setMinimumWidth(110)
         self.uninstall_button.clicked.connect(self.start_uninstall)
-        cancel = QPushButton("Voltar" if back else "Cancelar")
+        cancel = QPushButton("Voltar" if back else tr("Cancelar"))
         cancel.clicked.connect(self.back_to_options if back else self.close)
         return self._page(body, self._footer(cancel, self.uninstall_button))
 
@@ -314,20 +316,20 @@ class InstallerWindow(QWidget):
         self.progress_label.setTextFormat(Qt.TextFormat.PlainText)
         body.addWidget(self.progress_label)
         body.addStretch()
-        footer = self._footer(_label("Não feche esta janela.", "muted"))
+        footer = self._footer(_label(tr("Não feche esta janela."), "muted"))
         return self._page(body, footer)
 
     def _done_page(self):
         body = QVBoxLayout()
         body.setSpacing(10)
-        hero, self.done_lead = self._hero("Tudo pronto", "")
+        hero, self.done_lead = self._hero(tr("Tudo pronto"), "")
         body.addLayout(hero)
         body.addSpacing(8)
         self.open_now = QCheckBox(f"Abrir o {brand.APP_NAME} agora")
         self.open_now.setChecked(True)
         body.addWidget(self.open_now)
         body.addStretch()
-        finish = QPushButton("Concluir")
+        finish = QPushButton(tr("Concluir"))
         finish.setObjectName("primary")
         finish.setMinimumWidth(110)
         finish.clicked.connect(self.finish)
@@ -343,7 +345,7 @@ class InstallerWindow(QWidget):
             return sum(item.file_size for item in archive.infolist())
 
     def _browse(self):
-        folder = QFileDialog.getExistingDirectory(self, "Pasta de instalação", self.target_edit.text())
+        folder = QFileDialog.getExistingDirectory(self, tr("Pasta de instalação"), self.target_edit.text())
         if folder:
             chosen = Path(folder)
             if chosen.name != brand.APP_NAME and not system.read_marker(chosen):
@@ -365,16 +367,17 @@ class InstallerWindow(QWidget):
     def _refresh_options(self):
         target = self.target()
         previous = system.read_marker(target) if target.is_absolute() else None
-        self.install_button.setText("Atualizar" if previous else "Instalar")
+        self.install_button.setText(tr("Atualizar") if previous else tr("Instalar"))
         if self.all_users():
-            note = "Para todos os usuários; o Windows pedirá permissão de administrador."
+            note = tr("Para todos os usuários; o Windows pedirá permissão de administrador.")
         else:
-            note = "Só para você, sem pedir permissão de administrador."
+            note = tr("Só para você, sem pedir permissão de administrador.")
         size = self._payload_size()
         if size:
-            note += f" Espaço necessário: {size / 1e6:.0f} MB."
+            note += " " + tr("Espaço necessário: {mb} MB.").format(mb=f"{size / 1e6:.0f}")
         if previous:
-            note = f"A versão {previous.version or 'anterior'} instalada nesta pasta será atualizada. " + note
+            note = tr("A versão {v} instalada nesta pasta será atualizada.").format(
+                v=previous.version or tr("anterior")) + " " + note
         elif self.existing:  # outra pasta ou outro escopo: ficariam duas instalações
             note = (f"Já há um {brand.APP_NAME} em {self.existing[0]}; “Desinstalar…” remove aquele. " + note)
         self.note.setText(note)
@@ -408,10 +411,10 @@ class InstallerWindow(QWidget):
     def start_install(self):
         target = self.target()
         if not target.is_absolute():
-            QMessageBox.warning(self, brand.APP_NAME, "Escolha uma pasta completa, como C:\\Programas\\OpenPix Studio.")
+            QMessageBox.warning(self, brand.APP_NAME, tr("Escolha uma pasta completa, como C:\\Programas\\OpenPix Studio."))
             return
         if not self.payload or not self.payload.exists():
-            QMessageBox.critical(self, brand.APP_NAME, "O pacote do programa não foi encontrado neste instalador.")
+            QMessageBox.critical(self, brand.APP_NAME, tr("O pacote do programa não foi encontrado neste instalador."))
             return
         options = system.InstallOptions(target, self.start_menu.isChecked(), self.desktop.isChecked(),
                                         self.associate.isChecked(), all_users=self.all_users())
@@ -484,32 +487,36 @@ class InstallerWindow(QWidget):
 
     def _failure_text(self, error):
         if isinstance(error, PermissionError) and getattr(error, "winerror", None) == 32:  # em uso
-            return f"Um arquivo está em uso. Feche o {brand.APP_NAME} e tente de novo.\n\n{error}"
+            return (tr("Um arquivo está em uso. Feche o {app} e tente de novo.").format(app=brand.APP_NAME)
+                    + f"\n\n{error}")
         if isinstance(error, PermissionError):
-            hint = ("Para instalar em Arquivos de Programas, escolha “Todos os usuários”; ou escolha outra pasta."
-                    if not self.uninstalling else f"Feche o {brand.APP_NAME} e tente de novo.")
-            return f"Sem permissão para alterar esta pasta. {hint}\n\n{error}"
-        return f"Não foi possível concluir.\n\n{error}"
+            hint = (tr("Para instalar em Arquivos de Programas, escolha “Todos os usuários”; ou escolha outra pasta.")
+                    if not self.uninstalling
+                    else tr("Feche o {app} e tente de novo.").format(app=brand.APP_NAME))
+            return tr("Sem permissão para alterar esta pasta. {dica}").format(dica=hint) + f"\n\n{error}"
+        return tr("Não foi possível concluir.") + f"\n\n{error}"
 
     def _installed(self):
         options = self.installation.options
         extras = []
         if options.system and options.start_menu:
-            extras.append("está no menu Iniciar")
+            extras.append(tr("está no menu Iniciar"))
         if options.system and options.desktop:
-            extras.append("tem um atalho na área de trabalho")
+            extras.append(tr("tem um atalho na área de trabalho"))
         if options.system and options.associate:
-            extras.append("abre projetos .opx com dois cliques")
-        who = "para todos os usuários " if options.all_users else ""
-        text = f"O {brand.APP_NAME} foi instalado {who}em {self.target()}."
+            extras.append(tr("abre projetos .opx com dois cliques"))
+        modelo = (tr("O {app} foi instalado para todos os usuários em {pasta}.") if options.all_users
+                  else tr("O {app} foi instalado em {pasta}."))
+        text = modelo.format(app=brand.APP_NAME, pasta=self.target())
         if len(extras) > 1:
-            text += " Ele " + ", ".join(extras[:-1]) + " e " + extras[-1] + "."
+            lista = tr("{itens} e {ultimo}").format(itens=", ".join(extras[:-1]), ultimo=extras[-1])
+            text += " " + tr("Ele {lista}.").format(lista=lista)
         elif extras:
-            text += " Ele " + extras[0] + "."
+            text += " " + tr("Ele {lista}.").format(lista=extras[0])
         self.headline_done(text)
 
     def _uninstalled(self):
-        self.headline_done(f"O {brand.APP_NAME} foi removido deste computador.")
+        self.headline_done(tr("O {app} foi removido deste computador.").format(app=brand.APP_NAME))
 
     def headline_done(self, text):
         self.done_lead.setText(text)
@@ -564,7 +571,7 @@ class InstallerWindow(QWidget):
 
 def _require_admin(all_users, args):
     if all_users and not args.no_system and sys.platform == "win32" and not system.is_admin():
-        raise PermissionError("para todos os usuários, execute como administrador.")
+        raise PermissionError(tr("para todos os usuários, execute como administrador."))
 
 
 def _silent_uninstall(args):
@@ -582,7 +589,7 @@ def _silent_uninstall(args):
 def _silent_install(args):
     payload = Path(args.payload) if args.payload else system.frozen_payload()
     if not payload:
-        raise FileNotFoundError("Pacote do programa não encontrado.")
+        raise FileNotFoundError(tr("Pacote do programa não encontrado."))
     _require_admin(args.all_users, args)
     target = Path(args.target) if args.target else system.default_install_dir(args.all_users)
     options = system.InstallOptions(target, not args.no_start_menu, not args.no_desktop, not args.no_association,
@@ -614,24 +621,24 @@ class _NoSystem(system.WindowsIntegration):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=f"Instalador do {brand.APP_NAME} {brand.APP_VERSION}")
-    parser.add_argument("--payload", help="pacote .zip do programa (o instalador gerado já traz o seu)")
-    parser.add_argument("--target", help="pasta de instalação")
+    parser.add_argument("--payload", help=tr("pacote .zip do programa (o instalador gerado já traz o seu)"))
+    parser.add_argument("--target", help=tr("pasta de instalação"))
     parser.add_argument("--uninstall", action="store_true")
     parser.add_argument("--silent", action="store_true", help="sem janela")
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--all-users", action="store_true",
-                       help="Arquivos de Programas e registro da máquina (administrador)")
-    scope.add_argument("--just-me", action="store_true", help="só para o usuário, sem administrador")
-    parser.add_argument("--auto", action="store_true", help="com janela, começa sem esperar o clique")
+                       help=tr("Arquivos de Programas e registro da máquina (administrador)"))
+    scope.add_argument("--just-me", action="store_true", help=tr("só para o usuário, sem administrador"))
+    parser.add_argument("--auto", action="store_true", help=tr("com janela, começa sem esperar o clique"))
     parser.add_argument("--no-start-menu", action="store_true")
     parser.add_argument("--no-desktop", action="store_true")
     parser.add_argument("--no-association", action="store_true")
-    parser.add_argument("--no-system", action="store_true", help="só arquivos: sem atalhos nem registro")
+    parser.add_argument("--no-system", action="store_true", help=tr("só arquivos: sem atalhos nem registro"))
     parser.add_argument("--remove-preferences", action="store_true")
     parser.add_argument("--light", action="store_true")
     parser.add_argument("--dark", action="store_true")
     parser.add_argument("--make-payload", metavar="PASTA", help="gera o pacote a partir da pasta empacotada")
-    parser.add_argument("--output", help="arquivo .zip de --make-payload")
+    parser.add_argument("--output", help=tr("arquivo .zip de --make-payload"))
     args = parser.parse_args(argv)
     if args.make_payload:
         count = system.build_payload(args.make_payload, args.output)
@@ -643,7 +650,8 @@ def main(argv=None):
     app.setStyle("Fusion")
     app.setApplicationName(brand.APP_NAME)
     app.setWindowIcon(brand.app_icon())
-    install_translations(app)
+    # O assistente roda antes de haver preferências: segue o idioma do sistema.
+    install_translations(app, system_language())
     window = InstallerWindow(payload=args.payload, target=args.target, uninstall=args.uninstall,
                              light=_choice(args.light, args.dark),  # None: segue o tema do Windows
                              all_users=_choice(args.all_users, args.just_me),  # None: o escopo já instalado

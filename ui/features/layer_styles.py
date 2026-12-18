@@ -6,6 +6,7 @@ de estilo, que vive só nesta janela.
 
 from ui import native
 from ui.dialogs.layer_style import LABELS, ORDER, LayerStyleDialog
+from ui.translations import tr_name
 
 
 def _active(state):
@@ -46,7 +47,7 @@ def install(window):
             window.refresh()
 
         dialog = LayerStyleDialog(window, style, engine.style_defaults(), state.get("blends", []),
-                                  on_change=preview, start=start, layer_name=layer["name"])
+                                  on_change=preview, start=start, layer_name=tr_name(layer["name"]))
         window.layer_style_dialog = dialog  # testes e automação
         try:
             if start is not None:
@@ -78,7 +79,7 @@ def install(window):
         if clipboard["style"] is not None:
             run(lambda: engine.set_layer_style(window.data["doc"]["active"], clipboard["style"]))
 
-    menu = "Camada/Estilo de camada"
+    menu = "Camada/Estilo de camada"  # caminho de menu: chave, não texto de tela
     window.add_action(menu, "layer_style.edit", "Opções de estilo…", edit, enabled=_styleable)
     for position, kind in enumerate(ORDER):
         window.add_action(menu, "layer_style." + kind, LABELS[kind] + "…",

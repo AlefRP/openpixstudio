@@ -35,6 +35,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ui.translations import tr
 from ui.automation.batch import OUTPUT_FORMATS, input_files, output_path, process
 from ui.automation.commands.common import CURVE_CHANNELS, hex_color
 from ui.automation.schema import CommandError, validate
@@ -99,7 +100,7 @@ class ActionStore(QObject):
                 steps = clean_steps(entry.get("steps", []))
             except ValueError:
                 continue
-            self.actions.append({"name": entry["name"][:NAME_MAX] or "Ação", "steps": steps})
+            self.actions.append({"name": entry["name"][:NAME_MAX] or tr("Ação"), "steps": steps})
             if len(self.actions) >= MAX_ACTIONS:
                 break
 
@@ -115,7 +116,7 @@ class ActionStore(QObject):
 
     def unique_name(self, wanted):
         names = {a["name"] for a in self.actions}
-        name, number = wanted[:NAME_MAX] or "Ação", 2
+        name, number = wanted[:NAME_MAX] or tr("Ação"), 2
         while name in names:
             name = f"{wanted[:NAME_MAX - 4]} {number}"
             number += 1
@@ -251,7 +252,7 @@ def check_steps(session, steps):
 def run_steps(window, steps):
     """Executa os passos no documento da janela; devolve (ok, mensagem)."""
     if not window._resolve_transform():
-        return False, "Conclua a transformação antes de executar a ação."
+        return False, tr("Conclua a transformação antes de executar a ação.")
     session = AutomationSession(window.engine, live=True)
     try:
         result = session.batch(steps, stop_on_error=True)
@@ -260,7 +261,8 @@ def run_steps(window, steps):
     if result["ok"]:
         return True, f"{len(steps)} passo{'s' if len(steps) != 1 else ''} executado{'s' if len(steps) != 1 else ''}."
     bad = next(r for r in result["results"] if not r["ok"])
-    return False, f"Passo {bad['step'] + 1} ({bad.get('id', '?')}): {bad['error']}"
+    return False, tr("Passo {n} ({id}): {erro}").format(
+        n=bad["step"] + 1, id=bad.get("id", "?"), erro=bad["error"])
 
 
 # ---------------------------------------------------------------------------
@@ -284,7 +286,7 @@ class ActionsDialog(QDialog):
         self.store = store
         self.recorder = recorder
         self.session = AutomationSession(window.engine, live=True)  # só para rótulos e conferência
-        self.setWindowTitle("Ações")
+        self.setWindowTitle(tr("Ações"))
         self.setModal(False)
         self.setMinimumSize(640, 380)
         self.resize(700, 440)
@@ -297,19 +299,19 @@ class ActionsDialog(QDialog):
         grid.setContentsMargins(16, 14, 16, 12)
         grid.setHorizontalSpacing(14)
         grid.setVerticalSpacing(8)
-        title = QLabel("AÇÕES")
+        title = QLabel(tr("AÇÕES"))
         title.setObjectName("groupTitle")
         grid.addWidget(title, 0, 0)
-        self.steps_title = QLabel("PASSOS")
+        self.steps_title = QLabel(tr("PASSOS"))
         self.steps_title.setObjectName("groupTitle")
         grid.addWidget(self.steps_title, 0, 1)
         self.list = QListWidget()
-        self.list.setAccessibleName("Ações")
+        self.list.setAccessibleName(tr("Ações"))
         self.list.currentRowChanged.connect(self._show_steps)
         self.list.itemDoubleClicked.connect(lambda _: self.run_current())
         grid.addWidget(self.list, 1, 0)
         self.steps = QListWidget()
-        self.steps.setAccessibleName("Passos da ação")
+        self.steps.setAccessibleName(tr("Passos da ação"))
         grid.addWidget(self.steps, 1, 1)
         grid.setColumnStretch(0, 2)
         grid.setColumnStretch(1, 3)
@@ -317,16 +319,16 @@ class ActionsDialog(QDialog):
 
         left = QHBoxLayout()
         left.setSpacing(6)
-        left.addWidget(_button("Nova", self.new_action, "Nova ação vazia"))
-        more = QPushButton("Mais")
+        left.addWidget(_button(tr("Nova"), self.new_action, tr("Nova ação vazia")))
+        more = QPushButton(tr("Mais"))
         more.setAutoDefault(False)
         menu = QMenu(more)
-        menu.addAction("Duplicar", self.duplicate)
-        menu.addAction("Renomear…", self.rename)
-        menu.addAction("Excluir…", self.delete)
+        menu.addAction(tr("Duplicar"), self.duplicate)
+        menu.addAction(tr("Renomear…"), self.rename)
+        menu.addAction(tr("Excluir…"), self.delete)
         menu.addSeparator()
-        menu.addAction("Importar…", self.import_file)
-        menu.addAction("Exportar…", self.export_file)
+        menu.addAction(tr("Importar…"), self.import_file)
+        menu.addAction(tr("Exportar…"), self.export_file)
         more.setMenu(menu)
         self.more_menu = menu  # testes
         left.addWidget(more)
@@ -335,12 +337,12 @@ class ActionsDialog(QDialog):
         right = QHBoxLayout()
         right.setSpacing(6)
         self.record_button = _button("Gravar", self.toggle_record,
-                                     "Grava os comandos, ajustes e filtros confirmados na janela")
+                                     tr("Grava os comandos, ajustes e filtros confirmados na janela"))
         right.addWidget(self.record_button)
-        right.addWidget(_button("Editar…", self.edit_json, "Os passos em JSON, como nos roteiros da linha de comando"))
-        right.addWidget(_button("↑", lambda: self.move_step(-1), "Subir o passo"))
-        right.addWidget(_button("↓", lambda: self.move_step(1), "Descer o passo"))
-        right.addWidget(_button("Remover", self.remove_step, "Remover o passo escolhido"))
+        right.addWidget(_button(tr("Editar…"), self.edit_json, tr("Os passos em JSON, como nos roteiros da linha de comando")))
+        right.addWidget(_button("↑", lambda: self.move_step(-1), tr("Subir o passo")))
+        right.addWidget(_button("↓", lambda: self.move_step(1), tr("Descer o passo")))
+        right.addWidget(_button("Remover", self.remove_step, tr("Remover o passo escolhido")))
         right.addStretch(1)
         grid.addLayout(right, 2, 1)
         self.note = QLabel()
@@ -355,8 +357,8 @@ class ActionsDialog(QDialog):
         row.setContentsMargins(16, 10, 16, 10)
         row.setSpacing(8)
         row.addStretch(1)
-        row.addWidget(_button("Lote…", self.open_batch, "Executa a ação em todas as imagens de uma pasta"))
-        self.run_button = QPushButton("Executar")
+        row.addWidget(_button("Lote…", self.open_batch, tr("Executa a ação em todas as imagens de uma pasta")))
+        self.run_button = QPushButton(tr("Executar"))
         self.run_button.setObjectName("primary")
         self.run_button.clicked.connect(self.run_current)
         row.addWidget(self.run_button)
@@ -369,8 +371,8 @@ class ActionsDialog(QDialog):
         if store.actions:
             self.list.setCurrentRow(0)
         if store.load_error:
-            self.note.setText(f"O arquivo de ações não pôde ser lido ({store.load_error}); ele só será "
-                              "regravado quando você mudar uma ação.")
+            self.note.setText(tr("O arquivo de ações não pôde ser lido ({erro}); ele só será "
+                                 "regravado quando você mudar uma ação.").format(erro=store.load_error))
 
     # ---- lista ----
 
@@ -395,11 +397,11 @@ class ActionsDialog(QDialog):
         keep = self.steps.currentRow()
         self.steps.clear()
         if index is None:
-            self.steps_title.setText("PASSOS")
+            self.steps_title.setText(tr("PASSOS"))
             self._sync_record()
             return
         steps = self.store.actions[index]["steps"]
-        self.steps_title.setText(f"PASSOS · {len(steps)}")
+        self.steps_title.setText(tr("PASSOS · {n}").format(n=len(steps)))
         for number, step in enumerate(steps, 1):
             item = QListWidgetItem(f"{number}. {describe(self.session, step)}")
             item.setToolTip(json.dumps(step, ensure_ascii=False))
@@ -419,18 +421,19 @@ class ActionsDialog(QDialog):
         self.run_button.setEnabled(index is not None and bool(self.store.actions[index]["steps"]) and not recording)
         if recording:
             name = self.store.actions[self.recorder.target]["name"]
-            self.note.setText(f"Gravando em “{name}”: comandos, ajustes, filtros, tamanho da imagem e consulta de "
-                              "cores confirmados na janela viram passos. Pinceladas e seleções à mão não são gravadas.")
+            self.note.setText(tr("Gravando em “{nome}”: comandos, ajustes, filtros, tamanho da imagem e "
+                                 "consulta de cores confirmados na janela viram passos. Pinceladas e "
+                                 "seleções à mão não são gravadas.").format(nome=name))
         elif not self.store.load_error:
-            self.note.setText("Executar aplica os passos ao documento aberto; Lote, a cada imagem de uma pasta.")
+            self.note.setText(tr("Executar aplica os passos ao documento aberto; Lote, a cada imagem de uma pasta."))
 
     def new_action(self):
-        name, ok = QInputDialog.getText(self, "Nova ação", "Nome:", text=self.store.unique_name("Ação"))
+        name, ok = QInputDialog.getText(self, tr("Nova ação"), tr("Nome:"), text=self.store.unique_name(tr("Ação")))
         if not ok:
             return
-        index = self.store.add(name.strip() or "Ação")
+        index = self.store.add(name.strip() or tr("Ação"))
         if index < 0:
-            QMessageBox.warning(self, APP_NAME, f"No máximo {MAX_ACTIONS} ações.")
+            QMessageBox.warning(self, APP_NAME, tr("No máximo {n} ações.").format(n=MAX_ACTIONS))
             return
         self.list.setCurrentRow(index)
 
@@ -439,7 +442,7 @@ class ActionsDialog(QDialog):
         if index is None:
             return
         source = self.store.actions[index]
-        new = self.store.add(f"{source['name']} cópia", source["steps"])
+        new = self.store.add(source["name"] + tr(" cópia"), source["steps"])
         if new >= 0:
             self.list.setCurrentRow(new)
 
@@ -447,7 +450,7 @@ class ActionsDialog(QDialog):
         index = self.current()
         if index is None:
             return
-        name, ok = QInputDialog.getText(self, "Renomear ação", "Nome:", text=self.store.actions[index]["name"])
+        name, ok = QInputDialog.getText(self, tr("Renomear ação"), tr("Nome:"), text=self.store.actions[index]["name"])
         name = name.strip()[:NAME_MAX]
         if ok and name and name != self.store.actions[index]["name"]:
             self.store.actions[index]["name"] = self.store.unique_name(name)
@@ -458,7 +461,8 @@ class ActionsDialog(QDialog):
         if index is None:
             return
         name = self.store.actions[index]["name"]
-        if QMessageBox.question(self, APP_NAME, f"Excluir a ação “{name}”?") != QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self, APP_NAME, tr("Excluir a ação “{nome}”?").format(nome=name)) \
+                != QMessageBox.StandardButton.Yes:
             return
         if self.recorder.target == index:
             self.recorder.stop()
@@ -472,7 +476,7 @@ class ActionsDialog(QDialog):
     def toggle_record(self):
         if self.recorder.active:
             self.recorder.stop()
-            self.window.statusBar().showMessage("Gravação da ação encerrada.", 6000)
+            self.window.statusBar().showMessage(tr("Gravação da ação encerrada."), 6000)
         else:
             index = self.current()
             if index is not None:
@@ -516,12 +520,15 @@ class ActionsDialog(QDialog):
         action = self.store.actions[index]
         ok, message = run_steps(self.window, action["steps"])
         if ok:
-            self.window.statusBar().showMessage(f"Ação “{action['name']}”: {message}", 8000)
+            self.window.statusBar().showMessage(
+                tr("Ação “{nome}”: {mensagem}").format(nome=action["name"], mensagem=message), 8000)
         else:
-            QMessageBox.warning(self, APP_NAME, f"A ação “{action['name']}” parou.\n\n{message}")
+            QMessageBox.warning(self, APP_NAME,
+                                tr("A ação “{nome}” parou.").format(nome=action["name"])
+                                + f"\n\n{message}")
 
     def import_file(self):
-        path, _ = QFileDialog.getOpenFileName(self, "Importar ação", "", "Ações e roteiros (*.json)")
+        path, _ = QFileDialog.getOpenFileName(self, tr("Importar ação"), "", tr("Ações e roteiros (*.json)"))
         if path:
             self.import_path(path)
 
@@ -531,7 +538,9 @@ class ActionsDialog(QDialog):
             steps = clean_steps(data)
             check_steps(self.session, steps)
         except (OSError, ValueError) as error:
-            QMessageBox.warning(self, APP_NAME, f"Não foi possível importar “{Path(path).name}”.\n\n{error}")
+            QMessageBox.warning(self, APP_NAME,
+                                tr("Não foi possível importar “{nome}”.").format(nome=Path(path).name)
+                                + f"\n\n{error}")
             return -1
         name = data.get("name") if isinstance(data, dict) and isinstance(data.get("name"), str) else Path(path).stem
         index = self.store.add(name, steps)
@@ -544,7 +553,7 @@ class ActionsDialog(QDialog):
         if index is None:
             return
         action = self.store.actions[index]
-        path, _ = QFileDialog.getSaveFileName(self, "Exportar ação", f"{action['name']}.json", "Ação (*.json)")
+        path, _ = QFileDialog.getSaveFileName(self, tr("Exportar ação"), f"{action['name']}.json", tr("Ação (*.json)"))
         if path:
             self.export_path(index, path)
 
@@ -570,16 +579,16 @@ class ActionsDialog(QDialog):
 def edit_steps_dialog(parent, session, name, steps):
     """Passos em JSON; OK só com tudo válido. Devolve a lista nova ou None."""
     d = QDialog(parent)
-    d.setWindowTitle(f"Passos de “{name}”")
+    d.setWindowTitle(tr("Passos de “{nome}”").format(nome=name))
     d.resize(560, 420)
     layout = QVBoxLayout(d)
-    help_text = QLabel("Um passo por objeto: {\"id\": comando, \"params\": {...}}. Os comandos são os de "
-                       "openpixstudio-cli commands.")
+    help_text = QLabel(tr("Um passo por objeto: {\"id\": comando, \"params\": {...}}. Os comandos são os de "
+                       "openpixstudio-cli commands."))
     help_text.setObjectName("settingHelp")
     help_text.setWordWrap(True)
     layout.addWidget(help_text)
     editor = QPlainTextEdit(json.dumps(steps, ensure_ascii=False, indent=2))
-    editor.setAccessibleName("Passos em JSON")
+    editor.setAccessibleName(tr("Passos em JSON"))
     layout.addWidget(editor, 1)
     error = QLabel()
     error.setObjectName("settingHelp")
@@ -587,9 +596,9 @@ def edit_steps_dialog(parent, session, name, steps):
     layout.addWidget(error)
     row = QHBoxLayout()
     row.addStretch(1)
-    cancel = QPushButton("Cancelar")
+    cancel = QPushButton(tr("Cancelar"))
     cancel.clicked.connect(d.reject)
-    ok = QPushButton("OK")
+    ok = QPushButton(tr("OK"))
     ok.setObjectName("primary")
     row.addWidget(cancel)
     row.addWidget(ok)
@@ -601,7 +610,7 @@ def edit_steps_dialog(parent, session, name, steps):
             parsed = clean_steps(json.loads(editor.toPlainText() or "[]"))
             check_steps(session, parsed)
         except ValueError as problem:
-            error.setText(f"Não salvo: {problem}")
+            error.setText(tr("Não salvo: {motivo}").format(motivo=problem))
             return
         result["steps"] = parsed
         d.accept()
@@ -631,7 +640,7 @@ class BatchDialog(QDialog):
         self.session = None
         self.queue = []
         self.done_count = self.failed = 0
-        self.setWindowTitle("Lote")
+        self.setWindowTitle(tr("Lote"))
         self.setMinimumWidth(520)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -651,15 +660,15 @@ class BatchDialog(QDialog):
         self.source = QLineEdit()
         self.target = QLineEdit()
         self.format = QComboBox()
-        self.format.addItem("Mesmo do original", None)
+        self.format.addItem(tr("Mesmo do original"), None)
         for key in OUTPUT_FORMATS:
-            self.format.addItem(FORMAT_LABELS[key], key)
+            self.format.addItem(tr(FORMAT_LABELS[key]), key)
         self.suffix = QLineEdit()
-        self.suffix.setPlaceholderText("ex.: -web")
+        self.suffix.setPlaceholderText(tr("ex.: -web"))
         self.suffix.setMaxLength(40)
-        rows = (("Ação", self.action, None), ("Pasta de entrada", self.source, self.source),
-                ("Pasta de saída", self.target, self.target), ("Formato", self.format, None),
-                ("Sufixo do nome", self.suffix, None))
+        rows = ((tr("Ação"), self.action, None), (tr("Pasta de entrada"), self.source, self.source),
+                (tr("Pasta de saída"), self.target, self.target), ("Formato", self.format, None),
+                (tr("Sufixo do nome"), self.suffix, None))
         for row, (text, control, folder) in enumerate(rows):
             label = QLabel(text)
             label.setObjectName("fieldLabel")
@@ -674,12 +683,12 @@ class BatchDialog(QDialog):
         form.addWidget(self.progress, len(rows), 0, 1, 3)
         self.log = QPlainTextEdit()
         self.log.setReadOnly(True)
-        self.log.setAccessibleName("Resultado do lote")
+        self.log.setAccessibleName(tr("Resultado do lote"))
         self.log.setMaximumBlockCount(5000)
         self.log.hide()
         form.addWidget(self.log, len(rows) + 1, 0, 1, 3)
-        self.summary = QLabel("Cada imagem abre, recebe a ação, é gravada na pasta de saída e fecha; os originais "
-                              "não mudam.")
+        self.summary = QLabel(tr("Cada imagem abre, recebe a ação, é gravada na pasta de saída e fecha; os originais "
+                              "não mudam."))
         self.summary.setObjectName("settingHelp")
         self.summary.setWordWrap(True)
         form.addWidget(self.summary, len(rows) + 2, 0, 1, 3)
@@ -689,8 +698,8 @@ class BatchDialog(QDialog):
         buttons = QHBoxLayout(footer)
         buttons.setContentsMargins(16, 10, 16, 10)
         buttons.addStretch(1)
-        self.close_button = _button("Fechar", self.reject)
-        self.start_button = QPushButton("Executar")
+        self.close_button = _button(tr("Fechar"), self.reject)
+        self.start_button = QPushButton(tr("Executar"))
         self.start_button.setObjectName("primary")
         self.start_button.clicked.connect(self.start)
         buttons.addWidget(self.close_button)
@@ -703,7 +712,7 @@ class BatchDialog(QDialog):
         self.timer.timeout.connect(self._next)
 
     def _pick(self, field):
-        folder = QFileDialog.getExistingDirectory(self, "Escolher pasta", field.text())
+        folder = QFileDialog.getExistingDirectory(self, tr("Escolher pasta"), field.text())
         if folder:
             field.setText(folder)
 
@@ -726,37 +735,38 @@ class BatchDialog(QDialog):
         self.progress.show()
         self.log.clear()
         self.log.show()
-        self.start_button.setText("Parar")
+        self.start_button.setText(tr("Parar"))
         self.close_button.setEnabled(False)
         for widget in (self.action, self.source, self.target, self.format, self.suffix):
             widget.setEnabled(False)
-        self.summary.setText(f"Processando {len(self.queue)} imagens…")
+        self.summary.setText(tr("Processando {n} imagens…").format(n=len(self.queue)))
         self.timer.start()
         return ""
 
     def _plan(self):
         index = self.action.currentIndex()
         if not 0 <= index < len(self.store.actions) or not self.store.actions[index]["steps"]:
-            return "Escolha uma ação com passos."
+            return tr("Escolha uma ação com passos.")
         source, target = self.source.text().strip(), self.target.text().strip()
         if not source or not Path(source).is_dir():
-            return "Escolha uma pasta de entrada que exista."
+            return tr("Escolha uma pasta de entrada que exista.")
         if not target:
-            return "Escolha a pasta de saída."
+            return tr("Escolha a pasta de saída.")
         source, target = Path(source).resolve(), Path(target).resolve()
         if source == target:
-            return "A pasta de saída é a de entrada: os originais seriam trocados. Escolha outra."
+            return tr("A pasta de saída é a de entrada: os originais seriam trocados. Escolha outra.")
         files = input_files(source)
         if not files:
-            return "Nenhuma imagem na pasta de entrada."
+            return tr("Nenhuma imagem na pasta de entrada.")
         try:
             target.mkdir(parents=True, exist_ok=True)
         except OSError as error:
-            return f"Não foi possível criar a pasta de saída: {error.strerror or error}"
+            return tr("Não foi possível criar a pasta de saída: {erro}").format(
+                erro=error.strerror or error)
         self.steps = list(self.store.actions[index]["steps"])
         fmt, suffix = self.format.currentData(), self.suffix.text().strip()
         if any(ch in suffix for ch in '\\/:*?"<>|'):
-            return "O sufixo não pode ter \\ / : * ? \" < > |."
+            return tr("O sufixo não pode ter \\ / : * ? \" < > |.")
         self.queue = [(path, output_path(path, target, fmt, suffix)) for path in files]
         self.total = len(self.queue)
         self.done_count = self.failed = 0
@@ -772,10 +782,11 @@ class BatchDialog(QDialog):
         entry = process(self.session, path, self.steps, output)
         self.done_count += 1
         if entry["ok"]:
-            self.log.appendPlainText(f"Gravada: {path.name} → {output.name}")
+            self.log.appendPlainText(tr("Gravada: {origem} → {destino}").format(
+                origem=path.name, destino=output.name))
         else:
             self.failed += 1
-            self.log.appendPlainText(f"Erro: {path.name}: {entry['error']}")
+            self.log.appendPlainText(tr("Erro: {nome}: {erro}").format(nome=path.name, erro=entry["error"]))
         self.progress.setValue(self.done_count)
         self.timer.start()
 
@@ -788,13 +799,15 @@ class BatchDialog(QDialog):
             self.session.close()
             self.session = None
         saved = self.done_count - self.failed
-        text = f"{self.done_count} de {self.total} imagens: {saved} gravada{'s' if saved != 1 else ''}"
+        text = (tr("{feitas} de {total} imagens: {ok} gravada") if saved == 1
+                else tr("{feitas} de {total} imagens: {ok} gravadas")).format(
+            feitas=self.done_count, total=self.total, ok=saved)
         if self.failed:
-            text += f", {self.failed} com erro"
-        text += " (interrompido)." if stopped else "."
+            text += tr(", {n} com erro").format(n=self.failed)
+        text += tr(" (interrompido).") if stopped else "."
         self.summary.setText(text)
-        self.window.statusBar().showMessage(f"Lote: {text}", 10000)
-        self.start_button.setText("Executar")
+        self.window.statusBar().showMessage(tr("Lote: {resumo}").format(resumo=text), 10000)
+        self.start_button.setText(tr("Executar"))
         self.close_button.setEnabled(True)
         for widget in (self.action, self.source, self.target, self.format, self.suffix):
             widget.setEnabled(True)

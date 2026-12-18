@@ -3,6 +3,7 @@ camadas escolhidas no painel Camadas (Ctrl/Shift+clique). O motor guarda a escol
 faz a operação; aqui ficam só os menus."""
 
 from ui import native
+from ui.translations import tr
 
 ALIGNMENTS = (
     ("left", "Bordas esquerdas"), ("hcenter", "Centros horizontais"), ("right", "Bordas direitas"),

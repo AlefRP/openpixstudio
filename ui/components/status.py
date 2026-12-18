@@ -6,6 +6,7 @@ ui/themes.py; aqui ficam só os textos e o estado."""
 
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QStatusBar, QPushButton, QLabel
+from ui.translations import tr, tr_name
 
 
 class DocumentStatusBar(QStatusBar):
@@ -19,26 +20,27 @@ class DocumentStatusBar(QStatusBar):
         self.mode = QLabel()
         for label in (self.layer, self.dimensions, self.mode):
             self.addWidget(label)
-        self.message = QLabel("Pronto")
+        self.message = QLabel(tr("Pronto"))
         self.message.setObjectName("muted")
         self.addPermanentWidget(self.message)
         self.zoom = QPushButton("100%")
-        self.zoom.setToolTip("Ajustar à janela")
+        self.zoom.setToolTip(tr("Ajustar à janela"))
         self.zoom.clicked.connect(self.fitRequested.emit)
         self.addPermanentWidget(self.zoom)
 
     def sync(self, state):
         document = state.get("doc")
         if document:
-            layer = document["layers"][document["active"]]["name"] if document["layers"] else ""
+            layer = tr_name(document["layers"][document["active"]]["name"]) if document["layers"] else ""
             count = len(document["layers"])
             self.layer.setText(layer)
-            self.layer.setToolTip(f"Camada ativa · {count} camada{'s' if count != 1 else ''}")
+            self.layer.setToolTip((tr("Camada ativa · {n} camada") if count == 1
+                                   else tr("Camada ativa · {n} camadas")).format(n=count))
             self.dimensions.setText(f'{document["w"]} × {document["h"]} px')
-            self.mode.setText("RGB · 8 bits")
+            self.mode.setText(tr("RGB · 8 bits"))
             self.zoom.setText(f'{document["zoom"] * 100:.0f}%')
         else:
-            self.layer.setText("Nenhum documento aberto")
+            self.layer.setText(tr("Nenhum documento aberto"))
             self.layer.setToolTip("")
             self.dimensions.clear()
             self.mode.clear()
@@ -46,4 +48,4 @@ class DocumentStatusBar(QStatusBar):
         self.dimensions.setVisible(bool(document))
         self.mode.setVisible(bool(document))
         self.zoom.setEnabled(bool(document))
-        self.message.setText(state.get("status") or "Pronto")
+        self.message.setText(state.get("status") or tr("Pronto"))

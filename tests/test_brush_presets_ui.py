@@ -12,6 +12,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from PySide6.QtCore import QEvent
 from PySide6.QtWidgets import QApplication, QMenu
+from ui.translations import SOURCE_LANGUAGE, set_language
+
+# Os rótulos conferidos aqui são os do código, em português; a cobertura dos
+# catálogos fica em tests/test_i18n.py. Vale antes de importar a interface:
+# há tabelas montadas no import.
+set_language(SOURCE_LANGUAGE)
+
 from ui.features.brush_presets import BUILT_IN, FILE_NAME, BrushPresets
 from ui.native import TOOL_DODGE, Engine
 from ui.window import Window

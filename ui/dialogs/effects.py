@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ui.translations import tr
 from ui.components.effect_controls import param_control
 from ui.components.curve_editor import CURVE_PRESETS, CurveEditor, TonalBar, auto_points
 
@@ -45,8 +46,8 @@ class CurvesPanel(QWidget):
         top = QHBoxLayout()
         top.setSpacing(8)
         self.preset = QComboBox()
-        self.preset.setAccessibleName("Predefinição")
-        self.preset.addItems([name for name, _ in CURVE_PRESETS] + [CUSTOM_PRESET])
+        self.preset.setAccessibleName(tr("Predefinição"))
+        self.preset.addItems([tr(name) for name, _ in CURVE_PRESETS] + [tr(CUSTOM_PRESET)])
         self.preset.activated.connect(self._preset_picked)
         top.addWidget(self.preset)
         top.addStretch(1)
@@ -61,7 +62,7 @@ class CurvesPanel(QWidget):
             button.setObjectName("segment")
             button.setCheckable(True)
             button.setToolTip(name)
-            button.setAccessibleName(f"Canal {name}")
+            button.setAccessibleName(tr("Canal {nome}").format(nome=tr(name)))
             button.setMinimumWidth(32)
             self.channels.addButton(button, index)
             row.addWidget(button)
@@ -77,7 +78,7 @@ class CurvesPanel(QWidget):
         fields = QHBoxLayout()
         fields.setSpacing(12)
         self.value_in, self.value_out = QSpinBox(), QSpinBox()
-        for text, spin in (("Entrada", self.value_in), ("Saída", self.value_out)):
+        for text, spin in (("Entrada", self.value_in), (tr("Saída"), self.value_out)):
             spin.setRange(0, 255)
             spin.setFixedWidth(58)
             spin.setKeyboardTracking(False)
@@ -89,7 +90,7 @@ class CurvesPanel(QWidget):
             fields.addWidget(spin)
         fields.addStretch(1)
         column.addLayout(fields)
-        hint = QLabel("Clique cria um ponto · arraste move · botão direito remove")
+        hint = QLabel(tr("Clique cria um ponto · arraste move · botão direito remove"))
         hint.setObjectName("settingHelp")
         hint.setWordWrap(True)
         column.addWidget(hint)
@@ -261,9 +262,9 @@ def effect_dialog(parent, engine, state):
         curves.curve.changed.connect(lambda: None if timer.isActive() else timer.start())
         content.addWidget(curves, 1)
     adjustment = bool(current.get("adjustment"))
-    notes = ["Camada de ajuste: a prévia é a própria camada" if adjustment else "Prévia ao vivo na camada ativa"]
+    notes = [tr("Camada de ajuste: a prévia é a própria camada") if adjustment else tr("Prévia ao vivo na camada ativa")]
     if info.get("colors"):
-        notes.append("usa as cores de frente e de fundo")
+        notes.append(tr("usa as cores de frente e de fundo"))
     note = QLabel(" · ".join(notes))
     note.setObjectName("settingHelp")
     note.setWordWrap(True)
@@ -273,23 +274,23 @@ def effect_dialog(parent, engine, state):
     # coluna de ações do design
     actions = QVBoxLayout()
     actions.setSpacing(6)
-    ok = QPushButton("OK")
+    ok = QPushButton(tr("OK"))
     ok.setObjectName("primary")
     ok.setDefault(True)
     ok.clicked.connect(d.accept)
-    cancel = QPushButton("Cancelar")
+    cancel = QPushButton(tr("Cancelar"))
     cancel.clicked.connect(d.reject)
     for button in (ok, cancel):
         button.setMinimumWidth(130)
         actions.addWidget(button)
     actions.addSpacing(10)
     if curves:
-        auto = QPushButton("Automático")
-        auto.setToolTip("Pontos preto e branco de cada canal pelo histograma (ignora 0,1% em cada ponta)")
+        auto = QPushButton(tr("Automático"))
+        auto.setToolTip(tr("Pontos preto e branco de cada canal pelo histograma (ignora 0,1% em cada ponta)"))
         auto.clicked.connect(curves.auto)
         actions.addWidget(auto)
-    reset = QPushButton("Redefinir")
-    reset.setToolTip("Volta aos valores padrão")
+    reset = QPushButton(tr("Redefinir"))
+    reset.setToolTip(tr("Volta aos valores padrão"))
 
     def restore_defaults():
         for key, (setter, default) in setters.items():
@@ -303,7 +304,7 @@ def effect_dialog(parent, engine, state):
     reset.clicked.connect(restore_defaults)
     actions.addWidget(reset)
     actions.addStretch(1)
-    preview = QCheckBox("Visualizar")
+    preview = QCheckBox(tr("Visualizar"))
     preview.setChecked(bool(current.get("preview", True)))
     preview.setVisible(not adjustment)  # na camada de ajuste a prévia não se desliga
 

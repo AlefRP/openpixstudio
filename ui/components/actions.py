@@ -7,6 +7,7 @@ no C aparece no menu certo sem mudar este arquivo.
 from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import QMenuBar
+from ui.translations import tr
 from ui.native import CMD
 
 MENU_GROUPS = (
@@ -45,7 +46,7 @@ class ActionRegistry(QObject):
         self.actions = {}
         self._predicates = {}
         for command in commands:
-            action = QAction(command["label"], self)
+            action = QAction(tr(command["label"]), self)
             if command["key"]:
                 action.setShortcut(QKeySequence(command["key"]))
             action.triggered.connect(
@@ -56,7 +57,7 @@ class ActionRegistry(QObject):
     def register(self, key, label, callback, *, shortcut=None, enabled=None):
         if key in self.actions:
             raise ValueError(f"Action already registered: {key}")
-        action = QAction(label, self)
+        action = QAction(tr(label), self)
         if shortcut:
             action.setShortcut(QKeySequence(shortcut))
         action.triggered.connect(lambda checked=False: callback())
@@ -82,7 +83,7 @@ class EditorMenuBar(QMenuBar):
         self.menus = {}
         actions = registry.actions
         for title, names in MENU_GROUPS:
-            menu = self.addMenu(title)
+            menu = self.addMenu(tr(title))
             self.menus[title] = menu
             if title == "Imagem":
                 self._add_effects(self.submenu("Imagem/Ajustes"), actions, catalog, adjustments=True)
@@ -96,7 +97,7 @@ class EditorMenuBar(QMenuBar):
                     menu.addAction(actions[CMD[name]])
             if title == "Exibir":
                 menu.addSeparator()
-                reset = menu.addAction("Restaurar espaço de trabalho")
+                reset = menu.addAction(tr("Restaurar espaço de trabalho"))
                 reset.triggered.connect(self.workspaceResetRequested.emit)
 
     def _add_effects(self, menu, actions, catalog, *, adjustments):
@@ -110,10 +111,14 @@ class EditorMenuBar(QMenuBar):
             target.addAction(actions[effect["command"]])
 
     def submenu(self, path):
-        """Menu pelo caminho "Menu/Submenu", criando o submenu na primeira vez."""
+        """Menu pelo caminho "Menu/Submenu", criando o submenu na primeira vez.
+
+        O caminho continua em português: é chave interna, usada por
+        add_registered_action e pelos testes. Só o título na tela é traduzido.
+        """
         if path not in self.menus:
             parent, _, title = path.rpartition("/")
-            self.menus[path] = self.submenu(parent).addMenu(title)
+            self.menus[path] = self.submenu(parent).addMenu(tr(title))
         return self.menus[path]
 
     def add_registered_action(self, menu, action, *, separator=False):

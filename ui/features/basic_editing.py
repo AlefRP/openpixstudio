@@ -4,6 +4,7 @@ from ui import native
 from ui.dialogs.basic_editing import ColorRangeDialog, FillDialog, TrimDialog
 from ui.features.clipboard import ClipboardController
 from ui.features.view_aids import ViewAids
+from ui.translations import tr
 
 
 def _active(state):

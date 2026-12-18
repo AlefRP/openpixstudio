@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from ui.translations import tr
 from ui import native
 from ui.features.transform import (
     DISTORT, PERSPECTIVE, SKEW, CanvasTransform, can_transform, can_transform_selection,
@@ -55,7 +56,7 @@ def _is_generated(state):
 def transform_dialog(window):
     """Escala, rotação e deslocamento da camada ativa, confirmados de uma vez."""
     d = QDialog(window)
-    d.setWindowTitle("Transformar camada")
+    d.setWindowTitle(tr("Transformar camada"))
     d.setMinimumWidth(340)
     layout = QVBoxLayout(d)
     form = QFormLayout()
@@ -68,7 +69,7 @@ def transform_dialog(window):
         return spin
 
     width, height = percent(), percent()
-    link = QCheckBox("Manter proporções")
+    link = QCheckBox(tr("Manter proporções"))
     link.setChecked(True)
     width.valueChanged.connect(lambda v: link.isChecked() and height.setValue(v))
     height.valueChanged.connect(lambda v: link.isChecked() and width.setValue(v))
@@ -79,19 +80,19 @@ def transform_dialog(window):
     for spin in (move_x, move_y):
         spin.setRange(-20000, 20000)
         spin.setSuffix(" px")
-    form.addRow("Largura", width)
-    form.addRow("Altura", height)
+    form.addRow(tr("Largura"), width)
+    form.addRow(tr("Altura"), height)
     form.addRow("", link)
-    form.addRow("Rotação (horária)", angle)
-    form.addRow("Mover na horizontal", move_x)
-    form.addRow("Mover na vertical", move_y)
+    form.addRow(tr("Rotação (horária)"), angle)
+    form.addRow(tr("Mover na horizontal"), move_x)
+    form.addRow(tr("Mover na vertical"), move_y)
     layout.addLayout(form)
     buttons = QDialogButtonBox(
         QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
     )
-    buttons.button(QDialogButtonBox.StandardButton.Ok).setText("Aplicar")
+    buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr("Aplicar"))
     buttons.button(QDialogButtonBox.StandardButton.Ok).setObjectName("primary")
-    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancelar")
+    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Cancelar"))
     buttons.accepted.connect(d.accept)
     buttons.rejected.connect(d.reject)
     layout.addWidget(buttons)
@@ -155,7 +156,7 @@ def install(window):
         lambda: run("layer_rasterize"), enabled=_is_generated,
     )
 
-    mask = "Camada/Máscara de camada"
+    mask = "Camada/Máscara de camada"  # caminho de menu: chave, não texto de tela
     for key, label, init in (
         ("reveal", "Revelar tudo", native.MASK_REVEAL_ALL),
         ("hide", "Ocultar tudo", native.MASK_HIDE_ALL),
@@ -198,11 +199,11 @@ def install(window):
     modify = "Seleção/Modificar"
     selected = _has_selection(window)
     for key, label, operation, prompt, default, shortcut in (
-        ("feather", "Difusão…", native.SELECTION_FEATHER, "Raio da difusão (px):", 5.0, "Shift+F6"),
-        ("expand", "Expandir…", native.SELECTION_EXPAND, "Expandir em (px):", 5.0, None),
-        ("contract", "Contrair…", native.SELECTION_CONTRACT, "Contrair em (px):", 5.0, None),
-        ("border", "Borda…", native.SELECTION_BORDER, "Largura da borda (px):", 4.0, None),
-        ("smooth", "Suavizar…", native.SELECTION_SMOOTH, "Raio da amostra (px):", 2.0, None),
+        ("feather", "Difusão…", native.SELECTION_FEATHER, tr("Raio da difusão (px):"), 5.0, "Shift+F6"),
+        ("expand", "Expandir…", native.SELECTION_EXPAND, tr("Expandir em (px):"), 5.0, None),
+        ("contract", "Contrair…", native.SELECTION_CONTRACT, tr("Contrair em (px):"), 5.0, None),
+        ("border", "Borda…", native.SELECTION_BORDER, tr("Largura da borda (px):"), 4.0, None),
+        ("smooth", "Suavizar…", native.SELECTION_SMOOTH, tr("Raio da amostra (px):"), 2.0, None),
     ):
         window.add_action(
             modify, "selection." + key, label,

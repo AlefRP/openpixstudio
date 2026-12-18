@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QSpinBox,
     QToolButton,
 )
+from ui.translations import tr, tr_name
 from ui.native import CMD, LAYER_PICK_RANGE, LAYER_PICK_TOGGLE
 from ui.style import icon
 from ui.components.colors import ColorPanel
@@ -103,7 +104,7 @@ class StudioDock(QDockWidget):
     customSwatchesChanged = Signal(list)
 
     def __init__(self, state, actions, catalog, *, light=False, parent=None):
-        super().__init__("Estúdio", parent)
+        super().__init__(tr("Estúdio"), parent)
         self.data = state
         self.actions = actions
         self.catalog = catalog
@@ -126,14 +127,14 @@ class StudioDock(QDockWidget):
         upper.setMinimumHeight(195)  # altura mínima útil de cor/amostras/ajustes
         self.color_panel = ColorPanel()
         self.color_panel.changed.connect(self.color_changed)
-        upper.addTab(self.color_panel, "Cor")
+        upper.addTab(self.color_panel, tr("Cor"))
         self.swatches = SwatchPanel(light=self.light)
         self.swatches.colorPicked.connect(self.color_changed)
         self.swatches.customChanged.connect(self.customSwatchesChanged.emit)
-        upper.addTab(self.swatches, "Amostras")
+        upper.addTab(self.swatches, tr("Amostras"))
         self.adjustments = AdjustmentList(catalog, light=self.light)
         self.adjustments.commandRequested.connect(self.run)
-        upper.addTab(self.adjustments, "Ajustes")
+        upper.addTab(self.adjustments, tr("Ajustes"))
         lower = QTabWidget()
         self.document_tabs = lower
         lower.setObjectName("studioDocumentTabs")
@@ -154,14 +155,14 @@ class StudioDock(QDockWidget):
         self.opacity.setRange(0, 100)
         self.opacity.setSuffix(" %")
         self.opacity.setFixedSize(OPACITY_WIDTH, LAYER_ROW_HEIGHT)
-        self.opacity.setToolTip("Opacidade da camada")
+        self.opacity.setToolTip(tr("Opacidade da camada"))
         self.opacity.editingFinished.connect(
             lambda: self.layer_change(3, self.opacity.value() / 100)
         )
         row.addWidget(self.opacity)
         self.lock = self.button(
             "lock",
-            "Bloquear pixels",
+            tr("Bloquear pixels"),
             lambda: self.layer_change(2, int(self.lock.isChecked())),
         )
         self.lock.setCheckable(True)
@@ -169,7 +170,7 @@ class StudioDock(QDockWidget):
         row.addWidget(self.lock)
         layout.addLayout(row)
         self.layers = LayerList(
-            "Abra uma imagem ou crie um documento para trabalhar com camadas."
+            tr("Abra uma imagem ou crie um documento para trabalhar com camadas.")
         )
         self.layers.layerPicked.connect(self.layerPicked)
         self.layers.layerOnly.connect(self.layerSelected)
@@ -202,11 +203,11 @@ class StudioDock(QDockWidget):
             self.layer_actions.append((b, CMD[cmd]))
             row.addWidget(b)
         layout.addLayout(row)
-        lower.addTab(self.layers_page, "Camadas")
-        self.history = HistoryList("As alterações do documento aparecem aqui.")
+        lower.addTab(self.layers_page, tr("Camadas"))
+        self.history = HistoryList(tr("As alterações do documento aparecem aqui."))
         self.history.currentRowChanged.connect(self.goto_history)
         self.history.sourceClicked.connect(self.historySourceSelected)
-        lower.addTab(self.history, "Histórico")
+        lower.addTab(self.history, tr("Histórico"))
         self.splitter.addWidget(upper)
         self.splitter.addWidget(lower)
         self.splitter.setStretchFactor(0, 0)
@@ -289,7 +290,7 @@ class StudioDock(QDockWidget):
         group_action.setIcon(icon("folder-open", self.light))
         group_action.setProperty("iconName", "folder-open")
         group.setFixedWidth(METRICS.small_button)
-        adjustment = self.button("sliders-horizontal", "Nova camada de ajuste", lambda: None)
+        adjustment = self.button("sliders-horizontal", tr("Nova camada de ajuste"), lambda: None)
         adjustment.setMenu(adjustment_menu)
         adjustment.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         adjustment.setFixedWidth(METRICS.small_button)
@@ -338,7 +339,7 @@ class StudioDock(QDockWidget):
                 self.lock.setChecked(bool(layer["locked"]))
                 inherited_lock = layer.get("effective_locked", False) and not layer["locked"]
                 self.lock.setEnabled(not inherited_lock)
-                self.lock.setToolTip("Bloqueio herdado do grupo" if inherited_lock else "Bloquear camada")
+                self.lock.setToolTip(tr("Bloqueio herdado do grupo") if inherited_lock else tr("Bloquear camada"))
         finally:
             self._syncing = False
 
@@ -382,20 +383,22 @@ class StudioDock(QDockWidget):
                 thumb.addPixmap(pixmap, QIcon.Mode.Selected)
             branch = ("▸ " if layer["id"] in collapsed else "▾ ") if kind == 1 else ""
             clip = "» " if layer.get("clipped") else ""  # Latin-1: existe em qualquer fonte
-            item = QListWidgetItem(thumb, "    " * depth + branch + clip + layer["name"] + layer_badges(layer))
+            shown = tr_name(layer["name"])
+            item = QListWidgetItem(thumb, "    " * depth + branch + clip + shown + layer_badges(layer))
             item.setData(Qt.ItemDataRole.UserRole, index)
             item.setData(Qt.ItemDataRole.UserRole + 1, layer["name"])  # nome sem os selos
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(Qt.CheckState.Checked if layer["visible"] else Qt.CheckState.Unchecked)
             item.setSizeHint(QSize(100, 38 if kind == 1 else 48))
-            hint = ("Duplo clique para recolher/expandir" if kind == 1 else "Duplo clique para editar ajuste" if kind == 2
-                    else "Duplo clique para editar o preenchimento da forma" if layer.get("shape")
-                    else "Duplo clique para editar o preenchimento" if kind == 3 else "Duplo clique para renomear")
+            hint = (tr("Duplo clique para recolher/expandir") if kind == 1 else tr("Duplo clique para editar ajuste") if kind == 2
+                    else tr("Duplo clique para editar o preenchimento da forma") if layer.get("shape")
+                    else tr("Duplo clique para editar o preenchimento") if kind == 3 else tr("Duplo clique para renomear"))
             if layer.get("smart"):
                 size = layer.get("smart_size") or (0, 0)
-                hint = f"Objeto inteligente: original de {size[0]} × {size[1]} px\n" + hint
-            item.setToolTip(layer["name"] + "\n" + hint + "\nCtrl+clique: escolher várias · Shift+clique: faixa"
-                            "\nBotão direito: ações da camada")
+                hint = tr("Objeto inteligente: original de {w} × {h} px").format(w=size[0], h=size[1]) + "\n" + hint
+            item.setToolTip(shown + "\n" + hint + "\n"
+                            + tr("Ctrl+clique: escolher várias · Shift+clique: faixa") + "\n"
+                            + tr("Botão direito: ações da camada"))
             self.layers.addItem(item)
             if index == document["active"]:
                 self.layers.setCurrentItem(item)
@@ -410,8 +413,8 @@ class StudioDock(QDockWidget):
         for row, label in enumerate(document["history"]):
             item = QListWidgetItem(marker if row == source else QIcon(blank), label)
             item.setToolTip(
-                "Origem do Pincel do histórico" if row == source
-                else "Clique no ícone à esquerda para usar este estado como origem do Pincel do histórico"
+                tr("Origem do Pincel do histórico") if row == source
+                else tr("Clique no ícone à esquerda para usar este estado como origem do Pincel do histórico")
             )
             self.history.addItem(item)
         self.history.setCurrentRow(document["history_index"])
@@ -420,16 +423,16 @@ class StudioDock(QDockWidget):
 def layer_badges(layer):
     """Selos depois do nome: tipo, recorte, estilo (fx), vínculo, bloqueio e máscara."""
     kind = layer.get("kind", 0)
-    badges = (" · ajuste" if kind == 2 else " · forma" if layer.get("shape") else " · preenchimento" if kind == 3
-              else " · texto" if layer["generated"] else " · inteligente" if layer.get("smart") else "")
+    badges = (tr(" · ajuste") if kind == 2 else tr(" · forma") if layer.get("shape") else " · preenchimento" if kind == 3
+              else tr(" · texto") if layer["generated"] else " · inteligente" if layer.get("smart") else "")
     if layer.get("clipped"):
         badges += " · recorte"
     if layer.get("style"):
         badges += " · fx"
     if layer.get("link"):
-        badges += f" · vínculo {layer['link']}"
+        badges += tr(" · vínculo {n}").format(n=layer["link"])
     if layer.get("effective_locked", layer["locked"]):
         badges += " · bloqueada"
     if layer["mask"]:
-        badges += " · máscara" if layer["mask_enabled"] else " · máscara desativada"
+        badges += tr(" · máscara") if layer["mask_enabled"] else tr(" · máscara desativada")
     return badges

@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from ui.translations import tr
 from ui.themes import tokens
 
 ROLE_ACTION = Qt.ItemDataRole.UserRole
@@ -116,8 +117,8 @@ class CommandPalette(QFrame):
         layout.setContentsMargins(6, 6, 6, 6)
         layout.setSpacing(6)
         self.query = QLineEdit()
-        self.query.setPlaceholderText("Digite o nome de um comando")
-        self.query.setAccessibleName("Comando")
+        self.query.setPlaceholderText(tr("Digite o nome de um comando"))
+        self.query.setAccessibleName(tr("Comando"))
         self.query.textChanged.connect(self._filter)
         self.query.installEventFilter(self)
         layout.addWidget(self.query)
@@ -166,7 +167,7 @@ class CommandPalette(QFrame):
                 item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEnabled)
             self.list.addItem(item)
         if self.list.count() == 0:
-            item = QListWidgetItem("Nenhum comando encontrado.")
+            item = QListWidgetItem(tr("Nenhum comando encontrado."))
             item.setData(ROLE_CATEGORY, "")
             item.setData(ROLE_SHORTCUT, "")
             item.setFlags(Qt.ItemFlag.NoItemFlags)

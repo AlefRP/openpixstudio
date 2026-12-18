@@ -1,6 +1,7 @@
 """Grupos e camadas de ajuste: ações desktop sobre transações nativas."""
 
 from PySide6.QtWidgets import QInputDialog, QMenu
+from ui.translations import tr, tr_name
 
 
 def _active(state):
@@ -54,9 +55,10 @@ def install(window):
         choices = destination_groups(window.data)
         if not choices:
             return
-        labels = [f'{layer["name"]} — camada {index + 1}' for index, layer in choices]
+        labels = [tr("{nome} — camada {n}").format(nome=tr_name(layer["name"]), n=index + 1)
+                  for index, layer in choices]
         label, accepted = QInputDialog.getItem(
-            window, "Mover para grupo", "Grupo de destino:", labels, 0, False
+            window, tr("Mover para grupo"), tr("Grupo de destino:"), labels, 0, False
         )
         if accepted:
             group(2, choices[labels.index(label)][0])
@@ -111,12 +113,12 @@ def install(window):
             return
         layer = doc["layers"][index]
         menu = QMenu(window)
-        rename = menu.addAction("Renomear…")
+        rename = menu.addAction(tr("Renomear…"))
         rename.triggered.connect(
             lambda: window.studio.layerRenameRequested.emit(index, layer["name"])
         )
         if layer.get("kind", 0) == 1:
-            toggle = menu.addAction("Recolher/expandir grupo")
+            toggle = menu.addAction(tr("Recolher/expandir grupo"))
             toggle.triggered.connect(lambda: window.studio.toggle_group(index))
         if layer.get("kind", 0) == 2:
             menu.addAction(window.actions["adjustment.edit"])
@@ -133,7 +135,7 @@ def install(window):
         for key in ("group.create", "group.ungroup", "group.move_into", "group.move_out"):
             menu.addAction(window.actions[key])
         menu.addSeparator()
-        submenu = menu.addMenu("Nova camada de ajuste")
+        submenu = menu.addMenu(tr("Nova camada de ajuste"))
         for action in window.editor_menu.menus[new_adjustment_menu].actions():
             submenu.addAction(action)
         menu.exec(position)

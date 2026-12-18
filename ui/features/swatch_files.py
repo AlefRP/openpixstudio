@@ -4,6 +4,7 @@ AMOSTRAS e salvar "Minhas cores". A leitura e a gravação ficam no motor
 """
 
 import json
+from ui.translations import tr
 from pathlib import Path
 
 from PySide6.QtGui import QColor
@@ -34,11 +35,11 @@ class SwatchFiles:
     # ---- diálogos (substituídos nos testes) ----
 
     def _ask_open(self):
-        path, _ = QFileDialog.getOpenFileName(self.window, "Carregar amostras", "", FILTER)
+        path, _ = QFileDialog.getOpenFileName(self.window, tr("Carregar amostras"), "", tr(FILTER))
         return path or None
 
     def _ask_save(self):
-        path, chosen = QFileDialog.getSaveFileName(self.window, "Salvar Minhas cores", "minhas-cores.aco", FILTER)
+        path, chosen = QFileDialog.getSaveFileName(self.window, tr("Salvar Minhas cores"), "minhas-cores.aco", tr(FILTER))
         if path and Path(path).suffix.lower() not in (".aco", ".ase"):
             path += ".ase" if "ase" in chosen and "aco" not in chosen else ".aco"
         return path or None

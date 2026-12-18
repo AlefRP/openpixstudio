@@ -11,6 +11,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication
 
 from ui.dialogs.preferences import PreferencesDialog
+from ui.translations import language
 from ui.themes import DEFAULT_ACCENT, current_accent, use_accent
 
 SNAP_ACTIONS = {"snap": "snap.toggle", "snap_guides": "snap.snap_guides", "snap_grid": "snap.snap_grid",
@@ -56,6 +57,7 @@ class Preferences:
     def values(self):
         state = self.window.data
         values = {
+            "language": language(),
             "theme_mode": self.theme_mode,
             "accent": current_accent(),
             "jpeg_quality": state.get("export", {}).get("jpeg_quality", 90),
@@ -69,7 +71,11 @@ class Preferences:
 
     def apply(self, key, value):
         window = self.window
-        if key == "theme_mode":
+        if key == "language":
+            # Refazer menus, painéis e diálogos de uma janela aberta trocaria
+            # widgets sob o pé do usuário; a escolha vale na próxima abertura.
+            self._save("language", value)
+        elif key == "theme_mode":
             self.theme_mode = value
             self._save("theme_mode", value)
             window.set_theme(system_is_light() if value == "system" else value == "light")

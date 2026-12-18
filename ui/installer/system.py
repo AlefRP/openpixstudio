@@ -24,6 +24,7 @@ import shutil
 import subprocess
 import sys
 import zipfile
+from ui.translations import tr
 
 APP_NAME = "OpenPix Studio"
 APP_KEY = "OpenPixStudio"  # chave de desinstalação e organização das preferências
@@ -152,7 +153,7 @@ class WindowsIntegration:
             base = Path(os.environ.get("ProgramData", r"C:\ProgramData"))
         else:
             base = Path(os.environ.get("APPDATA", Path.home()))
-        return base / "Microsoft" / "Windows" / "Start Menu" / "Programs"
+        return base / "Microsoft" / "Windows" / tr("Start Menu") / "Programs"
 
     def desktop_dir(self):
         if self.all_users:
@@ -316,19 +317,19 @@ class Installation:
             members = [m for m in archive.infolist() if not m.is_dir()]
             total = len(members) + 3
             self._drop_stale(target, {m.filename for m in members})
-            yield 0, total, "Preparando a pasta…"
+            yield 0, total, tr("Preparando a pasta…")
             for index, member in enumerate(members, 1):
                 self._extract(archive, member, target)
                 yield index, total, member.filename
         files = [m.filename for m in members] + self._copy_uninstaller(target)
-        yield total - 2, total, "Criando atalhos…"
+        yield total - 2, total, tr("Criando atalhos…")
         shortcuts = self._shortcuts() if self.options.system else []
-        yield total - 1, total, "Registrando no Windows…"
+        yield total - 1, total, tr("Registrando no Windows…")
         associated = self._register(target, files) if self.options.system else False
         marker = {"version": self.version, "files": files + [MARKER], "shortcuts": shortcuts,
                   "associated": associated, "all_users": self.options.all_users}
         (target / MARKER).write_text(json.dumps(marker, ensure_ascii=False, indent=1), encoding="utf-8")
-        yield total, total, "Pronto"
+        yield total, total, tr("Pronto")
 
     @staticmethod
     def _drop_stale(target, keep):
@@ -397,7 +398,7 @@ class Uninstallation:
             raise FileNotFoundError(f"Não há instalação do {APP_NAME} em {self.target}")
         integration = self.integration or WindowsIntegration(info.all_users)
         total = len(info.files) + 2
-        yield 0, total, "Removendo atalhos e registro…"
+        yield 0, total, tr("Removendo atalhos e registro…")
         for link in info.shortcuts:
             integration.remove_file(link)
         integration.remove_uninstall_entry()
@@ -420,7 +421,7 @@ class Uninstallation:
                 self.target.rmdir()
             except OSError:
                 pass  # sobrou algo do usuário: a pasta fica
-        yield total, total, "Pronto"
+        yield total, total, tr("Pronto")
 
 
 def removal_command(executable, folder, attempts=60):

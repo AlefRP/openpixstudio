@@ -3,12 +3,12 @@ import sys
 import os
 import ctypes
 from pathlib import Path
-from PySide6.QtCore import QObject, QTimer, Signal
+from PySide6.QtCore import QObject, QSettings, QTimer, Signal
 from PySide6.QtWidgets import QApplication, QMessageBox
 from PySide6.QtGui import QFontDatabase, QFont
 from ui import crashlog
-from ui.brand import APP_ID, APP_NAME, APP_VERSION, app_icon
-from ui.translations import install_translations
+from ui.brand import APP_ID, APP_NAME, APP_VERSION, SETTINGS_APP, SETTINGS_ORG, app_icon
+from ui.translations import DEFAULT_LANGUAGE, LANGUAGE_CODES, install_translations, system_language
 from ui.native import Engine, EngineLoadError
 from ui.window import Window
 
@@ -38,6 +38,21 @@ class FailureNotice(QObject):
         self.box.open()  # sem bloquear: o próximo erro (no máximo um aviso a cada 30 s) não empilha laços
 
 
+def _language(args):
+    """Idioma da interface: --lang, a preferência gravada, ou o do sistema.
+
+    Precisa valer antes da janela: menus, painéis e diálogos são montados uma
+    vez. Com --fresh ou --capture fica no padrão, como no resto do programa:
+    testes e capturas não podem depender do idioma da máquina.
+    """
+    if args.lang:
+        return args.lang
+    if args.fresh or args.capture:
+        return DEFAULT_LANGUAGE
+    saved = QSettings(SETTINGS_ORG, SETTINGS_APP).value("language", "", type=str)
+    return saved or system_language()
+
+
 def fatal(title, text, detail):
     """Falha antes da janela: diálogo bloqueante e código de saída 1."""
     box = QMessageBox(QMessageBox.Icon.Critical, title, text)
@@ -56,6 +71,8 @@ def main():
     parser.add_argument("--capture")
     parser.add_argument("--size", default="1440x900")
     parser.add_argument("--light", action="store_true")
+    parser.add_argument("--lang", choices=LANGUAGE_CODES,
+                        help="idioma da interface nesta execução (Preferências › Interface)")
     parser.add_argument("--fresh", action="store_true")
     parser.add_argument("--control", action="store_true",
                         help="aceita openpixstudio-cli --bridge nesta execução (Preferências › Automação)")
@@ -71,7 +88,7 @@ def main():
     app.setApplicationName(APP_NAME)
     app.setOrganizationName(APP_NAME)
     app.setWindowIcon(app_icon())
-    install_translations(app)
+    install_translations(app, _language(args))
     # The Windows offscreen plugin has no system font discovery. Load installed fonts for QA.
     if not QFontDatabase.families() and sys.platform == "win32":
         for face in ("segoeui.ttf", "seguisb.ttf", "segoeuib.ttf"):

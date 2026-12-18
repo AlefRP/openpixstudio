@@ -27,6 +27,7 @@ from ui.automation.schema import CommandError
 from ui.automation.session import AutomationSession
 from ui.brand import APP_NAME, APP_VERSION
 from ui.paths import control_file
+from ui.translations import tr
 
 SETTINGS_KEY = "control/enabled"
 MAX_CLIENTS = 4
@@ -81,7 +82,7 @@ class ControlServer(QObject):
         server = QTcpServer(self)
         server.setMaxPendingConnections(MAX_CLIENTS)
         if not server.listen(QHostAddress(QHostAddress.SpecialAddress.LocalHost), 0):
-            self.window.statusBar().showMessage(f"Controle pela linha de comando: {server.errorString()}", 6000)
+            self.window.statusBar().showMessage(tr("Controle pela linha de comando: {erro}").format(erro=server.errorString()), 6000)
             server.deleteLater()
             return False
         self.server, self.token, self.failed = server, secrets.token_urlsafe(32), 0
@@ -92,7 +93,7 @@ class ControlServer(QObject):
                 "port": server.serverPort(), "token": self.token}))
         except OSError as error:
             self.stop()
-            self.window.statusBar().showMessage(f"Controle pela linha de comando: {error}", 6000)
+            self.window.statusBar().showMessage(tr("Controle pela linha de comando: {erro}").format(erro=error), 6000)
             return False
         return True
 
@@ -117,7 +118,7 @@ class ControlServer(QObject):
         while self.server is not None and self.server.hasPendingConnections():
             socket = self.server.nextPendingConnection()
             if len(self.clients) >= MAX_CLIENTS:
-                self._send(socket, {"id": None, "ok": False, "error": "conexões demais com a janela"})
+                self._send(socket, {"id": None, "ok": False, "error": tr("conexões demais com a janela")})
                 socket.disconnectFromHost()
                 continue
             client = _Client(socket)
@@ -196,12 +197,12 @@ class ControlServer(QObject):
         if method != "hello" or not isinstance(token, str) or not hmac.compare_digest(
                 token.encode("utf-8"), self.token.encode("utf-8")):
             self.failed += 1
-            self._send(socket, {"id": request_id, "ok": False, "error": "senha de controle inválida"})
+            self._send(socket, {"id": request_id, "ok": False, "error": tr("senha de controle inválida")})
             socket.disconnectFromHost()
             if self.failed >= MAX_FAILED:  # alguém tentando adivinhar: desliga
                 self.stop()
                 self.window.statusBar().showMessage(
-                    "Controle pela linha de comando desligado depois de senhas erradas repetidas.", 8000)
+                    tr("Controle pela linha de comando desligado depois de senhas erradas repetidas."), 8000)
             return
         try:
             read, write = params.get("read_roots"), params.get("write_root")
@@ -224,11 +225,11 @@ class ControlServer(QObject):
     def _busy_reason(self):
         window = self.window
         if self._busy:
-            return "a janela ainda está atendendo outro pedido"
+            return tr("a janela ainda está atendendo outro pedido")
         if QApplication.activeModalWidget() is not None:
             return "a janela está com um diálogo aberto; feche-o e tente de novo"
         if QApplication.mouseButtons() != Qt.MouseButton.NoButton:
-            return "o usuário está usando o mouse no documento agora"
+            return tr("o usuário está usando o mouse no documento agora")
         transform = getattr(window.canvas, "transform", None)
         if transform is not None and getattr(transform, "active", False):
             return "há uma transformação em andamento na janela; confirme ou cancele antes"

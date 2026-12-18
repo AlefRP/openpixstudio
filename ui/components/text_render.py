@@ -7,6 +7,7 @@ Precisa de uma QGuiApplication (fontes); widgets não são usados.
 
 from PySide6.QtCore import QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QImage, QPainter
+from ui.translations import tr
 
 PADDING = 4  # folga em volta do texto, para o antisserrilhado não ser cortado
 ALIGNMENTS = (Qt.AlignmentFlag.AlignLeft, Qt.AlignmentFlag.AlignHCenter, Qt.AlignmentFlag.AlignRight)
@@ -47,4 +48,4 @@ def render_text(spec):
 
 
 def text_layer_name(spec):
-    return " ".join(spec["text"].split())[:40] or "Texto"
+    return " ".join(spec["text"].split())[:40] or tr("Texto")

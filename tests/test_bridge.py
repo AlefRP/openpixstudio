@@ -29,6 +29,13 @@ os.environ["OPENPIXSTUDIO_CONTROL_FILE"] = str(Path(CONTROL_DIR.name) / "control
 
 from PySide6.QtCore import QEvent
 from PySide6.QtWidgets import QApplication
+from ui.translations import SOURCE_LANGUAGE, set_language
+
+# Os rótulos conferidos aqui são os do código, em português; a cobertura dos
+# catálogos fica em tests/test_i18n.py. Vale antes de importar a interface:
+# há tabelas montadas no import.
+set_language(SOURCE_LANGUAGE)
+
 from ui.native import Engine
 from ui.window import Window
 

@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QPushButton, QSpinBox, QStackedWidget, QVBoxLayout, QWidget,
 )
 
+from ui.translations import tr
 from ui.components.effect_controls import ColorControl, NumberControl
 from ui.native import GRADIENT_KINDS, STYLE_KINDS
 
@@ -104,7 +105,8 @@ class LayerStyleDialog(QDialog):
         self._blends = list(blends)
         self._on_change = on_change
         self._setters = {}  # (efeito ou None, campo) → função que mostra o valor do motor
-        self.setWindowTitle(f"Estilo de camada — {layer_name}" if layer_name else "Estilo de camada")
+        self.setWindowTitle(tr("Estilo de camada — {nome}").format(nome=layer_name) if layer_name
+                            else tr("Estilo de camada"))
         self.setMinimumSize(920, 560)
 
         self._timer = QTimer(self)
@@ -119,12 +121,12 @@ class LayerStyleDialog(QDialog):
         self.effects = QListWidget()
         self.effects.setObjectName("styleEffects")
         self.effects.setFixedWidth(210)
-        self.effects.setAccessibleName("Efeitos")
+        self.effects.setAccessibleName(tr("Efeitos"))
         head = QListWidgetItem(HEAD)
         head.setData(Qt.ItemDataRole.UserRole, None)
         self.effects.addItem(head)
         for kind in ORDER:
-            item = QListWidgetItem(LABELS[kind])
+            item = QListWidgetItem(tr(LABELS[kind]))
             item.setData(Qt.ItemDataRole.UserRole, kind)
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(self._check_state(kind))
@@ -139,17 +141,17 @@ class LayerStyleDialog(QDialog):
 
         actions = QVBoxLayout()
         actions.setSpacing(6)
-        ok = QPushButton("OK")
+        ok = QPushButton(tr("OK"))
         ok.setObjectName("primary")
         ok.setDefault(True)
         ok.clicked.connect(self.accept)
-        cancel = QPushButton("Cancelar")
+        cancel = QPushButton(tr("Cancelar"))
         cancel.clicked.connect(self.reject)
-        self.reset_button = QPushButton("Padrões do efeito")
-        self.reset_button.setToolTip("Volta o efeito mostrado aos valores iniciais")
+        self.reset_button = QPushButton(tr("Padrões do efeito"))
+        self.reset_button.setToolTip(tr("Volta o efeito mostrado aos valores iniciais"))
         self.reset_button.clicked.connect(self.reset_current)
-        self.clear_button = QPushButton("Desligar todos")
-        self.clear_button.setToolTip("Desliga os efeitos; as opções de mesclagem voltam ao neutro")
+        self.clear_button = QPushButton(tr("Desligar todos"))
+        self.clear_button.setToolTip(tr("Desliga os efeitos; as opções de mesclagem voltam ao neutro"))
         self.clear_button.clicked.connect(self.clear_all)
         for button in (ok, cancel):
             button.setMinimumWidth(130)
@@ -259,15 +261,15 @@ class LayerStyleDialog(QDialog):
                              round(self._style["fill_opacity"] * 100))
         fill.changed.connect(lambda value: self._edit(None, "fill_opacity", value / 100.0))
         self._setters[(None, "fill_opacity")] = lambda: fill.set_value(round(self._style["fill_opacity"] * 100))
-        self._row(grid, "Opacidade do preenchimento", fill)
+        self._row(grid, tr("Opacidade do preenchimento"), fill)
         ranges = QGridLayout()  # Mesclar por luminosidade: uma linha por camada, preto e branco em colunas
         ranges.setHorizontalSpacing(6)
         ranges.setVerticalSpacing(8)
-        for column, caption in enumerate(("Preto de", "até", "Branco de", "até")):
+        for column, caption in enumerate((tr("Preto de"), tr("até"), tr("Branco de"), tr("até"))):
             header = QLabel(caption)
             header.setObjectName("settingHelp")
             ranges.addWidget(header, 0, column + 1)
-        for row, label in enumerate(("Esta camada", "Camada de baixo")):
+        for row, label in enumerate((tr("Esta camada"), tr("Camada de baixo"))):
             ranges.addWidget(QLabel(label), row + 1, 0)
             for column in range(4):
                 spin = QSpinBox()
@@ -280,14 +282,15 @@ class LayerStyleDialog(QDialog):
                     lambda s=spin, r=row, c=column: self._quiet(s, int(self._style["blend_if"][r][c])))
                 ranges.addWidget(spin, row + 1, column + 1)
         ranges.setColumnStretch(5, 1)
-        heading = QLabel("Mesclar por luminosidade")
+        heading = QLabel(tr("Mesclar por luminosidade"))
         heading.setObjectName("sectionTitle")
         grid.addWidget(heading, grid.rowCount(), 0, 1, 2)
         grid.addLayout(ranges, grid.rowCount(), 0, 1, 2)
         return page
 
     def _effect_page(self, kind):
-        page, grid = self._page(LABELS[kind], HINTS.get(kind))
+        hint = HINTS.get(kind)
+        page, grid = self._page(tr(LABELS[kind]), tr(hint) if hint else hint)
         fx = self._style["effects"][kind]
         for field, label, *extra in FIELDS[kind]:
             if field in ("blend", "blend2"):
@@ -323,7 +326,7 @@ class LayerStyleDialog(QDialog):
                 self._setters[(kind, field)] = lambda c=control, f=field, k=scale: c.set_value(round(
                     _wrap_angle(self._style["effects"][kind][f]) if f == "angle"
                     else self._style["effects"][kind][f] * k))
-            control.setAccessibleName(f"{LABELS[kind]}: {label}")
+            control.setAccessibleName(f"{tr(LABELS[kind])}: {tr(label)}")
             self._row(grid, label, control)
         return page
 

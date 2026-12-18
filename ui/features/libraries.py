@@ -14,6 +14,7 @@ from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import QInputDialog
 
 from ui.themes import tokens
+from ui.translations import tr
 
 ICON_SIDE = 32
 INDEX_FILE = "padroes.json"
@@ -63,8 +64,9 @@ class Libraries(QObject):
 
     def define_pattern(self, name=None):
         if name is None:
-            suggested = f"Padrão {len(self.window.data.get('library', {}).get('patterns', [])) + 1}"
-            name, ok = QInputDialog.getText(self.window, "Definir padrão", "Nome:", text=suggested)
+            suggested = tr("Padrão {n}").format(
+            n=len(self.window.data.get('library', {}).get('patterns', [])) + 1)
+            name, ok = QInputDialog.getText(self.window, tr("Definir padrão"), tr("Nome:"), text=suggested)
             if not ok:
                 return -1
         index = self.window.engine.call("define_pattern", name.strip())

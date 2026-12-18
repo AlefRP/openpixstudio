@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from ui.translations import tr
 from ui.components.text_render import (  # noqa: F401  (render_text é API desta feature)
     ALIGNMENTS, DEFAULTS, PADDING, render_text, text_font, text_layer_name,
 )
@@ -41,11 +42,11 @@ def text_dialog(window, spec):
     """Edita os dados do texto. Devolve o novo dicionário ou None se cancelado."""
     spec = {**DEFAULTS, **spec}
     d = QDialog(window)
-    d.setWindowTitle("Texto")
+    d.setWindowTitle(tr("Texto"))
     d.setMinimumSize(460, 360)
     layout = QVBoxLayout(d)
     editor = QPlainTextEdit(spec["text"])
-    editor.setPlaceholderText("Digite o texto…")
+    editor.setPlaceholderText(tr("Digite o texto…"))
     layout.addWidget(editor, 1)
 
     form = QFormLayout()
@@ -64,10 +65,10 @@ def text_dialog(window, spec):
         button.setChecked(bool(spec[key]))
         button.setFixedSize(METRICS.icon_button + 2, METRICS.segment + 2)
         row.addWidget(button)
-    bold.setToolTip("Negrito")
-    italic.setToolTip("Itálico")
+    bold.setToolTip(tr("Negrito"))
+    italic.setToolTip(tr("Itálico"))
     align = QComboBox()
-    align.addItems(["À esquerda", "Centralizado", "À direita"])
+    align.addItems([tr("À esquerda"), "Centralizado", tr("À direita")])
     align.setCurrentIndex(int(spec["align"]))
     row.addWidget(align, 1)
     color = QPushButton()
@@ -79,7 +80,7 @@ def text_dialog(window, spec):
         color.setToolTip(chosen["color"].name().upper())
 
     def pick_color():
-        picked = QColorDialog.getColor(chosen["color"], d, "Cor do texto")
+        picked = QColorDialog.getColor(chosen["color"], d, tr("Cor do texto"))
         if picked.isValid():
             chosen["color"] = picked
             show_color()
@@ -87,16 +88,16 @@ def text_dialog(window, spec):
     color.clicked.connect(pick_color)
     show_color()
     form.addRow("Fonte", family)
-    form.addRow("Tamanho", size)
+    form.addRow(tr("Tamanho"), size)
     form.addRow("Estilo", row)
-    form.addRow("Cor", color)
+    form.addRow(tr("Cor"), color)
     layout.addLayout(form)
 
     buttons = QDialogButtonBox(
         QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
     )
     buttons.button(QDialogButtonBox.StandardButton.Ok).setObjectName("primary")
-    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancelar")
+    buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Cancelar"))
     buttons.accepted.connect(d.accept)
     buttons.rejected.connect(d.reject)
     layout.addWidget(buttons)
@@ -203,17 +204,17 @@ class CanvasText(QObject):
         rows.addLayout(row)
         rows.addLayout(self.second_row)
         self.first_row = row
-        self.hint = QLabel("Clique na tela para escrever · clique num texto para editar")
+        self.hint = QLabel(tr("Clique na tela para escrever · clique num texto para editar"))
         row.addWidget(self.hint)
         self.family = QFontComboBox()
         self.family.setMaximumWidth(170)
-        self.family.setToolTip("Fonte")
+        self.family.setToolTip(tr("Fonte"))
         self.size = QSpinBox()
         self.size.setRange(4, 2000)
         self.size.setSuffix(" px")
-        self.size.setToolTip("Tamanho")
+        self.size.setToolTip(tr("Tamanho"))
         self.bold, self.italic = QToolButton(), QToolButton()
-        for button, label, tip in ((self.bold, "N", "Negrito"), (self.italic, "I", "Itálico")):
+        for button, label, tip in ((self.bold, "N", tr("Negrito")), (self.italic, "I", tr("Itálico"))):
             button.setText(label)
             button.setObjectName("chipToggle")
             button.setCheckable(True)
@@ -221,17 +222,17 @@ class CanvasText(QObject):
             button.setFixedSize(METRICS.small_button + 2, METRICS.segment)
         self.align = QComboBox()
         self.align.addItems(["Esquerda", "Centro", "Direita"])
-        self.align.setToolTip("Alinhamento das linhas")
+        self.align.setToolTip(tr("Alinhamento das linhas"))
         self.color = QPushButton()
         self.color.setFixedSize(34, 24)
-        self.color.setToolTip("Cor do texto")
+        self.color.setToolTip(tr("Cor do texto"))
         self.color.clicked.connect(self.pick_color)
-        self.apply_button = QPushButton("Aplicar")
+        self.apply_button = QPushButton(tr("Aplicar"))
         self.apply_button.setObjectName("primary")
-        self.apply_button.setToolTip("Aplicar o texto (Ctrl+Enter)")
+        self.apply_button.setToolTip(tr("Aplicar o texto (Ctrl+Enter)"))
         self.apply_button.clicked.connect(self.commit)
-        self.cancel_button = QPushButton("Cancelar")
-        self.cancel_button.setToolTip("Descartar a edição (Esc)")
+        self.cancel_button = QPushButton(tr("Cancelar"))
+        self.cancel_button.setToolTip(tr("Descartar a edição (Esc)"))
         self.cancel_button.clicked.connect(self.cancel)
         for widget in (self.family, self.size, self.bold, self.italic, self.align, self.color,
                        self.apply_button, self.cancel_button):
@@ -265,7 +266,7 @@ class CanvasText(QObject):
             self.editor.setFocus()
 
     def pick_color(self):
-        picked = QColorDialog.getColor(self.chosen, self.window, "Cor do texto")
+        picked = QColorDialog.getColor(self.chosen, self.window, tr("Cor do texto"))
         if picked.isValid():
             self.chosen = picked
             self.color.setStyleSheet(f"background:{picked.name()};")
@@ -511,7 +512,7 @@ def install(window):
     text.action = action
     window.add_action("Camada", "layer.text_dialog", "Texto em janela…", lambda: (text.disarm(), edit_text(window)),
                       enabled=lambda state: "doc" in state)
-    window.toolbox.add_action_button("Texto", "type", shortcut="T", action=action)
+    window.toolbox.add_action_button(tr("Texto"), "type", shortcut="T", action=action)
     window.stateRefreshed.connect(text.sync)
     window.workspace.tool_palette.toolRequested.connect(lambda _tool: text.disarm())
     window.options.toolRequested.connect(lambda _tool: text.disarm())

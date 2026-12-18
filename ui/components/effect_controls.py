@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from ui.themes import METRICS
+from ui.translations import tr
 
 
 class NumberControl(QWidget):
@@ -95,7 +96,7 @@ class ColorControl(QPushButton):
         self.setToolTip(self.color.name().upper())
 
     def _choose(self):
-        color = QColorDialog.getColor(self.color, self, "Cor")
+        color = QColorDialog.getColor(self.color, self, tr("Cor"))
         if color.isValid():
             self.set_value(color.rgb() & 0xFFFFFF)
             self.changed.emit(float(color.rgb() & 0xFFFFFF))

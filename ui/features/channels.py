@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDialogButtonBox, QFormLayout, QInputDialog, QLineEdit, QVBoxLayout,
 )
 
+from ui.translations import tr
 from ui import native
 
 OPERATIONS = ("Substituir", "Adicionar", "Subtrair", "Interseção")
@@ -29,30 +30,31 @@ class ChannelDialog(QDialog):
     def __init__(self, parent, channels, *, saving):
         super().__init__(parent)
         self.saving = saving
-        self.setWindowTitle("Salvar seleção" if saving else "Carregar seleção")
+        self.setWindowTitle(tr("Salvar seleção") if saving else tr("Carregar seleção"))
         self.setMinimumWidth(320)
         layout = QVBoxLayout(self)
         form = QFormLayout()
         self.channel = QComboBox()
         if saving:
-            self.channel.addItem("Novo canal")
+            self.channel.addItem(tr("Novo canal"))
         self.channel.addItems(channels)
-        form.addRow("Canal", self.channel)
+        form.addRow(tr("Canal"), self.channel)
         self.name = QLineEdit()
-        self.name.setPlaceholderText(f"Alfa {len(channels) + 1}")
+        self.name.setPlaceholderText(tr("Alfa {n}").format(n=len(channels) + 1))
         self.name.setMaxLength(63)
         if saving:
             form.addRow("Nome", self.name)
         self.operation = QComboBox()
-        self.operation.addItems(("Nova seleção",) + OPERATIONS[1:] if not saving else OPERATIONS)
-        form.addRow("Operação", self.operation)
-        self.invert = QCheckBox("Inverter")
+        rotulos = tuple(tr(name) for name in OPERATIONS)
+        self.operation.addItems((tr("Nova seleção"),) + rotulos[1:] if not saving else rotulos)
+        form.addRow(tr("Operação"), self.operation)
+        self.invert = QCheckBox(tr("Inverter"))
         if not saving:
             form.addRow("", self.invert)
         layout.addLayout(form)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
         buttons.button(QDialogButtonBox.StandardButton.Ok).setObjectName("primary")
-        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText("Cancelar")
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr("Cancelar"))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
@@ -92,20 +94,20 @@ def install(window):
         names = _channels(window.data)
         if not names:
             return None
-        name, ok = QInputDialog.getItem(window, title, "Canal:", names, 0, False)
+        name, ok = QInputDialog.getItem(window, title, tr("Canal:"), names, 0, False)
         return names.index(name) if ok else None
 
     def delete_channel():
-        index = channel_choice("Excluir canal")
+        index = channel_choice(tr("Excluir canal"))
         if index is not None:
             engine.call("channel", native.CHANNEL_DELETE, index, 0, 0, None)
             window.refresh()
 
     def rename_channel():
-        index = channel_choice("Renomear canal")
+        index = channel_choice(tr("Renomear canal"))
         if index is None:
             return
-        name, ok = QInputDialog.getText(window, "Renomear canal", "Nome:", text=_channels(window.data)[index])
+        name, ok = QInputDialog.getText(window, tr("Renomear canal"), tr("Nome:"), text=_channels(window.data)[index])
         if ok and name.strip():
             engine.call("channel", native.CHANNEL_RENAME, index, 0, 0, name.strip())
             window.refresh()

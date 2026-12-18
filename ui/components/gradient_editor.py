@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (
     QColorDialog, QHBoxLayout, QLabel, QPushButton, QSpinBox, QToolButton, QVBoxLayout, QWidget,
 )
 
+from ui.translations import tr
 from ui.style import checker_tile
 from ui.themes import SPACE, tokens
 
@@ -125,9 +126,9 @@ class GradientBar(QWidget):
         self._removing = False
         self.setMinimumSize(300, self.BAR + self.MARK + 14)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self.setAccessibleName("Paradas do degradê")
-        self.setToolTip("Clique na faixa para criar uma parada · arraste para mover · "
-                        "arraste para baixo ou Delete remove · clique duplo escolhe a cor")
+        self.setAccessibleName(tr("Paradas do degradê"))
+        self.setToolTip(tr("Clique na faixa para criar uma parada · arraste para mover · "
+                        "arraste para baixo ou Delete remove · clique duplo escolhe a cor"))
 
     def sizeHint(self):
         return QSize(360, self.BAR + self.MARK + 16)
@@ -290,11 +291,12 @@ class GradientEditor(QWidget):
 
         presets = QHBoxLayout()
         presets.setSpacing(4)
-        caption = QLabel("Predefinições")
+        caption = QLabel(tr("Predefinições"))
         caption.setObjectName("muted")
         presets.addWidget(caption)
         self.preset_buttons = []
         for name, value in PRESETS:
+            name = tr(name)
             button = QToolButton()
             button.setIcon(gradient_icon(preset_stops(value, self.fg, self.bg), light, 40, 16))
             button.setIconSize(QSize(40, 16))
@@ -313,19 +315,19 @@ class GradientEditor(QWidget):
         row = QHBoxLayout()
         row.setSpacing(6)
         self.color = QPushButton()
-        self.color.setAccessibleName("Cor da parada")
+        self.color.setAccessibleName(tr("Cor da parada"))
         self.color.clicked.connect(self.choose_color)
         self.alpha = QSpinBox()
         self.alpha.setRange(0, 100)
         self.alpha.setSuffix(" %")
-        self.alpha.setAccessibleName("Opacidade da parada")
+        self.alpha.setAccessibleName(tr("Opacidade da parada"))
         self.position = QSpinBox()
         self.position.setRange(0, 100)
         self.position.setSuffix(" %")
-        self.position.setAccessibleName("Posição da parada")
-        self.remove = QPushButton("Remover")
+        self.position.setAccessibleName(tr("Posição da parada"))
+        self.remove = QPushButton(tr("Remover"))
         self.remove.clicked.connect(self.bar.remove_current)
-        for label, widget in (("Cor", self.color), ("Opacidade", self.alpha), ("Posição", self.position)):
+        for label, widget in ((tr("Cor"), self.color), (tr("Opacidade"), self.alpha), (tr("Posição"), self.position)):
             text = QLabel(label)
             text.setBuddy(widget)
             row.addWidget(text)
@@ -350,7 +352,7 @@ class GradientEditor(QWidget):
 
     def choose_color(self):
         stop = self.bar.current()
-        color = QColorDialog.getColor(qcolor([0, *stop[1:4], 1]), self, "Cor da parada")
+        color = QColorDialog.getColor(qcolor([0, *stop[1:4], 1]), self, tr("Cor da parada"))
         if color.isValid():
             self.bar.update_current(color=(color.redF(), color.greenF(), color.blueF()))
 

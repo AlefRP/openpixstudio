@@ -19,6 +19,13 @@ from PySide6.QtWidgets import (QApplication, QDoubleSpinBox, QSpinBox, QLineEdit
 from PySide6.QtTest import QTest
 from ui.native import (Engine, CMD, FORMAT_JPEG, LAYER_LOCKED, TOOLS, TOOL_DIRECT_SELECT, TOOL_PEN, TOOL_SHAPE_LINE,
                        TOOL_SHAPE_POLYGON, TOOL_SHAPE_RECT)
+from ui.translations import SOURCE_LANGUAGE, set_language
+
+# As asserções deste arquivo são sobre os rótulos como estão no código, em
+# português; a cobertura dos catálogos fica em tests/test_i18n.py. Precisa valer
+# antes de importar a janela: há tabelas montadas no import.
+set_language(SOURCE_LANGUAGE)
+
 from ui.window import Window
 
 APP = QApplication.instance() or QApplication([])

@@ -29,6 +29,7 @@ FORBIDDEN_INCLUDES = ("knowledge-base", "nuklear", "glfw", "qtwidgets")
 UI_LEVELS = {
     "ui.paths": 0,
     "ui.themes": 0,
+    "ui.locale": 0,  # catálogos de texto: dados puros, sem Qt
     "ui.brand": 1,
     "ui.style": 1,
     "ui.native": 1,

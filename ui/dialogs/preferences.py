@@ -12,6 +12,7 @@ from PySide6.QtGui import QColor, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
+    QComboBox,
     QDialog,
     QHBoxLayout,
     QLabel,
@@ -24,6 +25,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ui.translations import LANGUAGES, tr
 from ui.style import icon
 from ui.themes import ACCENTS, tokens
 
@@ -83,8 +85,12 @@ def accent_dot(color, ratio=1.0, size=22):
 class SettingRow(QWidget):
     """Uma configuração: "Categoria: Nome" em destaque, ajuda em cinza e o controle."""
 
-    def __init__(self, category, title, help_text, control, parent=None):
+    def __init__(self, category, title, help_text, control, parent=None, *, help_args=None):
         super().__init__(parent)
+        category, title = tr(category), tr(title)
+        # A ajuda chega como chave; o que varia entra depois, para não traduzir
+        # uma frase já montada (que não estaria no catálogo).
+        help_text = tr(help_text).format(**help_args) if help_args else tr(help_text)
         self.search_text = fold(" ".join((category, title, help_text)))
         column = QVBoxLayout(self)
         column.setContentsMargins(14, 12, 14, 12)
@@ -105,7 +111,7 @@ class PreferencesDialog(QDialog):
 
     def __init__(self, values, *, light=False, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Preferências")
+        self.setWindowTitle(tr("Preferências"))
         self.light = light
         self.values = dict(values)
         self.resize(820, 580)
@@ -119,8 +125,8 @@ class PreferencesDialog(QDialog):
         top_column.setContentsMargins(28, 16, 28, 12)
         self.search = QLineEdit()
         self.search.setObjectName("settingsSearch")
-        self.search.setPlaceholderText("Pesquisar configurações")
-        self.search.setAccessibleName("Pesquisar configurações")
+        self.search.setPlaceholderText(tr("Pesquisar configurações"))
+        self.search.setAccessibleName(tr("Pesquisar configurações"))
         self.search.setClearButtonEnabled(True)
         self.search.addAction(icon("search", light), QLineEdit.ActionPosition.LeadingPosition)
         self.search.textChanged.connect(self.filter)
@@ -157,14 +163,14 @@ class PreferencesDialog(QDialog):
         self._build_canvas()
         self._build_files()
         self._build_automation()
-        self.empty = QLabel("Nenhuma configuração encontrada.")
+        self.empty = QLabel(tr("Nenhuma configuração encontrada."))
         self.empty.setObjectName("settingHelp")
         self.empty.setContentsMargins(14, 18, 14, 0)
         self.empty.hide()
         self.page.addWidget(self.empty)
         self.page.addStretch(1)
         for title, heading, _ in self.sections:
-            button = QPushButton(title)
+            button = QPushButton(tr(title))
             button.setObjectName("navItem")
             button.setCheckable(True)
             button.clicked.connect(lambda checked=False, h=heading: self.scroll.ensureWidgetVisible(h, 0, 0))
@@ -177,11 +183,11 @@ class PreferencesDialog(QDialog):
         footer.setObjectName("dialogFooter")
         row = QHBoxLayout(footer)
         row.setContentsMargins(16, 12, 16, 12)  # .dlg-foot do design
-        note = QLabel("As mudanças valem na hora.")
+        note = QLabel(tr("As mudanças valem na hora."))
         note.setObjectName("settingHelp")
         row.addWidget(note)
         row.addStretch(1)
-        close = QPushButton("Fechar")
+        close = QPushButton(tr("Fechar"))
         close.setDefault(True)
         close.clicked.connect(self.accept)
         row.addWidget(close)
@@ -190,7 +196,7 @@ class PreferencesDialog(QDialog):
     # ---- seções ----
 
     def _section(self, title, rows):
-        heading = QLabel(title)
+        heading = QLabel(tr(title))
         heading.setObjectName("prefsHeading")
         heading.setContentsMargins(14, 18, 14, 2)
         self.page.addWidget(heading)
@@ -212,8 +218,8 @@ class PreferencesDialog(QDialog):
             card.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
             card.setIcon(theme_preview(key, ratio, QSize(140, 84)))
             card.setIconSize(QSize(140, 84))
-            card.setText(label)
-            card.setAccessibleName(f"Tema {label}")
+            card.setText(tr(label))
+            card.setAccessibleName(tr("Tema {nome}").format(nome=tr(label)))
             card.setProperty("mode", key)
             card.setChecked(key == self.values.get("theme_mode"))
             self.theme_group.addButton(card)
@@ -233,15 +239,32 @@ class PreferencesDialog(QDialog):
             dot.setFixedSize(30, 30)
             dot.setIcon(accent_dot(base, ratio))
             dot.setIconSize(QSize(22, 22))
-            dot.setToolTip(name)
-            dot.setAccessibleName(f"Cor de destaque {name}")
+            dot.setToolTip(tr(name))
+            dot.setAccessibleName(tr("Cor de destaque {nome}").format(nome=tr(name)))
             dot.setProperty("accent", key)
             dot.setChecked(key == self.values.get("accent"))
             self.accent_group.addButton(dot)
             row.addWidget(dot)
         row.addStretch(1)
         self.accent_group.buttonClicked.connect(lambda b: self.changed.emit("accent", b.property("accent")))
+        language = QComboBox()
+        language.setFixedWidth(220)
+        for code, name, _qt in LANGUAGES:
+            language.addItem(name, code)
+        current = self.values.get("language", LANGUAGES[0][0])
+        language.setCurrentIndex(max(0, language.findData(current)))
+        language.currentIndexChanged.connect(
+            lambda _i: self.changed.emit("language", language.currentData()))
+        self.language = language
+        language_box = QWidget()
+        row = QHBoxLayout(language_box)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(language)
+        row.addStretch(1)
         self._section("Interface", [
+            SettingRow("Interface", "Idioma",
+                       "Menus, painéis e diálogos. A janela aberta continua como está; "
+                       "o idioma novo vale ao abrir o programa de novo.", language_box),
             SettingRow("Interface", "Tema de cor", "Define a aparência de painéis, menus e diálogos.", themes),
             SettingRow("Interface", "Cor de destaque",
                        "Usada com moderação: aba ativa, ferramenta ativa e botões principais. "
@@ -249,7 +272,7 @@ class PreferencesDialog(QDialog):
         ])
 
     def _check(self, key, label):
-        box = QCheckBox(label)
+        box = QCheckBox(tr(label))
         box.setChecked(bool(self.values.get(key)))
         box.toggled.connect(lambda value: self.changed.emit(key, bool(value)))
         return box
@@ -280,7 +303,7 @@ class PreferencesDialog(QDialog):
         quality.setFixedWidth(90)
         quality.setValue(int(self.values.get("jpeg_quality", 90)))
         quality.setKeyboardTracking(False)
-        quality.setAccessibleName("Qualidade JPEG padrão")
+        quality.setAccessibleName(tr("Qualidade JPEG padrão"))
         quality.valueChanged.connect(lambda value: self.changed.emit("jpeg_quality", int(value)))
         self.quality = quality
         quality_box = QWidget()
@@ -291,7 +314,7 @@ class PreferencesDialog(QDialog):
         recent = QWidget()
         row = QHBoxLayout(recent)
         row.setContentsMargins(0, 0, 0, 0)
-        self.clear_recent = QPushButton("Limpar lista")
+        self.clear_recent = QPushButton(tr("Limpar lista"))
         count = int(self.values.get("recent_count", 0))
         self.clear_recent.setEnabled(count > 0)
         self.clear_recent.clicked.connect(self._clear_recent)
@@ -299,12 +322,12 @@ class PreferencesDialog(QDialog):
         row.addStretch(1)
         autosave = QSpinBox()
         autosave.setRange(0, 60)
-        autosave.setSpecialValueText("Desligado")
+        autosave.setSpecialValueText(tr("Desligado"))
         autosave.setSuffix(" min")
         autosave.setFixedWidth(110)
         autosave.setValue(int(self.values.get("autosave_minutes", 2)))
         autosave.setKeyboardTracking(False)
-        autosave.setAccessibleName("Intervalo das cópias para recuperação")
+        autosave.setAccessibleName(tr("Intervalo das cópias para recuperação"))
         autosave.valueChanged.connect(lambda value: self.changed.emit("autosave_minutes", int(value)))
         self.autosave = autosave
         autosave_box = QWidget()
@@ -318,8 +341,9 @@ class PreferencesDialog(QDialog):
                        "Documentos alterados são copiados nesse intervalo; depois de uma queda, o OpenPix Studio "
                        "oferece recuperá-los ao abrir.", autosave_box),
             SettingRow("Arquivos", "Arquivos recentes",
-                       f"{count} arquivo{'s' if count != 1 else ''} em Arquivo → Abrir recentes e na tela inicial.",
-                       recent),
+                       "{n} arquivo em Arquivo → Abrir recentes e na tela inicial." if count == 1
+                       else "{n} arquivos em Arquivo → Abrir recentes e na tela inicial.",
+                       recent, help_args={"n": count}),
         ]
         self._section("Arquivos", rows)
 

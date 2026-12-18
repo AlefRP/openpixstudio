@@ -21,6 +21,13 @@ from PySide6.QtGui import QColor, QImage
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QDialog
 from ui import native
+from ui.translations import SOURCE_LANGUAGE, set_language
+
+# Os rótulos conferidos aqui são os do código, em português; a cobertura dos
+# catálogos fica em tests/test_i18n.py. Vale antes de importar a interface:
+# há tabelas montadas no import.
+set_language(SOURCE_LANGUAGE)
+
 from ui.components.gradient_editor import GradientBar, GradientEditor, PRESETS, sample
 from ui.dialogs.basic_editing import FillDialog
 from ui.dialogs.fill_layer import FillLayerDialog

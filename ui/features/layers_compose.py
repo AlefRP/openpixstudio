@@ -70,7 +70,7 @@ def install(window):
                       shortcut="Ctrl+Alt+G", enabled=_can_clip, separator=True)
     window.add_action("Camada", "layer.unclip", "Liberar máscara de recorte", lambda: set_clipped(False),
                       enabled=_is_clipped)
-    menu = "Camada/Nova camada de preenchimento"
+    menu = "Camada/Nova camada de preenchimento"  # caminho de menu: chave, não texto de tela
     window.add_action(menu, "fill.new_solid", "Cor sólida…", lambda: new_fill(native.FILL_SOLID),
                       enabled=lambda state: "doc" in state)
     window.add_action(menu, "fill.new_gradient", "Degradê…", lambda: new_fill(native.FILL_GRADIENT),

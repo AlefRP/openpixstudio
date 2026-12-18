@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from ui.translations import tr
 from ui.features.content_aware import paintable
 
 CUBE_FILTER = "Tabelas de cor (*.cube);;Todos os arquivos (*)"
@@ -32,7 +33,7 @@ class ColorLookupDialog(QDialog):
     def __init__(self, window, name, size):
         super().__init__(window)
         self.window = window
-        self.setWindowTitle("Consulta de cores")
+        self.setWindowTitle(tr("Consulta de cores"))
         self.setMinimumWidth(340)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -45,11 +46,12 @@ class ColorLookupDialog(QDialog):
         title.setObjectName("groupTitle")
         title.setToolTip(name)
         column.addWidget(title)
-        info = QLabel(f"Tabela 3D, {size} × {size} × {size}" if size > 0 else f"Tabela 1D, {-size} entradas")
+        info = QLabel(tr("Tabela 3D, {n} × {n} × {n}").format(n=size) if size > 0
+                      else tr("Tabela 1D, {n} entradas").format(n=-size))
         info.setObjectName("settingHelp")
         column.addWidget(info)
         header = QHBoxLayout()
-        label = QLabel("Intensidade")
+        label = QLabel(tr("Intensidade"))
         label.setObjectName("fieldLabel")
         self.value = QLabel()
         header.addWidget(label)
@@ -59,10 +61,10 @@ class ColorLookupDialog(QDialog):
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.setRange(0, 100)
         self.slider.setValue(100)
-        self.slider.setAccessibleName("Intensidade da consulta de cores")
+        self.slider.setAccessibleName(tr("Intensidade da consulta de cores"))
         label.setBuddy(self.slider)
         column.addWidget(self.slider)
-        self.preview_toggle = QCheckBox("Prévia")
+        self.preview_toggle = QCheckBox(tr("Prévia"))
         self.preview_toggle.setChecked(True)
         column.addWidget(self.preview_toggle)
         outer.addWidget(body)
@@ -71,9 +73,9 @@ class ColorLookupDialog(QDialog):
         row = QHBoxLayout(footer)
         row.setContentsMargins(16, 12, 16, 12)
         row.addStretch(1)
-        cancel = QPushButton("Cancelar")
+        cancel = QPushButton(tr("Cancelar"))
         cancel.clicked.connect(self.reject)
-        apply = QPushButton("Aplicar")
+        apply = QPushButton(tr("Aplicar"))
         apply.setObjectName("primary")
         apply.clicked.connect(self.accept)
         row.addWidget(cancel)
@@ -118,7 +120,7 @@ def install(window):
         if not window._resolve_transform():
             return False
         if path is None:
-            path, _ = QFileDialog.getOpenFileName(window, "Consulta de cores", last["folder"], CUBE_FILTER)
+            path, _ = QFileDialog.getOpenFileName(window, tr("Consulta de cores"), last["folder"], tr(CUBE_FILTER))
             if not path:
                 return False
         last["folder"] = str(Path(path).parent)

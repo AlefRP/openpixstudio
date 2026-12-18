@@ -12,6 +12,7 @@ from pathlib import Path
 
 from PySide6.QtWidgets import QInputDialog
 
+from ui.translations import tr
 from ui.features.libraries import library_dir
 
 FILE_NAME = "predefinicoes-pincel.json"
@@ -61,11 +62,13 @@ class BrushPresets:
         for index, (name, _) in enumerate(self.presets()):
             if index == len(BUILT_IN) and self.user:
                 menu.addSeparator()
-            menu.addAction(name, lambda i=index: self.apply(i))
+            # Os de fábrica são chave; os do usuário voltam intactos de tr().
+            menu.addAction(tr(name) if index < len(BUILT_IN) else name,
+                           lambda i=index: self.apply(i))
         menu.addSeparator()
-        menu.addAction("Salvar o pincel atual…", self.ask_save)
+        menu.addAction(tr("Salvar o pincel atual…"), self.ask_save)
         if self.user:
-            remove = menu.addMenu("Remover")
+            remove = menu.addMenu(tr("Remover"))
             for index, (name, _) in enumerate(self.user):
                 remove.addAction(name, lambda i=index: self.remove(i))
 
@@ -86,7 +89,7 @@ class BrushPresets:
         return True
 
     def ask_save(self):
-        name, ok = QInputDialog.getText(self.window, "Salvar predefinição", "Nome da predefinição:")
+        name, ok = QInputDialog.getText(self.window, tr("Salvar predefinição"), tr("Nome da predefinição:"))
         if ok:
             self.save_current(name)
 
