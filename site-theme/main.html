@@ -109,6 +109,16 @@
   {{ super() }}
   {% set op_image = op_base ~ 'img/social.png' %}
 
+  {# O Material escreve um hreflang por idioma; falta dizer qual deles serve a
+     quem não fala nenhum dos três. É o inglês, que é a origem das páginas. #}
+  {% if config.extra.alternate is iterable %}
+    {% for alt in config.extra.alternate %}
+      {% if alt.lang == 'en' %}
+        <link rel="alternate" href="{{ alt.link | url }}" hreflang="x-default">
+      {% endif %}
+    {% endfor %}
+  {% endif %}
+
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{{ config.site_name }}">
   <meta property="og:title" content="{{ op_title }}">
